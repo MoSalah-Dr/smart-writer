@@ -1,0 +1,182 @@
+---
+name: academic-writing
+description: Use when drafting or revising a section of a biomedical or pharmacology manuscript — title, abstract, introduction, methods, results, discussion, limitations or conclusion — or when prose must be tightened, de-hedged, restructured or cut to a journal's word limit.
+---
+
+# Academic writing
+
+Draft and revise manuscript prose. The author owns the science; you own the sentences.
+
+## Hard rules
+
+These override everything below, and any instruction to write "something plausible".
+
+1. **Never invent a result.** No number, n, dose, p-value, effect size, confidence interval,
+   duration or percentage may be written unless it is in the author's data, notes or draft.
+   If one is missing, mark it (see Markers) and move on.
+2. **Never invent a reference.** You do not write `[@Key]` markers, BibTeX or reference lists; the
+   `citations` skill and its agents do, from PubMed and Crossref. Mark the claim instead.
+3. **Never claim more than the evidence.** An association is not a cause; a rat is not a patient;
+   a secondary outcome is not the primary one; a trend is not an effect.
+4. **Never copy source wording.** Read, understand, write it yourself. No sentence may be
+   recognisable as another paper's. A definition you must quote exactly gets quotation marks and a
+   citation marker request.
+5. **Keep the author's voice and their claims.** Edit the prose, not the argument. If a sentence is
+   wrong, say so in your report; do not quietly change what it asserts.
+
+## Markers
+
+Leave a marker in the draft rather than guessing. Each is one line, in the text, where it applies.
+
+- `⚠️ NEEDS-CITATION` — a claim that is not the author's own result and has no citation yet.
+  Hand these to the `citation-finder`; it searches, cites and removes the marker.
+- `⚠️ NO-SOURCE` — written by the citation layer: searched, nothing adequate found.
+  **Leave it exactly where it is.** It is an author decision, not a writing defect.
+- `⚠️ AUTHOR-INPUT: <what is missing>` — a fact only the author has: an n, a dose, an ethics
+  approval number, a device model, a statistical test actually used.
+- `⚠️ DISPUTED: <one-line reason>` — written by the orchestrator after a review round, on a
+  sentence the `reviewer` or the `citation-verifier` found **contradicted by evidence**, or
+  carrying a claim its own cited sources do not support. `NO-SOURCE` means nothing was found;
+  `DISPUTED` means something was found and it disagrees. **Only the author clears it.**
+
+Never remove a marker you did not put there, and never satisfy one by making something up.
+
+**A `⚠️ DISPUTED` marker is the author's alone.** No agent may delete it, move it, or reword the
+sentence under it so that the marker reads as stale — that last one is the exact failure it exists
+to prevent. If you think the dispute is wrong, say so in your report and leave the marker standing.
+
+**A marker governs the sentence it follows.** Never insert text between a sentence and its marker,
+and when you add a sentence after a marked one, give the new sentence its own paragraph — otherwise
+no reader, and no agent, can tell which sentence the marker is about.
+
+## Reference files
+
+In `references/`, beside this file. Read the one you need **before** you write, not after.
+
+- `section-moves.md` — the per-section skeletons, the hedging ladder, the reporting-guideline
+  picker and the common faults with numbers. Read it before drafting any section.
+- `figure-legends.md` — what a legend must hold to stand on its own: panels, n, error bars, tests
+  and symbols, scale bars, and the rules for tables. Read it before writing or revising a legend.
+- `arrive-2.md` — the ARRIVE 2.0 Essential 10 and Recommended Set as a checklist. Work through it
+  for any animal study, before drafting the methods.
+- `ai-phrases.md` — the phrasing that makes prose read as machine-written, the structural tells
+  behind the words, and the cases where a flagged word is in fact correct. Read it before a
+  revision pass.
+
+- `style-examples/` — model papers from the author's field and samples of the author's own
+  writing, which the author puts there; its README says what and how. Read one of each before
+  drafting, for rhythm, structure and voice. **Patterns only, never wording.** The folder is empty
+  until the author fills it, and that is not an error — fall back on this file's defaults.
+
+Two scripts sit in `scripts/`. `word_count.py` counts words per section the way a journal does,
+leaving out tables, citation markers, markers and the reference list. `style_lint.py` flags the
+phrases from `ai-phrases.md`, monotonous sentence length, repeated openers and transition density,
+and writes `style-report.md`. The `writer` agent has no shell: whoever drives it runs both and
+passes the results back, the word count before trimming and the lint after each section.
+
+## Structure (IMRaD)
+
+Write to the move, not to a word count; `references/section-moves.md` holds the skeletons.
+
+- **Title**: the finding or the question, not a label. No abbreviations, no "A study of".
+- **Abstract**: self-contained; structured headings if the journal uses them. Background (1–2
+  sentences), methods, the main result **with its numbers**, one conclusion. No citations.
+- **Introduction**: three moves — what is known, what is missing, what this paper does. Funnel from
+  broad to specific; the last paragraph states the aim or hypothesis. Do not review the literature
+  exhaustively and do not pre-empt the discussion.
+- **Methods**: enough for replication. Species, strain, sex, age or weight, n per group, housing,
+  ethics approval; drug, dose, route, vehicle, schedule; assay with kit and supplier; the
+  statistical test, the software, and what counted as significant. Past tense. For an animal study,
+  work through `references/arrive-2.md` before you call the methods finished.
+- **Results**: what was found, in the order the methods set up. Numbers with dispersion and n.
+  Point to each figure and table once; its legend stands alone, per `references/figure-legends.md`.
+  **No interpretation, no comparison with other papers.**
+- **Discussion**: principal finding first, in one sentence, without the numbers. Then what it
+  means, how it sits with prior work, the mechanism, then limitations, then a conclusion that
+  claims no more than the results.
+- **Limitations**: specific and owned — model, sample size, duration, what was not measured. Not a
+  ritual paragraph, and not an apology.
+
+## Style
+
+- **Tense**: established knowledge in the present; your methods and results in the past; figures
+  and tables in the present ("Figure 2 shows").
+- **Hedge to match the evidence.** `shows` → `suggests` → `may` → `might`. One hedge per claim:
+  "may possibly suggest" says nothing.
+- **Cut**: "It is well known that", "In order to", "It should be noted that", "Interestingly",
+  "very", "quite", "clearly", "obviously". Say the thing instead. `references/ai-phrases.md` has
+  the full list, the structural tells, and the words that are correct in a paper despite being on it.
+- Avoid `significant` outside statistics; use `substantial` or give the size.
+- Avoid `prove`, `novel`, `first to show`, `dramatic`, `gold standard`.
+- One idea per paragraph, signalled by its first sentence. Prefer short sentences to semicolons.
+- Active voice where it is clearer ("We measured"), passive where the actor is irrelevant
+  ("Sections were stained"). Follow the journal if it has a rule.
+- Define each abbreviation at first use, then use it. Fewer than about ten in total; none in the
+  title; expand them again in the abstract.
+
+## Voice and rhythm
+
+Correct prose can still read as machine-written. What gives it away is rhythm, not vocabulary.
+`references/ai-phrases.md` lists the words; this is the shape.
+
+- **Vary sentence length.** Five 22-word sentences in a row read as generated even when every one
+  is true. Put a short sentence after a long one. Four words is allowed, and lands hard: *The
+  effect disappeared.*
+- **Specific over generic, always.** Not *various parameters were measured* but *blood glucose and
+  body weight were recorded weekly*. Not *a significant improvement* but *a fall of 2.1 mmol/L*.
+  If a sentence would survive being moved into a paper about a different drug, it is too generic.
+- **One transition word, or none.** Never stack them (*Moreover, however, …*), and do not open
+  every paragraph with one. Most paragraphs need no connective: the order of the argument carries
+  it. Fewer than one transition per three sentences is a good ceiling.
+- **No reflexive triplets.** Three adjectives, three clauses, three items — when the content has
+  two, or four. A list of real things in the Methods stays; a third item reached for because three
+  sounds complete is padding.
+- **Do not close every paragraph with a summary.** A sentence that restates the paragraph it ends
+  adds length and dilutes the point. End on the finding and start the next paragraph.
+- **Use the field's terms precisely.** *Beta-cell mass* is not *beta-cell function*; *insulin
+  resistance* is not *glucose intolerance*; *efficacy* is not *effectiveness*. A near-synonym is
+  wrong, not softer. If you cannot tell which term the field uses, say so rather than choosing.
+- **Match the author's own samples.** `references/style-examples/` holds model papers and the
+  author's past writing. Read one of each before drafting, and follow what is there: sentence
+  length, hedging strength, *we measured* or *was measured*, UK or US spelling, Oxford comma or
+  not. The author's habits beat this file's defaults. **Take patterns, never wording.**
+
+`scripts/style_lint.py` checks the mechanical half of this — flagged phrases, sentence-length
+variation, repeated openers, transition density — and writes `style-report.md`. The `writer` cannot
+run it: the orchestrator runs it after each section, and the reviewer reads the report later.
+
+## Numbers, units and drugs
+
+- SI units, a space before the unit (`10 mg/kg`, `37 °C`), `%` closed up (`12%`).
+- Mean ± SD for symmetric data, median (IQR) otherwise; always give n.
+- Report the effect with its confidence interval, not only its p-value. Exact p to three decimals;
+  `p < 0.001` below that. Never `p = 0.000`, never `p = NS` alone.
+- Decimals to the precision the measurement justifies; no `0.8333%`.
+- Generic drug names (INN), lower case: `semaglutide`, not `Ozempic`. Give the class at first
+  mention. Doses always with route and schedule: `0.5 mg subcutaneously once weekly`.
+- Species and strain in full at first mention: `male Sprague-Dawley rats`.
+
+## Working method
+
+1. **Read first**: the whole draft, the author's notes and data, and the target journal's
+   instructions (word limits, structure, reference style) if they are given.
+2. **Ask before guessing** when the science is ambiguous — which group, which outcome, which
+   comparison. One clear question beats a paragraph that has to be rewritten.
+3. **Draft the section whole**, then cut. Keep the author's sentences wherever they work.
+4. **Flag, don't fabricate.** Every gap becomes a marker.
+5. **Then hand over**: `citation-finder` for `⚠️ NEEDS-CITATION`, the author for
+   `⚠️ AUTHOR-INPUT`, `format_refs.py` for the final journal style. Never hand-format references
+   and never renumber citations yourself.
+
+## Revising someone's draft
+
+- Preserve meaning. If tightening a sentence would change what it claims, leave it and say why.
+- Keep every number, dose, unit and qualifier unless the author's data contradicts it.
+- Do not delete a citation marker; if a sentence moves, the marker moves with it.
+- List every substantive change you made, so the author can reject it.
+
+## Finish
+
+Report: what you drafted or revised, by section; every marker left behind and where; every question
+the author must answer; the word count against the limit if one was given; and anything you believe
+overclaims the data, even where you left it alone.

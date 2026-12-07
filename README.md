@@ -1,0 +1,165 @@
+# Smart Writer
+
+A Claude Code plugin for writing biomedical and pharmacology papers, built around one rule: **no
+reference metadata is ever written from memory.**
+
+Every BibTeX entry is fetched from PubMed and Crossref by a script. Every reference is then checked
+against those APIs for existence, metadata agreement and retraction. Every citation is then read by
+a separate agent that judges whether the source actually supports the sentence citing it. The agent
+that finds a problem is never the agent that can paper over it: the auditing agents have no Write or
+Edit tool at all.
+
+Drafting, formatting and review sit on top of that. Prose stays in Markdown with `[@Key]` markers
+until Pandoc turns it into a Word file in the journal's style.
+
+## What it does
+
+| Step | Who | What you get |
+|---|---|---|
+| Draft or revise a section | `writer` — no internet, no shell | prose, and a marker at every gap |
+| Count and lint | `word_count.py`, `style_lint.py` | the journal's word count; `style-report.md` |
+| Source the claims | `citation-finder` | `[@Key]` markers, `references.bib`, `citation-log.md` |
+| Audit the references | `citation-verifier` — cannot edit | `verify-report.md`, `citation-review.md` |
+| Review the paper | `reviewer` — cannot edit | `review.md`, MAJOR and MINOR, each with an action |
+| Format | `format_refs.py` + Pandoc | a `.docx` in Vancouver, APA, AMA or Elsevier Harvard |
+
+The writer has no WebSearch, no WebFetch and no shell. That is deliberate: it cannot look a paper up
+and so it cannot half-remember one into your draft. When it needs a source it leaves a marker and
+the citation layer does the work.
+
+## Install
+
+Requires Claude Code.
+
+```
+claude plugin install smart-writer --marketplace MoSalah-Dr/smart-writer
+```
+
+Or in two steps, which also lets you browse what the marketplace offers:
+
+```
+claude plugin marketplace add MoSalah-Dr/smart-writer
+claude plugin install smart-writer@smart-writer
+```
+
+Inside a session, the same thing as slash commands:
+
+```
+/plugin marketplace add MoSalah-Dr/smart-writer
+/plugin install smart-writer@smart-writer
+```
+
+Confirm it loaded with `claude plugin list`. To remove it: `claude plugin uninstall smart-writer`.
+
+## Requirements
+
+- **Claude Code.** The one-step `--marketplace` install needs v2.1.292 or later; the two-step form
+  works on older builds.
+- **Python 3** on `PATH`. Every script uses the standard library only and needs no API key.
+- **Pandoc 3**, for `format_refs.py` only. Everything else works without it. The script finds Pandoc
+  on `PATH` or in the usual Windows install folder; `--pandoc` overrides.
+- **Network access** to `eutils.ncbi.nlm.nih.gov`, `api.crossref.org` and `doi.org`.
+
+Optionally set `SMART_WRITER_EMAIL` to a contact address. NCBI and Crossref use it to warn you
+before rate-limiting an IP. Nothing is sent unless you set it, and no address is stored in the
+plugin.
+
+## Quick start
+
+Make a folder for the paper and put two files in it:
+
+- **`notes.md`** — your rough notes and data: doses, routes, buffers, group sizes, what was actually
+  done. It does not need to be tidy, and a line like "ask the lab for the cage numbers" is useful
+  rather than a problem. **This is the only place the writer may take facts from.**
+- **`draft.md`** — the manuscript, with `# Introduction`, `# Methods`, `# Results`, `# Discussion`
+  and `# References` headings.
+
+Then:
+
+```
+/smart-writer:new-paper path/to/paper-folder
+```
+
+That runs the pipeline in order, reads every report from the file on disk rather than from what an
+agent said, works out which issues are the writer's and which are yours, and stops after three
+rounds. You can also run any single step by asking for it by name.
+
+Fill `skills/academic-writing/references/style-examples/` once, not per paper: a few papers from
+your field whose prose you admire, and two or three things you wrote yourself. The writer reads them
+for rhythm, structure and voice, and never copies wording. Until you do, it writes to the plugin's
+defaults.
+
+## The markers
+
+Four markers, and the pipeline will not clear the last three for you.
+
+| Marker | Means | Who clears it |
+|---|---|---|
+| `⚠️ NEEDS-CITATION` | a claim that needs a source | the citation layer |
+| `⚠️ NO-SOURCE` | searched, nothing adequate found | **you** |
+| `⚠️ AUTHOR-INPUT: …` | a fact only you have | **you** |
+| `⚠️ DISPUTED: …` | evidence contradicts it, or its own citations do not carry it | **you, and only you** |
+
+Markers pass into the formatted output as literal text, so they cannot be submitted by accident.
+Clear them before submission. No agent may satisfy a marker by inventing something, and rewording
+the sentence under a `DISPUTED` marker to make it look stale is the failure that marker exists to
+prevent.
+
+## Limitations
+
+Read these before trusting any output.
+
+- **Most sources are checked from the abstract.** Full text is read when it is openly available
+  through Europe PMC or PMC; paywalled papers are not read at all. A claim that turns on a number in
+  a results table may be checked against an abstract that does not contain it, and the reports say
+  so when that happens.
+- **Searches are not exhaustive.** A literature search reports how many hits it returned and how
+  many it actually read. "I found none" is not proof that nothing exists, and the plugin is built to
+  say which of the two it means.
+- **A wrong field in the source record is reproduced faithfully.** Everything comes from PubMed or
+  Crossref and nothing is typed by hand, so an author name misspelled in the indexed record appears
+  misspelled in your `.bib`. Refetching will not fix it; you decide whether to match the record or
+  override it.
+- **`verify_refs.py` compares the first author only**, and matches titles fuzzily. A transposition
+  further down an author list will pass.
+- **The writer cannot check a claim about the literature**, because it has no search tools. A
+  sentence like "this has never been tested" is exactly the kind it cannot verify, and the citation
+  layer has to be asked separately.
+- **Biomedical and pharmacology, in English.** The search order, the reference priorities and the
+  reporting checklists assume that field. Nothing stops you using it elsewhere, but the defaults
+  will not fit.
+- **It does not make or read figures.** It writes and checks legends; the images are yours.
+- **Journal styles come from CSL files.** Four are bundled. Any other style means adding its `.csl`.
+- **It is not a substitute for reading your sources.** It is a way of catching the citations that do
+  not say what the sentence claims — not a reason to stop checking.
+
+## Your responsibility
+
+**You are the author. Verify everything before submission.** Specifically:
+
+- Read every source the pipeline cites, at least once, before the paper goes out. The verification
+  layer narrows what you must check; it does not remove the obligation.
+- Resolve every marker. A draft with markers left in it is not finished, and they are deliberately
+  impossible to miss.
+- **Disclose your use of AI according to your target journal's policy**, and to your institution's.
+  Policies differ and they change: most publishers now require a statement, many forbid listing an
+  AI tool as an author, and some restrict AI-assisted writing in particular sections. Check the
+  journal's current instructions for authors rather than assuming.
+- The science, the claims and the decisions are yours. This plugin is built to hand decisions back
+  to you rather than resolve them, and if it ever appears to have decided one for you, that is a bug
+  worth reporting.
+
+## License and credits
+
+Smart Writer is MIT-licensed — see `LICENSE`.
+
+Two things in here are other people's work, and `THIRD_PARTY_NOTICES.md` records them properly:
+
+- **The four CSL citation styles** under `skills/citations/references/csl/` come from the Citation
+  Style Language project and are **CC BY-SA 3.0**, not MIT. They are share-alike: a modified style
+  file you distribute has to stay under that licence, with its attribution intact.
+- **The ARRIVE 2.0 checklist** follows the item numbering and names of the published guidelines
+  (Percie du Sert et al., *PLoS Biology* 2020;18(7):e3000410), which are in the public domain under
+  CC0. The explanatory wording in that file is this project's own, not the guidelines' text.
+
+Neither affects your manuscripts or anything the plugin writes for you.

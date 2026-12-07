@@ -1,0 +1,22 @@
+{
+  "name": "smart-writer",
+  "description": "Smart Writer: a Claude Code plugin for drafting, citing, verifying and reviewing biomedical and pharmacology manuscripts.",
+  "owner": {
+    "name": "Mohamed Salah",
+    "url": "https://github.com/MoSalah-Dr"
+  },
+  "plugins": [
+    {
+      "name": "smart-writer",
+      "source": "./",
+      "description": "Draft, cite, verify and review biomedical and pharmacology manuscripts. Every reference is fetched from PubMed and Crossref by script and independently audited; the agent that finds a problem is never the agent that can paper over it.",
+      "category": "writing",
+      "tags": [
+        "academic-writing",
+        "citations",
+        "pubmed",
+        "research"
+      ]
+    }
+  ]
+}

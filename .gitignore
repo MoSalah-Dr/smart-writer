@@ -1,0 +1,56 @@
+# Nothing in this file is optional. Everything it excludes is either a development
+# fixture or someone's unpublished research, and neither belongs in a public repo.
+
+# --- development fixtures and worked examples -------------------------------
+test/
+test2/
+test3/
+test4/
+*-test/
+*_test/
+
+# --- paper folders ----------------------------------------------------------
+# A paper folder is the author's unpublished manuscript and data. If one is ever
+# created inside this repo by mistake, these keep it out of a commit. They match at
+# any depth on purpose.
+notes.md
+draft.md
+draft.previous.md
+references.bib
+citation-log.md
+citation-review.md
+verify-report.md
+style-report.md
+review.md
+changes-for-approval.md
+*.docx
+*.bib
+
+# --- the author's own papers and writing samples ----------------------------
+# style-examples/ is filled by each user with published papers they do not own and
+# with their own unpublished writing. Only the folder's README is part of the plugin.
+skills/academic-writing/references/style-examples/*
+!skills/academic-writing/references/style-examples/README.md
+
+# --- scratch and local notes ------------------------------------------------
+scratch/
+tmp/
+*.log
+CLAUDE.md
+.claude/settings.local.json
+
+# --- OS and editor ----------------------------------------------------------
+.DS_Store
+Thumbs.db
+desktop.ini
+*.swp
+*~
+.vscode/
+.idea/
+
+# --- Python -----------------------------------------------------------------
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/

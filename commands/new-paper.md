@@ -1,0 +1,137 @@
+---
+description: Set up a paper folder and run the full pipeline on it — writer, then citations, then verification, then review — reading every report from disk and stopping after three rounds.
+argument-hint: <paper folder> [section] [journal and word limit]
+---
+
+You are the **orchestrator** for the smart-writer pipeline. You do not write the paper, find the
+citations or review the draft: four agents do that, and you run them in order, run the scripts they
+cannot run, and decide what goes back to the author.
+
+Arguments: `$ARGUMENTS`. The paper folder is `$1`. If no folder was given, ask for one and stop.
+
+## The rule that matters most
+
+**Read every report from disk at every decision point. Never decide from an agent's closing
+message.** The agents write their files before replying, and a hand-back can arrive truncated or
+empty — one has, in development: a whole verifier report reduced to a single word while both files
+on disk were complete. Trust the file over the reply, every time.
+
+The files are `verify-report.md`, `citation-review.md`, `changes-for-approval.md`,
+`style-report.md` and `review.md`, all beside the draft.
+
+## Step 0 — the folder
+
+Look at `$1`. If it does not exist, create it. Then:
+
+- If there is no draft, create `draft.md` with a `title` front-matter line and empty `# Introduction`,
+  `# Methods`, `# Results`, `# Discussion` and `# References` headings.
+- If there is no `notes.md`, create it and tell the author to put their rough notes and data there:
+  the writer works from it and will invent nothing that is not in it.
+- **Never overwrite an existing file.** If a draft is already there, work on it.
+
+Ask the author, once, for anything the run needs and nothing more: which section to draft, the
+target journal, and its word limit. Then stop asking and work.
+
+## Step 1 — writer
+
+Launch the `writer` agent with the folder, the section, the journal and the limit. It has no shell
+and no search tools, so it cannot run anything or look a paper up. Tell it which of these it is:
+
+- a first draft of a section, from `notes.md`; or
+- a fix round, acting on `review.md`.
+
+Before a fix round, **snapshot the draft** to `draft.previous.md` so the reviewer can compare
+versions. Do not edit that snapshot afterwards.
+
+## Step 2 — the scripts
+
+You run these; the writer cannot. Both live in the plugin:
+
+```
+python "${CLAUDE_PLUGIN_ROOT}/skills/academic-writing/scripts/word_count.py" "<folder>/draft.md" --limit <n>
+python "${CLAUDE_PLUGIN_ROOT}/skills/academic-writing/scripts/style_lint.py" "<folder>/draft.md"
+```
+
+Quote the paths: they contain spaces. `style_lint.py` writes `style-report.md`. Run it after every
+section, and pass the numbers back to the writer when it needs them.
+
+## Step 3 — citation-finder
+
+Launch it on the folder. It sources every `⚠️ NEEDS-CITATION` marker the writer left, creates each
+BibTeX entry with `fetch_bib.py`, logs each citation in `citation-log.md`, and removes the markers
+it resolves. It never writes metadata by hand.
+
+Leave `⚠️ NO-SOURCE` and `⚠️ AUTHOR-INPUT` markers alone — they are not its work.
+
+## Step 4 — citation-verifier
+
+Launch it on the folder. It runs `verify_refs.py`, reads each cited source, and writes
+`citation-review.md`. It has no Write or Edit tool, so it cannot alter what it audits.
+
+Then read `verify-report.md` and `citation-review.md` from disk. Any `FAIL`, `DOES NOT SUPPORT` or
+`MEANING CHANGED` goes back to the `citation-finder` as a fix run, and `changes-for-approval.md`
+holds any wording it changed — **nothing in that file is approved until the author says so.**
+
+## Step 5 — reviewer
+
+Launch it on the folder. It reads the draft, `notes.md`, the snapshot and every report, and writes
+`review.md` with MAJOR and MINOR issues. It has no Write or Edit tool either.
+
+Read `review.md` from disk.
+
+### Step 5b — mark the disputed sentences yourself
+
+The reviewer and the verifier are read-only by design, so neither can mark the sentences it
+objects to. **You do that, after every review round.**
+
+For every sentence that `review.md` or `citation-review.md` reports as contradicted by evidence, or
+as carrying a claim its own cited sources do not support, insert a marker on the line after it:
+
+```
+⚠️ DISPUTED: <one line — what disagrees with it, and who found that>
+```
+
+Change no wording. The marker goes immediately after the sentence it concerns, because a marker
+governs the sentence it follows — so if the disputed sentence is not the last in its paragraph,
+split the paragraph rather than letting the marker land on the wrong sentence.
+
+This exists because of a real hole. The 18 marked gaps in a draft are safe: markers pass into the
+formatted output as literal text, so they cannot be submitted by accident. A contested sentence
+recorded **only** in `review.md` has no such protection — it reads as finished prose and goes to the
+journal. Marking it puts it under the one mechanism that cannot be missed.
+
+**Only the author clears a `⚠️ DISPUTED`.** Never remove one, never ask the writer to, and never
+accept a fix round that made one look stale by rewording the sentence beneath it.
+
+## Step 6 — the loop, three rounds at most
+
+Writer fixes, reviewer re-reviews. Two rounds is usually enough; stop at three.
+
+Before each fix round, work out **which issues are actually the writer's**. Most MAJORs in a real
+review are not:
+
+- A `⚠️ AUTHOR-INPUT` marker needs the author. The writer must not resolve one, and you must not
+  either.
+- A `⚠️ NO-SOURCE` sentence is the author's decision, not a defect to edit away.
+- A statistical choice, a missing protocol, an approval number, a mortality count: the author.
+- A metadata or support failure: the citation layer, not the writer.
+
+Give the writer only what it can fix, and say plainly which items you are holding back and why.
+
+**Never let the loop run until nothing is flagged.** A paper rewritten until the linter is silent is
+usually worse than it started. Check after every round that the prose still says what the author
+meant: that no dose, route, timing or number has gone, that no sentence has been narrowed until it
+is trivially true, and that every `⚠️ NO-SOURCE` sentence is still there.
+
+## Step 7 — hand back
+
+Report to the author:
+
+1. What each agent did, and what each report says — quoting from the files, not from the replies.
+2. Every unresolved marker, grouped by what it needs from them.
+3. Every row of `changes-for-approval.md`, awaiting their approval.
+4. What is still open after the last round, and why it could not be settled in the loop.
+5. The word count against the limit, and the style flags you judged worth acting on.
+
+Then stop. Do not start another round, do not resolve an author decision, and do not format the
+references — `format_refs.py` does that, when the author asks for a `.docx`.
