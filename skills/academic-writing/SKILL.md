@@ -74,8 +74,11 @@ In `references/`, beside this file. Read the one you need **before** you write, 
 
 Two scripts sit in `scripts/`. `word_count.py` counts words per section the way a journal does,
 leaving out tables, citation markers, markers and the reference list. `style_lint.py` flags the
-phrases from `ai-phrases.md`, monotonous sentence length, repeated openers and transition density,
-and writes `style-report.md`. The `writer` agent has no shell: whoever drives it runs both and
+phrases from `ai-phrases.md`, spoken words, hidden and look-alike characters, absolute claims,
+monotonous sentence length, repeated openers (including the repeated paragraph frame), connector and
+transition density, restating closes and repeated "more studies are needed" endings, prints a whole-file
+sentence profile as advice only, and writes `style-report.md`. `--fix` strips hidden characters
+from a draft in place. The `writer` agent has no shell: whoever drives it runs both and
 passes the results back, the word count before trimming and the lint after each section.
 
 ## Structure (IMRaD)
@@ -191,8 +194,9 @@ Correct prose can still read as machine-written. What gives it away is rhythm, n
   length, hedging strength, *we measured* or *was measured*, UK or US spelling, Oxford comma or
   not. The author's habits beat this file's defaults. **Take patterns, never wording.**
 
-`scripts/style_lint.py` checks the mechanical half of this — flagged phrases, sentence-length
-variation, repeated openers, transition density — and writes `style-report.md`. The `writer` cannot
+`scripts/style_lint.py` checks the mechanical half of this — flagged phrases and spoken words,
+sentence-length variation, repeated openers and paragraph frames, connector and transition density,
+absolute claims — and writes `style-report.md`. The `writer` cannot
 run it: the orchestrator runs it after each section, and the reviewer reads the report later.
 
 ## Numbers, units and drugs

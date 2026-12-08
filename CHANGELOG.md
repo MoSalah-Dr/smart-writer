@@ -7,9 +7,11 @@ Version numbers are `MAJOR.MINOR.PATCH`. A MINOR release adds a capability; a PA
 behaviour without adding one. Nothing here has reached 1.0, so the markers and the pipeline's
 shape may still change.
 
-## Ideas for 0.2.3 (not built yet)
+## Ideas for a later version (not built yet)
 
 Each of these came out of the live tests of 0.2.0 and 0.2.2. Nothing below is in the plugin yet.
+The repeated-endings idea that was listed here is built in 0.2.3, and so is the literature half of
+the absolute-claim check; the half about the author's own data is still open.
 
 - **Spine update and re-approval after a fix round.** In the 0.2.2 test the fix round correctly
   removed three claims the data do not carry (a dose-response, an equivalence with the positive
@@ -22,15 +24,58 @@ Each of these came out of the live tests of 0.2.0 and 0.2.2. Nothing below is in
   author may clear it. In the 0.2.2 test four of six were stale. At hand-back the orchestrator should
   list each `DISPUTED` with its status (still stands, satisfied and clearable, or reason needs
   rewording) as a decision for the author, and never clear one itself.
-- **Absolute-claim check.** A claim made absolute when the data are conditional: in the 0.2.2 test
-  "at both doses" described an effect of the lower dose that was seen at one of three time points.
-  The check would look for "both", "all", "every", "consistently" and similar quantifiers in Results
-  and Discussion sentences and ask whether the numbers carry them. It can only point at a sentence;
-  a human judges it.
-- **Repeated "further studies are needed" endings.** Two or more Discussion paragraphs, or the
-  conclusion and a paragraph before it, ending on "further studies are needed", "warrants further
-  investigation" or a close variant. It is a formula in the same family as the repeated
-  "We next asked whether" frame, and the ending says nothing about which study would settle what.
+- **Absolute claims about the author's own data.** 0.2.3 checks absolutes about the literature
+  ("the only study", "the largest trial"). It does not see a claim made absolute when the author's
+  own data are conditional: in the 0.2.2 test "at both doses" described an effect of the lower dose
+  that was seen at one of three time points, and "All treated groups differed from vehicle" passes
+  too. The check would look for "both", "all", "every", "consistently" and similar quantifiers in
+  Results and Discussion sentences and ask whether the numbers carry them. It can only point at a
+  sentence; a human judges it.
+
+## 0.2.3 — a wider style check
+
+`style_lint.py` gains six checks, merged from a separate style checker and corrected before release
+so that none of them can touch a marker or set a quota.
+
+- **Characters that are not what they look like.** Hidden characters (zero-width, bidi, tag), odd
+  spaces (thin, hair, ideographic) and Cyrillic or fullwidth letters that pass for Latin ones are
+  reported line by line. `--fix` removes the hidden ones in place and nothing else: odd spaces and
+  look-alikes are reported for a human, because a thin space in "5 mg" can be deliberate. Marker
+  lines and marker tokens are never examined or rewritten. The warning sign on a marker carries a
+  variation selector, and an earlier draft of this merge stripped it from every marker in the file;
+  variation selectors are now left alone, and a marker comes out of `--fix` byte-identical.
+- **Spoken words, and swaps that would overclaim.** A table of conversational words with short
+  academic replacements ("so far" → "to date"). Five phrases are kept apart from it, because their
+  usual replacement asserts more than the plain wording: "more as the dose rose" → "in a
+  dose-dependent manner" asserts a dose trend, "helped" → "was effective" asserts efficacy. Those are
+  reported as claim warnings with what the swap would assert, and are never offered as a swap.
+- **Absolute claims about the literature** with no hedge in the sentence: "the only study", "the
+  first to show", "the largest trial", "no evidence", "never", "always". "The only" and "the first"
+  count only before a study noun, so "body weight was the only systemic measure taken", a statement
+  about the study's own design, passes.
+- **Connector density in a paragraph.** More than one sentence opening with a connector (Moreover,
+  Furthermore, Notably…) in a single paragraph.
+- **Repeated "further studies are needed" endings.** The first two closings that call for more work
+  are allowed; past that the report lists each one.
+- **A whole-file sentence profile, advisory only.** Mean length, spread, the share of short and long
+  sentences, opener connectors, passive voice, hedges and two clause habits, printed beside a range
+  for comparison. No row is counted as a flag, none reaches the exit code, and the hook never
+  mentions it: sentence length follows the content, and a sentence written to reach a number is
+  worse prose. `--profile FILE` replaces any range with the author's own; `--no-profile` drops the
+  table. A draft needs 20 sentences before it is profiled.
+
+Known limits, each a place to look rather than an error: the absolute check still reports "never
+smokers" and "No evidence of hepatotoxicity was seen", where "never" and "no evidence" are a
+clinical term and a result; and a closing sentence such as "Dose adjustment is required in renal
+impairment." counts towards the repeated-endings allowance.
+
+Tested: 35 note-to-self cases; the formula-opener probes; the narrative-craft example prose still
+nothing flagged; a sample draft at the same 7 flags as before the merge; `story_skeleton.py`; the
+hook on a draft, on a plugin file and on bad input; `plugin validate --strict`. And the three checks
+this release was held to: a marker and one zero-width space give one flag, `--fix` removes exactly
+one character and the markers come out byte-identical; a profile file with three measures out of
+range leaves a clean draft at exit 0, with the section titled advisory and none of its rows in the
+count; and the script contains no reference to the author's own research.
 
 ## 0.2.2 — the spine is a hard stop
 
