@@ -107,16 +107,28 @@ TRIPLET = re.compile(r"\b[\w-]+(?:\s+[\w-]+){0,2},\s+[\w-]+(?:\s+[\w-]+){0,2},?\
 ADMIN = [
     (re.compile(r"\bnot yet (?:settled|decided|confirmed|available|supplied|written)\b", re.I),
      "says a decision or a fact is still outstanding"),
+    # "to be confirmed" alone is a work note; "to be confirmed in a larger cohort" is hedging,
+    # so "confirmed" followed by a study context is not flagged.
     (re.compile(r"\b(?:to be|still to be) "
-                r"(?:confirmed|decided|added|inserted|completed|supplied|filled in)\b", re.I),
+                r"(?:confirmed(?!\s+(?:in|by(?!\s+(?:the\s+)?(?:authors?|statistician|supervisor|co-?authors?|lab|team|PI)\b)|with|using|across|through|before|after|experimentally|independently|prospectively|clinically)\b)|decided|added|inserted|completed|supplied|filled in)\b",
+                re.I),
      "promises something will be added later"),
     (re.compile(r"\b(?:TBC|TBD|TODO|FIXME|XXX)\b"), "a work-note token"),
     (re.compile(r"\bplaceholder\b", re.I), "calls itself a placeholder"),
-    (re.compile(r"\bneeds? to be (?:looked up|checked|confirmed|found out)\b", re.I),
+    (re.compile(r"\bneeds? to be (?:looked up|checked|confirmed(?!\s+(?:in|by(?!\s+(?:the\s+)?(?:authors?|statistician|supervisor|co-?authors?|lab|team|PI)\b)|with|using|across|through|before|after|experimentally|independently|prospectively|clinically)\b)|found out)\b",
+                re.I),
      "says someone still has to look it up"),
     (re.compile(r"\b(?:ask|check with|confirm with|chase)\s+(?:the\s+)?"
-                r"(?:author|statistician|supervisor|co-?author)\b", re.I),
+                r"(?:author|statistician|supervisor|co-?authors?|lab|team|PI|colleagues?)\b", re.I),
      "an instruction to ask someone"),
+    # A sentence that opens with an instruction is addressed to a person, not to a reader. The
+    # trailing \s keeps "Check-point" and "Checkpoint" out, and the past tense ("We checked",
+    # "Asked about") is never matched.
+    (re.compile(r"^(?:please\s+)?(?:check|ask|confirm|verify|double-check|find\s+out|remind|chase|"
+                r"send|email|look\s+up)\s", re.I),
+     "opens with an instruction to someone"),
+    (re.compile(r"\bbefore (?:we|I) (?:submit|send|resubmit|finali[sz]e)\b", re.I),
+     "refers to the authors' own submission"),
     (re.compile(r"\bwhich of the (?:two|three) applies\b", re.I),
      "leaves a choice to the reader"),
     (re.compile(r"\bonce (?:the )?(?:author|statistician|supervisor) "
