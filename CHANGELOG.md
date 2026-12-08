@@ -7,6 +7,31 @@ Version numbers are `MAJOR.MINOR.PATCH`. A MINOR release adds a capability; a PA
 behaviour without adding one. Nothing here has reached 1.0, so the markers and the pipeline's
 shape may still change.
 
+## Ideas for 0.2.3 (not built yet)
+
+Each of these came out of the live tests of 0.2.0 and 0.2.2. Nothing below is in the plugin yet.
+
+- **Spine update and re-approval after a fix round.** In the 0.2.2 test the fix round correctly
+  removed three claims the data do not carry (a dose-response, an equivalence with the positive
+  control, and a pairing of two outcomes measured in different animals), but `story-spine.md` still
+  stated all three. An abstract drafted from that spine would bring every one of them back. After a
+  fix round that changes what the draft claims, the orchestrator should revise the spine to match,
+  name what changed, and stop for the author's approval again before an abstract or title is drafted.
+- **Stale `DISPUTED` markers brought to the author.** A fix round can satisfy a dispute by rewording
+  the sentence beneath it. The marker then objects to text that is no longer there, and only the
+  author may clear it. In the 0.2.2 test four of six were stale. At hand-back the orchestrator should
+  list each `DISPUTED` with its status (still stands, satisfied and clearable, or reason needs
+  rewording) as a decision for the author, and never clear one itself.
+- **Absolute-claim check.** A claim made absolute when the data are conditional: in the 0.2.2 test
+  "at both doses" described an effect of the lower dose that was seen at one of three time points.
+  The check would look for "both", "all", "every", "consistently" and similar quantifiers in Results
+  and Discussion sentences and ask whether the numbers carry them. It can only point at a sentence;
+  a human judges it.
+- **Repeated "further studies are needed" endings.** Two or more Discussion paragraphs, or the
+  conclusion and a paragraph before it, ending on "further studies are needed", "warrants further
+  investigation" or a close variant. It is a formula in the same family as the repeated
+  "We next asked whether" frame, and the ending says nothing about which study would settle what.
+
 ## 0.2.2 — the spine is a hard stop
 
 **`/new-paper` now stops at the spine and waits.** Every run shows `story-spine.md` and drafts
