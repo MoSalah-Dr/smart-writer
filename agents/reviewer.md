@@ -22,7 +22,10 @@ In the paper folder you are given (ask for it if you are not given one):
   spine is what the paper claims to be telling, the skeleton is how each paragraph actually opens
   and closes. A Results paragraph whose closing sentence does not advance the spine is a MAJOR
   about structure, not a MINOR about wording. Discussion paragraphs lead with their claim, so judge
-  them by their first sentence, not their last. **The spine is a claim like any other:** check it
+  them by their first sentence, not their last. Do not raise a Results paragraph for lacking a
+  literal question: the first may describe the approach, and the rest need only a first sentence
+  that sets up what they answer. Do raise openings that repeat one frame ("We next asked whether")
+  paragraph after paragraph, as a MINOR. **The spine is a claim like any other:** check it
   against the data too. A spine the data do not carry is a MAJOR against the spine, and a result
   moved, softened or dropped to fit the spine is a MAJOR against the draft. A "no short sentence"
   note in `style-report.md` is advisory only: never raise it as an issue on its own,

@@ -10,7 +10,8 @@ Five checks, and one advisory note:
   2. **Sentence-length variation** — a paragraph whose sentences are all about the same length
      reads as generated even when every sentence is true.
   3. **Repeated openers** — the same first word starting several sentences in a section, or two in
-     a row.
+     a row; and the same paragraph frame ("We next asked whether", "Next, we examined whether")
+     opening two or more paragraphs of one section.
   4. **Transition density** — how often a sentence opens with however/moreover/furthermore and the
      rest, plus any sentence that stacks two of them.
   5. **Paragraphs that close by restating their opening** — a last sentence that repeats the
@@ -20,8 +21,8 @@ Five checks, and one advisory note:
      length follows the content; a short sentence added to quiet this note is a tic, and an easy
      place for a claim larger than the data to get in. Nobody is required to make it go away.
 
-Check 5 is the narrative half of the same job: in the Results a paragraph asks one question and
-answers it in its last sentence, and a last sentence that repeats the first is a paragraph ending
+Check 5 is the narrative half of the same job: in the Results a paragraph sets up what it will
+answer and answers it in its last sentence, and a last sentence that repeats the first is a paragraph ending
 on nothing. It is flagged in every section, because a closing restatement is redundant anywhere.
 
 Three-item lists are counted and reported without being flagged: in a Methods section most of them
@@ -56,12 +57,20 @@ MONOTONE_SD = 4.0          # sentence-length SD below this is monotonous
 LONG_MEAN = 30.0           # mean sentence length above this is heavy
 LONG_SENTENCE = 45         # a single sentence this long should probably be split
 OPENER_REPEATS = 3         # same opening word this many times in a section
+FRAME_REPEATS = 2          # paragraphs in one section opening with the "we next asked" frame
 TRANSITION_RATIO = 0.35    # share of sentences opening with a transition word
 TRIPLET_NOTE = 4           # three-item lists per section before the report mentions it
 RESTATE_OVERLAP = 0.5      # share of content words a last sentence may repeat from the first
 RESTATE_SHARED = 3         # and this many words at least, before it counts as a restatement
 LANDING_SENTENCES = 5      # a paragraph this long should contain one short sentence
 SHORT_SENTENCE = 16        # a sentence below this length counts as short
+
+# A paragraph frame that turns a Results section into a formula. One use is fine; the flag is for
+# the same frame opening paragraph after paragraph.
+FRAME = re.compile(
+    r"^(?:we\s+(?:next|then|further|subsequently|also)|next,?\s+we)\s+"
+    r"(?:asked|examined|investigated|tested|sought\s+to\s+\w+|assessed|determined|explored|"
+    r"evaluated|wanted\s+to\s+\w+|wished\s+to\s+\w+)\s+(?:whether|if|how)\b", re.I)
 
 STOPWORDS = set("""
 about above after again against all also and any are because been before being below between both
@@ -277,10 +286,12 @@ def check(sections, pairs):
                                  re.I)) for p, r in pairs]
 
     for title, paragraphs in sections:
-        all_sentences, opening = [], {}
+        all_sentences, opening, framed = [], {}, []
         for index, paragraph in enumerate(paragraphs, 1):
             sents = sentences(paragraph)
             all_sentences.extend(sents)
+            if sents and FRAME.search(sents[0]):
+                framed.append(index)
             lengths = [len(words(s)) for s in sents]
 
             for phrase, replacement, pattern in compiled:
@@ -338,6 +349,11 @@ def check(sections, pairs):
         for word, n in sorted(opening.items()):
             if n >= OPENER_REPEATS:
                 openers.append((title, "\u201c%s\u201d opens %d sentences" % (word, n)))
+
+        if len(framed) >= FRAME_REPEATS:
+            openers.append((title, "paragraphs %s all open with the \u201cwe next asked whether\u201d "
+                                   "frame: a formula; set each one up in its own words"
+                            % ", ".join(str(i) for i in framed)))
 
         if all_sentences:
             opens = 0
@@ -494,6 +510,8 @@ def write_report(path, draft, sections, results, phrase_count):
     add("| Over-long sentence | above %d words |" % LONG_SENTENCE)
     add("| Repeated opener | same word opens %d sentences in a section |" % OPENER_REPEATS)
     add("| Consecutive openers | two sentences in a row open with the same word |")
+    add("| Formula opener | %d or more paragraphs in a section open with “we next asked "
+        "whether” or a close variant |" % FRAME_REPEATS)
     add("| Restating close | last sentence repeats at least %d content words of the first, and "
         "%.0f%% of the shorter one |" % (RESTATE_SHARED, RESTATE_OVERLAP * 100))
     add("| No short sentence (advisory, never counted) | paragraph of %d or more sentences, "

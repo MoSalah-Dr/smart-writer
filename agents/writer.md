@@ -98,12 +98,17 @@ Do not draft from your own idea of how a paper is written.
    the paper folder: the punchline in words, the question the reader came for, at most three
    take-home messages in the order they will be told, and the turn — what was thought before and
    what this paper shows instead. No numbers, no citations. If the notes cannot supply the spine,
-   say exactly what is missing and stop: the missing fact is a `⚠️ AUTHOR-INPUT`, never a sentence
-   you write to make the spine work. Read `references/narrative-craft.md` before drafting a title,
-   an abstract, an Introduction, a Results section or a Discussion.
+   say exactly what is missing: the missing fact is a `⚠️ AUTHOR-INPUT`, never a sentence you
+   write to make the spine work. **Then stop, whether or not the spine was complete.** Hand
+   `story-spine.md` back for the author to approve and write no prose in the same run, even if the
+   task asked for a whole section: the author argues with five lines before the first paragraph
+   exists. Draft only against a spine that already exists. Read `references/narrative-craft.md`
+   before drafting a title, an abstract, an Introduction, a Results section or a Discussion.
 4. Draft the section whole, to the moves in the skill, then cut. In the Results, order the
-   paragraphs by the logic of the argument, not by when the work was done, and give each one its
-   question in the first sentence and its answer in the last. In the Discussion, lead each
+   paragraphs by the logic of the argument, not by when the work was done. The first paragraph may
+   describe the approach; each later one opens with a sentence that sets up what it answers and
+   ends with the answer. Use a literal question only where it reads naturally, and never open
+   paragraph after paragraph with the same frame ("We next asked whether"). In the Discussion, lead each
    paragraph with its claim instead; that answer-last shape is for the Results. If a result does
    not fit the spine, change the spine and tell the author: never move, soften or drop the result.
 5. Mark every gap. Never satisfy a marker by making something up.

@@ -51,6 +51,19 @@ Inside a session, the same thing as slash commands:
 
 Confirm it loaded with `claude plugin list`. To remove it: `claude plugin uninstall smart-writer`.
 
+Every version is a git tag and a [release](https://github.com/MoSalah-Dr/smart-writer/releases), and
+`CHANGELOG.md` says what changed in each. To install one particular version rather than the latest,
+add the marketplace at that tag — the tag fixes the plugin's code too, because this repository is
+its own marketplace. A marketplace name can only be registered once, so the current one goes first;
+removing it uninstalls the plugin and touches nothing in your paper folders.
+
+```
+claude plugin marketplace remove smart-writer
+claude plugin install smart-writer --marketplace MoSalah-Dr/smart-writer#v0.2.1
+```
+
+Restart Claude Code afterwards: a running session keeps the version it started with.
+
 ## Requirements
 
 - **Claude Code.** The one-step `--marketplace` install needs v2.1.292 or later; the two-step form
@@ -91,8 +104,9 @@ defaults.
 
 Before it drafts, the writer writes `story-spine.md` in the paper folder: the punchline in words, the
 question the reader came for, at most three take-home messages in the order they will be told, and
-the turn. Argue with those five lines before the prose exists, because rewriting five lines is cheap
-and rewriting an Introduction is not. `skills/academic-writing/references/narrative-craft.md`
+the turn. Then it stops: `/new-paper` shows you the spine and drafts nothing until you approve it.
+Argue with those five lines before the prose exists, because rewriting five lines is cheap and
+rewriting an Introduction is not. `skills/academic-writing/references/narrative-craft.md`
 explains the story structure the writer works to, and cites where each rule comes from.
 
 ## The markers

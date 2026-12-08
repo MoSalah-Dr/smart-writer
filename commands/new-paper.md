@@ -34,19 +34,38 @@ Look at `$1`. If it does not exist, create it. Then:
 Ask the author, once, for anything the run needs and nothing more: which section to draft, the
 target journal, and its word limit. Then stop asking and work.
 
-## Step 1 — writer
+## Step 1 — the spine, then stop
 
-Launch the `writer` agent with the folder, the section, the journal and the limit. It has no shell
-and no search tools, so it cannot run anything or look a paper up. Tell it which of these it is:
+**Every run stops at the spine and waits for the author's approval before any prose is drafted. No
+exceptions:** not for a short section, not when the spine looks obviously right, and not when the
+author asked for the whole pipeline in one go.
+
+- **No `story-spine.md` in the folder:** launch the `writer` for the spine and nothing else. Say in
+  so many words that this run writes `story-spine.md` only and must not touch `draft.md`. Five
+  lines: the punchline in words, the question the reader came for, at most three take-home messages
+  in the order they will be told, and the turn. If the notes cannot supply the spine, the writer
+  says what is missing; that is a question for the author, not something to invent.
+- **A `story-spine.md` already there:** do not assume it still stands.
+
+Either way, read `story-spine.md` from disk, show it to the author in full, and ask them to approve
+it or change it. **Then end your turn.** Launch nothing else, run no script, and draft nothing. A
+reply that asks a question, changes the spine or approves something else is not approval of the
+spine: apply the change (the writer edits `story-spine.md`, or the author does), show the new
+version and wait again. Rewriting five lines is cheap; rewriting an Introduction is not.
+
+Only when the author has said the spine is approved, go on to step 1b and tell the writer so.
+
+If a later round changes the spine (a result did not fit it, or the reviewer raised a MAJOR against
+it), stop the same way and get the new spine approved before the next prose round.
+
+## Step 1b — writer
+
+Launch the `writer` agent with the folder, the section, the journal and the limit, and tell it the
+author has approved `story-spine.md`. It has no shell and no search tools, so it cannot run anything
+or look a paper up. Tell it which of these it is:
 
 - a first draft of a section, from `notes.md`; or
 - a fix round, acting on `review.md`.
-
-If the folder has no `story-spine.md`, ask the writer to write it before it drafts anything. Five
-lines: the punchline in words, the question the reader came for, at most three take-home messages
-in the order they will be told, and the turn. Show it to the author and let them argue with it.
-Rewriting five lines is cheap; rewriting an Introduction is not. If the notes cannot supply the
-spine, that is a question for the author, not something for the writer to invent.
 
 Before a fix round, **snapshot the draft** to `draft.previous.md` so the reviewer can compare
 versions. Do not edit that snapshot afterwards.

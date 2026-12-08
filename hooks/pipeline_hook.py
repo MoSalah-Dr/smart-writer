@@ -67,6 +67,40 @@ def read_event():
         return {}
 
 
+def under(folder, full):
+    """True if `full` is inside `folder`.
+
+    Not a string prefix: `os.path.commonprefix` is textual, so a draft in a sibling folder whose
+    name merely starts with the plugin folder's name (`smart-writer-tests` beside `smart-writer`)
+    read as one of the plugin's own files and was silently never linted.
+    """
+    try:
+        folder = os.path.normcase(os.path.abspath(folder)).rstrip("\\/")
+        full = os.path.normcase(os.path.abspath(full))
+        return full == folder or full.startswith(folder + os.sep)
+    except Exception:
+        return False
+
+
+def inside_a_plugin(full):
+    """True if the file sits in a plugin's own source tree.
+
+    `PLUGIN_ROOT` only covers the copy this hook runs from, which is the installed one. A plugin
+    being developed is a second checkout somewhere else, and its agents and skills discuss the
+    markers in prose — so `MARKER` matches them and the hook would lint a plugin's own
+    documentation as a manuscript, writing style-report.md into the repository. Walking up for
+    `.claude-plugin` catches every copy, installed or not.
+    """
+    folder = os.path.dirname(full)
+    while True:
+        if os.path.isdir(os.path.join(folder, ".claude-plugin")):
+            return True
+        parent = os.path.dirname(folder)
+        if parent == folder:
+            return False
+        folder = parent
+
+
 def looks_like_a_draft(path):
     """A .md outside the plugin, not a report, whose text reads like a manuscript."""
     try:
@@ -77,8 +111,10 @@ def looks_like_a_draft(path):
             return None
         if os.path.basename(full).lower() in NOT_DRAFTS:
             return None
-        if os.path.commonprefix([full.lower(), PLUGIN_ROOT.lower()]) == PLUGIN_ROOT.lower():
+        if under(PLUGIN_ROOT, full):
             return None                                   # the plugin's own files
+        if inside_a_plugin(full):
+            return None                                   # any other plugin's source tree
         with open(full, "r", encoding="utf-8", errors="replace") as handle:
             text = handle.read(200000)
         if MANUSCRIPT.search(text) or "[@" in text or MARKER.search(text):

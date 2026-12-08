@@ -18,7 +18,7 @@ from them.
 
 ## The rule this file is built around
 
-**In the Results, a paragraph asks one question and answers it in its last sentence.**
+**In the Results, a paragraph sets up what it will answer, and answers it in its last sentence.**
 
 The Results is where a correct paper most often reads as a lab notebook, and this is the rule that
 fixes it. Mensh and Kording state it for that section:
@@ -29,6 +29,17 @@ fixes it. Mensh and Kording state it for that section:
 
 A reader can then check the paper one paragraph at a time, and can find the paragraph where a
 conclusion they doubt was drawn.
+
+Setting up the question does not mean writing one. The opening sentence can name what the previous
+result left open, say why the next measurement was needed, or say what a result could tell apart. A
+literal question is one way to do that, used only where it reads naturally. The first paragraph of
+the Results is different again: it may simply describe the approach.
+
+**Never let the openings become a formula.** The same frame ("We next asked whether", "We next
+examined whether") at the head of paragraph after paragraph is the commonest way this rule goes
+wrong, and a repeated frame is one of the plainest tells of machine-written prose. Judge an opening
+by whether the reader knows what the paragraph is for, not by whether it ends in a question mark.
+`style_lint.py` flags a section in which two or more paragraphs open with that frame.
 
 **The other sections use the same parts in a different order.** Mensh and Kording are explicit that
 each part of a paper applies context, content and conclusion "a little differently". The difference
@@ -91,8 +102,9 @@ Rules for the spine:
 - **The spine is a claim like any other.** The data carry the spine, not the other way round. If a
   result does not fit, the spine changes; the result is not moved, softened or dropped to fit it.
 
-Write the spine to `story-spine.md` in the paper folder so the author can argue with it before the
-prose exists. Rewriting five lines is cheap. Rewriting an Introduction is not.
+Write the spine to `story-spine.md` in the paper folder, then stop: the author approves it before
+any prose is written, and argues with it while it is still five lines. Rewriting five lines is
+cheap. Rewriting an Introduction is not.
 
 ## 2. Story at four scales
 
@@ -102,7 +114,7 @@ The same parts repeat at every size, and the reader feels them as momentum.
 |---|---|---|---|
 | Paper | the field's open problem | what was measured and found | what it means, and what it does not |
 | Section | the question this section answers | the evidence | the answer, in one sentence |
-| Results paragraph | the question | data and logic | the answer, in the last sentence |
+| Results paragraph | what it will answer | data and logic | the answer, in the last sentence |
 | Discussion paragraph | the claim | the support | how it sits with prior work, or what follows |
 | Sentence | old information, what the reader already holds | the working part | the new thing to remember |
 
@@ -209,17 +221,18 @@ then treatment, then measurement, then analysis.
 ### Results
 
 The Results section is the argument, and each paragraph is one step of it. This is where "reads like
-a story" is most often misunderstood: it does not mean suspense. It means that each paragraph asks a
-question the previous paragraph has made urgent, and answers it.
+a story" is most often misunderstood: it does not mean suspense. It means that each paragraph takes
+up what the previous paragraph left open, and settles it.
 
 - Order by logic, not by chronology. The reader does not need to know what was done first, only what
   had to be established first for the next thing to mean anything.
 - The first paragraph has a special job: it tells the reader the approach, and gives the gist of any
   method the paper turns on, for readers who will never read the Methods.
-- Each later paragraph opens with its question ("We next asked whether the fall in MPO activity
-  reflected fewer neutrophils entering the colon or less activation of those already there") and
-  closes with the answer, as a plain declarative sentence. Those closing sentences, read in
-  sequence, should be the paper's argument.
+- Each later paragraph opens with a sentence that sets up what it answers, and closes with the
+  answer as a plain declarative sentence. Those closing sentences, read in sequence, should be the
+  paper's argument.
+- Vary the set-ups. A literal question is fine where it is the natural way in; the same frame
+  opening every paragraph is a formula, and the reader hears it as one.
 - Point to each figure once, where it does its work. A figure title states the conclusion; the
   legend explains how it was obtained.
 - No interpretation, no comparison with other papers, and no result the argument does not use.
@@ -349,11 +362,10 @@ check, not as a claim that nobody has ever looked.
 
 Both findings stay. The fix moves them into the stress position; it does not choose between them.
 
-### Results: a paragraph opened with its question
+### Results: a paragraph that sets up what it answers
 
-> We next asked whether the fall in MPO activity reflected fewer neutrophils entering the colon or
-> less activation of those already there. ⚠️ AUTHOR-INPUT: the measurement that separates the two,
-> if one was made
+> A fall in MPO activity could mean fewer neutrophils entering the colon or less activation of those
+> already there. ⚠️ AUTHOR-INPUT: the measurement that separates the two, if one was made
 >
 > ⚠️ AUTHOR-INPUT: the result, and the one-sentence answer it supports; if nothing separated the
 > two, the closing sentence says the question remains open

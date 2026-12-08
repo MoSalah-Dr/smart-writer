@@ -104,8 +104,8 @@ Write to the move, not to a word count; `references/section-moves.md` holds the 
 ## Story
 
 A section can follow every move above and still read as a list. What makes a paper read as a story
-is structural, not stylistic: **in the Results, a paragraph asks one question and answers it in its
-last sentence.** The other sections use the same parts in a different order, and the Discussion is
+is structural, not stylistic: **in the Results, a paragraph sets up what it will answer and answers
+it in its last sentence.** The other sections use the same parts in a different order, and the Discussion is
 the one to watch: **a Discussion paragraph may, and usually should, lead with its claim**, then
 support it and place it against prior work. `references/narrative-craft.md` has the full account,
 the sources and worked before/after examples for every section, the Discussion included.
@@ -113,10 +113,16 @@ the sources and worked before/after examples for every section, the Discussion i
 - **One punchline, in words, before any prose.** Write it to `story-spine.md` in the paper folder:
   the punchline, the question, at most three take-home messages in the order they will be told, and
   the turn (what was thought before, and what this paper shows instead). If the notes cannot supply
-  five lines, say what is missing and stop. A missing fact is a marker, not a sentence.
-- **Results are the argument, in logical order.** Not the order the work was done. Each paragraph
-  opens with the question the previous one made urgent, and closes with the answer. Read the closing
-  sentences in sequence: that is the paper's argument.
+  five lines, say what is missing. A missing fact is a marker, not a sentence. Either way, stop
+  there: the author approves the spine before any prose is written.
+- **Results are the argument, in logical order.** Not the order the work was done. The first
+  paragraph may simply describe the approach. Each later paragraph opens with a sentence that sets
+  up what it answers (often what the previous result left open) and closes with the answer. Read
+  the closing sentences in sequence: that is the paper's argument.
+- **A set-up, not a formula.** Do not force a literal question; use one only where it reads
+  naturally. Never open paragraph after paragraph with the same frame ("We next asked whether"):
+  a repeated frame is one of the plainest tells of machine-written prose, and `style_lint.py`
+  flags it.
 - **The Discussion leads with its points.** Each paragraph opens with the claim it makes. Compare
   with prior work by naming the agreement or the disagreement and a specific reason for it; hedge a
   mechanism to what was measured; make each limitation say what it means for the reader's
@@ -206,7 +212,8 @@ run it: the orchestrator runs it after each section, and the reviewer reads the 
    instructions (word limits, structure, reference style) if they are given.
 2. **Write the spine** before the prose, if the paper has none: punchline, question, at most three
    take-home messages in order, and the turn. Five lines, no numbers, no citations. If it cannot be
-   written, say what is missing rather than inventing the answer.
+   written, say what is missing rather than inventing the answer. Then stop and hand the spine to
+   the author: no prose until they approve it.
 3. **Ask before guessing** when the science is ambiguous — which group, which outcome, which
    comparison. One clear question beats a paragraph that has to be rewritten.
 4. **Draft the section whole**, then cut. Keep the author's sentences wherever they work.
