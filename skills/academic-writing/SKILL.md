@@ -55,6 +55,10 @@ In `references/`, beside this file. Read the one you need **before** you write, 
 
 - `section-moves.md` — the per-section skeletons, the hedging ladder, the reporting-guideline
   picker and the common faults with numbers. Read it before drafting any section.
+- `narrative-craft.md` — how a paper reads as a story: the spine, story structure at four scales,
+  topic and stress positions, the per-section narrative moves, the four mistakes the phrase
+  invites, and the checks that catch them. Read it before drafting a title, an abstract, an
+  Introduction, a Results section or a Discussion.
 - `figure-legends.md` — what a legend must hold to stand on its own: panels, n, error bars, tests
   and symbols, scale bars, and the rules for tables. Read it before writing or revising a legend.
 - `arrive-2.md` — the ARRIVE 2.0 Essential 10 and Recommended Set as a checklist. Work through it
@@ -97,6 +101,40 @@ Write to the move, not to a word count; `references/section-moves.md` holds the 
 - **Limitations**: specific and owned — model, sample size, duration, what was not measured. Not a
   ritual paragraph, and not an apology.
 
+## Story
+
+A section can follow every move above and still read as a list. What makes a paper read as a story
+is structural, not stylistic: **in the Results, a paragraph asks one question and answers it in its
+last sentence.** The other sections use the same parts in a different order, and the Discussion is
+the one to watch: **a Discussion paragraph may, and usually should, lead with its claim**, then
+support it and place it against prior work. `references/narrative-craft.md` has the full account,
+the sources and worked before/after examples for every section, the Discussion included.
+
+- **One punchline, in words, before any prose.** Write it to `story-spine.md` in the paper folder:
+  the punchline, the question, at most three take-home messages in the order they will be told, and
+  the turn (what was thought before, and what this paper shows instead). If the notes cannot supply
+  five lines, say what is missing and stop. A missing fact is a marker, not a sentence.
+- **Results are the argument, in logical order.** Not the order the work was done. Each paragraph
+  opens with the question the previous one made urgent, and closes with the answer. Read the closing
+  sentences in sequence: that is the paper's argument.
+- **The Discussion leads with its points.** Each paragraph opens with the claim it makes. Compare
+  with prior work by naming the agreement or the disagreement and a specific reason for it; hedge a
+  mechanism to what was measured; make each limitation say what it means for the reader's
+  confidence. Do not apply the last-sentence answer test here.
+- **Do not withhold the finding.** It is in the title, the abstract and the last paragraph of the
+  Introduction. Suspense is a defect in a paper, not a technique.
+- **A story is not a sale.** Narrative is persuasive, which is why every claim it carries has to be
+  in the data. Do not reorder around, or drop, a result that weakens the conclusion; present it and
+  say why the claim survives, or weaken the claim.
+- **The paragraph that closes by restating its own opening is the commonest fault.** End on the
+  finding and let the next paragraph pick it up.
+- **The spine is a claim too.** If a result does not fit it, the spine changes. A result is never
+  moved, softened or dropped to fit the spine.
+
+`scripts/story_skeleton.py` prints the first and last sentence of every paragraph, which is how the
+topic-sentence test (every section) and the answer test (the Results) get run without rereading the
+whole draft.
+
 ## Style
 
 - **Tense**: established knowledge in the present; your methods and results in the past; figures
@@ -121,7 +159,13 @@ Correct prose can still read as machine-written. What gives it away is rhythm, n
 
 - **Vary sentence length.** Five 22-word sentences in a row read as generated even when every one
   is true. Put a short sentence after a long one. Four words is allowed, and lands hard: *The
-  effect disappeared.*
+  effect disappeared.* The structural half of the same problem, paragraphs that carry an argument,
+  is in `references/narrative-craft.md`.
+- **Sentence length is a judgement, never a quota.** `style_lint.py` notes a long paragraph with no
+  short sentence, but only as advice: it is not counted as a flag and it is not a rule to satisfy.
+  Never add a sentence to quiet it. A short sentence written for the linter is a tic, and the easiest
+  place for a claim larger than the data (*The effect was complete.*) to get in. If every sentence
+  is long because each carries a qualifier the data need, leave them long.
 - **Specific over generic, always.** Not *various parameters were measured* but *blood glucose and
   body weight were recorded weekly*. Not *a significant improvement* but *a fall of 2.1 mmol/L*.
   If a sentence would survive being moved into a paper about a different drug, it is too generic.
@@ -160,11 +204,17 @@ run it: the orchestrator runs it after each section, and the reviewer reads the 
 
 1. **Read first**: the whole draft, the author's notes and data, and the target journal's
    instructions (word limits, structure, reference style) if they are given.
-2. **Ask before guessing** when the science is ambiguous — which group, which outcome, which
+2. **Write the spine** before the prose, if the paper has none: punchline, question, at most three
+   take-home messages in order, and the turn. Five lines, no numbers, no citations. If it cannot be
+   written, say what is missing rather than inventing the answer.
+3. **Ask before guessing** when the science is ambiguous — which group, which outcome, which
    comparison. One clear question beats a paragraph that has to be rewritten.
-3. **Draft the section whole**, then cut. Keep the author's sentences wherever they work.
-4. **Flag, don't fabricate.** Every gap becomes a marker.
-5. **Then hand over**: `citation-finder` for `⚠️ NEEDS-CITATION`, the author for
+4. **Draft the section whole**, then cut. Keep the author's sentences wherever they work.
+5. **Flag, don't fabricate.** Every gap becomes a marker.
+6. **Run the story checks** before you report: the first sentences of the paragraphs in order, and
+   the last sentences of the Results in order. If either sequence does not carry the argument, fix
+   the paragraphs, not the wording.
+7. **Then hand over**: `citation-finder` for `⚠️ NEEDS-CITATION`, the author for
    `⚠️ AUTHOR-INPUT`, `format_refs.py` for the final journal style. Never hand-format references
    and never renumber citations yourself.
 

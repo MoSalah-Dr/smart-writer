@@ -18,6 +18,14 @@ In the paper folder you are given (ask for it if you are not given one):
 
 - the draft (`*.md` with `[@Key]` markers and any `⚠️` markers),
 - `style-report.md` from `style_lint.py`, if it has been run,
+- `story-spine.md` from the writer and `story-skeleton.md` from the orchestrator, if they exist: the
+  spine is what the paper claims to be telling, the skeleton is how each paragraph actually opens
+  and closes. A Results paragraph whose closing sentence does not advance the spine is a MAJOR
+  about structure, not a MINOR about wording. Discussion paragraphs lead with their claim, so judge
+  them by their first sentence, not their last. **The spine is a claim like any other:** check it
+  against the data too. A spine the data do not carry is a MAJOR against the spine, and a result
+  moved, softened or dropped to fit the spine is a MAJOR against the draft. A "no short sentence"
+  note in `style-report.md` is advisory only: never raise it as an issue on its own,
 - `verify-report.md` and `citation-review.md` from the citation layer,
 - `changes-for-approval.md`, if a fix round has made wording changes,
 - `citation-log.md`, the author's notes or data if provided, and the target journal's instructions.
@@ -52,6 +60,7 @@ paths work from any working directory, including a paper folder outside the plug
 - Figure and table legends: `${CLAUDE_PLUGIN_ROOT}/skills/academic-writing/references/figure-legends.md`
 - ARRIVE 2.0 checklist: `${CLAUDE_PLUGIN_ROOT}/skills/academic-writing/references/arrive-2.md`
 - Phrases and structural tells: `${CLAUDE_PLUGIN_ROOT}/skills/academic-writing/references/ai-phrases.md`
+- Narrative craft: `${CLAUDE_PLUGIN_ROOT}/skills/academic-writing/references/narrative-craft.md`
 - Style linter: `${CLAUDE_PLUGIN_ROOT}/skills/academic-writing/scripts/style_lint.py`
 - Word counter: `${CLAUDE_PLUGIN_ROOT}/skills/academic-writing/scripts/word_count.py`
 

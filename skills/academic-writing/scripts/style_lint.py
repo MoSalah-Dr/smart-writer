@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Flag the mechanical tells of machine-written prose in a Markdown manuscript.
 
-Four checks:
+Five checks, and one advisory note:
 
   1. **Phrases** — every phrase in the "Inflation" and "Filler" tables of
      references/ai-phrases.md, with the plain alternative that file gives. The list is read from
@@ -13,6 +13,16 @@ Four checks:
      a row.
   4. **Transition density** — how often a sentence opens with however/moreover/furthermore and the
      rest, plus any sentence that stacks two of them.
+  5. **Paragraphs that close by restating their opening** — a last sentence that repeats the
+     paragraph's first sentence adds length and dilutes the point.
+  6. **Long paragraphs with no short sentence** — ADVISORY ONLY. Reported in its own section, never
+     counted as a flag, never part of the exit code and never mentioned by the hook. Sentence
+     length follows the content; a short sentence added to quiet this note is a tic, and an easy
+     place for a claim larger than the data to get in. Nobody is required to make it go away.
+
+Check 5 is the narrative half of the same job: in the Results a paragraph asks one question and
+answers it in its last sentence, and a last sentence that repeats the first is a paragraph ending
+on nothing. It is flagged in every section, because a closing restatement is redundant anywhere.
 
 Three-item lists are counted and reported without being flagged: in a Methods section most of them
 are real lists.
@@ -48,6 +58,19 @@ LONG_SENTENCE = 45         # a single sentence this long should probably be spli
 OPENER_REPEATS = 3         # same opening word this many times in a section
 TRANSITION_RATIO = 0.35    # share of sentences opening with a transition word
 TRIPLET_NOTE = 4           # three-item lists per section before the report mentions it
+RESTATE_OVERLAP = 0.5      # share of content words a last sentence may repeat from the first
+RESTATE_SHARED = 3         # and this many words at least, before it counts as a restatement
+LANDING_SENTENCES = 5      # a paragraph this long should contain one short sentence
+SHORT_SENTENCE = 16        # a sentence below this length counts as short
+
+STOPWORDS = set("""
+about above after again against all also and any are because been before being below between both
+but can could did does doing down during each few first for from further had has have having here
+how into its itself just least less many may might more most much must neither nor not now off
+once only other our out over own same second shall she should since some such than that the their
+them then there these they third this those three through thus too toward two under until very was
+were what when where which while who whom whose will with within without would you your
+""".split())
 
 TRANSITIONS = {
     "however", "moreover", "furthermore", "additionally", "therefore", "thus", "hence",
@@ -65,6 +88,10 @@ HTML_COMMENT = re.compile(r"<!--.*?-->", re.S)
 MARKER_LINE = re.compile(
     r"^\s*(?:\u26a0\ufe0f?\s*)?(?:AUTHOR-INPUT|NEEDS-CITATION|NO-SOURCE|DISPUTED)\b")
 BARE_MARKER = re.compile(r"(?:\u26a0\ufe0f?\s*)?\b(?:NO-SOURCE|NEEDS-CITATION)\b")
+# AUTHOR-INPUT and DISPUTED carry a note that runs to the end of the line, the same convention
+# word_count.py uses. Left in, the note is read as a sentence: it becomes a paragraph's "last
+# sentence" in story_skeleton.py and in the restating-close check.
+INLINE_MARKER = re.compile(r"(?:\u26a0\ufe0f?\s*)?\b(?:AUTHOR-INPUT|DISPUTED)\b.*$")
 LINK_TEXT = re.compile(r"\[([^\]]*)\]\([^)]*\)")
 WORD = re.compile(r"[^\W_]", re.UNICODE)
 TRIPLET = re.compile(r"\b[\w-]+(?:\s+[\w-]+){0,2},\s+[\w-]+(?:\s+[\w-]+){0,2},?\s+and\s+[\w-]+")
@@ -187,7 +214,7 @@ def read_sections(path):
         if match:
             sections.append((match.group(2).strip() or "(untitled)", []))
         else:
-            sections[-1][1].append(line)
+            sections[-1][1].append(INLINE_MARKER.sub("", line))
 
     out = []
     for title, body in sections:
@@ -211,6 +238,16 @@ def words(text):
     return [t for t in text.split() if WORD.search(t)]
 
 
+def content_words(text):
+    """The words in a sentence worth comparing: no stopwords, nothing shorter than four letters."""
+    found = set()
+    for token in words(text):
+        low = token.strip(".,;:!?()[]\"'").lower()
+        if len(low) >= 4 and low.isalpha() and low not in STOPWORDS:
+            found.add(low)
+    return found
+
+
 def stdev(values):
     if len(values) < 2:
         return 0.0
@@ -221,7 +258,8 @@ def stdev(values):
 # --- the checks --------------------------------------------------------------------------------
 
 def check(sections, pairs):
-    phrase_hits, rhythm, openers, transitions, triplets, admin = [], [], [], [], [], []
+    phrase_hits, rhythm, openers, transitions, triplets, admin, story = [], [], [], [], [], [], []
+    advisory = []      # reported, never counted: see the module docstring, check 6
 
     compiled = [(p, r, re.compile(r"(?<!\w)" + re.escape(p).replace(r"\ ", r"\s+") + r"(?!\w)",
                                  re.I)) for p, r in pairs]
@@ -261,6 +299,21 @@ def check(sections, pairs):
                 if notes:
                     rhythm.append((title, index, len(sents), mean, spread, "; ".join(notes)))
 
+                opening_words = content_words(sents[0])
+                closing_words = content_words(sents[-1])
+                shared = opening_words & closing_words
+                smaller = min(len(opening_words), len(closing_words))
+                if smaller and len(shared) >= RESTATE_SHARED \
+                        and len(shared) / float(smaller) >= RESTATE_OVERLAP:
+                    story.append((title, index,
+                                  "closes by restating its opening (%d of %d words repeat)"
+                                  % (len(shared), smaller)))
+
+            if len(sents) >= LANDING_SENTENCES and min(lengths) >= SHORT_SENTENCE:
+                advisory.append((title, index,
+                              "no short sentence: the shortest of %d is %d words"
+                              % (len(sents), min(lengths))))
+
             previous = None
             for sent in sents:
                 first = words(sent)[0].strip(",;:").lower() if words(sent) else ""
@@ -288,14 +341,15 @@ def check(sections, pairs):
                 transitions.append((title, "%d of %d sentences open with a transition (%.0f%%)"
                                     % (opens, len(all_sentences), ratio * 100)))
 
-    return phrase_hits, rhythm, openers, transitions, triplets, admin
+    return phrase_hits, rhythm, openers, transitions, triplets, admin, story, advisory
 
 
 # --- the report --------------------------------------------------------------------------------
 
 def write_report(path, draft, sections, results, phrase_count):
-    phrase_hits, rhythm, openers, transitions, triplets, admin = results
-    flags = len(phrase_hits) + len(rhythm) + len(openers) + len(transitions) + len(admin)
+    phrase_hits, rhythm, openers, transitions, triplets, admin, story, advisory = results
+    flags = (len(phrase_hits) + len(rhythm) + len(openers) + len(transitions) + len(admin)
+             + len(story))
     out = []
     add = out.append
 
@@ -304,8 +358,12 @@ def write_report(path, draft, sections, results, phrase_count):
     add("- Draft: %s  \u00b7  Checked: %s" % (os.path.basename(draft),
                                               datetime.date.today().isoformat()))
     add("- Sections read: %d  \u00b7  Phrases in the list: %d" % (len(sections), phrase_count))
-    add("- Flags: %d  (%d note-to-self, %d phrase, %d rhythm, %d opener, %d transition)"
-        % (flags, len(admin), len(phrase_hits), len(rhythm), len(openers), len(transitions)))
+    add("- Flags: %d  (%d note-to-self, %d phrase, %d rhythm, %d opener, %d transition, "
+        "%d narrative)"
+        % (flags, len(admin), len(phrase_hits), len(rhythm), len(openers), len(transitions),
+           len(story)))
+    if advisory:
+        add("- Advisory notes, not counted as flags: %d" % len(advisory))
     add("")
     add("Everything below the first section is a place to look, not an error, and the thresholds "
         "are at the end so you can disagree with them. **The first section is different:** "
@@ -347,6 +405,37 @@ def write_report(path, draft, sections, results, phrase_count):
             add("| %s | %d | %d | %.1f | %.1f | %s |" % (title, index, n, mean, spread, note))
     else:
         add("Nothing flagged.")
+    add("")
+
+    add("## Narrative rhythm")
+    add("")
+    if story:
+        add("| Section | Para | What was flagged |")
+        add("|---|---|---|")
+        for title, index, note in story:
+            add("| %s | %d | %s |" % (title, index, note))
+        add("")
+        add("A closing sentence that repeats the opening is a paragraph ending on nothing. In the "
+            "Results, end on the answer; in the Discussion, which leads with its claim, end on what "
+            "the claim means or how it sits with prior work. Fix the paragraph, not the wording.")
+    else:
+        add("Nothing flagged.")
+    add("")
+
+    add("### Advisory, not counted: long paragraphs with no short sentence")
+    add("")
+    if advisory:
+        add("| Section | Para | Note |")
+        add("|---|---|---|")
+        for title, index, note in advisory:
+            add("| %s | %d | %s |" % (title, index, note))
+        add("")
+        add("Advice only, and never a task. A short sentence is right where a point deserves to "
+            "land; one added to make this note go away is a tic, and an easy place for a claim "
+            "larger than the data. If each sentence is long because it carries a qualifier the "
+            "data need, leave it.")
+    else:
+        add("None.")
     add("")
 
     add("## Repeated openers")
@@ -393,6 +482,11 @@ def write_report(path, draft, sections, results, phrase_count):
     add("| Over-long sentence | above %d words |" % LONG_SENTENCE)
     add("| Repeated opener | same word opens %d sentences in a section |" % OPENER_REPEATS)
     add("| Consecutive openers | two sentences in a row open with the same word |")
+    add("| Restating close | last sentence repeats at least %d content words of the first, and "
+        "%.0f%% of the shorter one |" % (RESTATE_SHARED, RESTATE_OVERLAP * 100))
+    add("| No short sentence (advisory, never counted) | paragraph of %d or more sentences, "
+        "shortest is %d words or more |"
+        % (LANDING_SENTENCES, SHORT_SENTENCE))
     add("| Transition density | above %.0f%% of sentences |" % (TRANSITION_RATIO * 100))
     add("")
 
@@ -431,7 +525,7 @@ def main():
                                    "style-report.md")
     flags = write_report(out, args.draft, sections, results, len(pairs))
 
-    phrase_hits, rhythm, openers, transitions, _, admin = results
+    phrase_hits, rhythm, openers, transitions, _, admin, story, advisory = results
     print("Style report: %s" % out)
     if admin:
         print("  NOTE-TO-SELF TEXT  %4d   unmarked, would ship as written" % len(admin))
@@ -442,6 +536,8 @@ def main():
         print("  rhythm flags       %4d" % len(rhythm))
         print("  opener flags       %4d" % len(openers))
         print("  transition flags   %4d" % len(transitions))
+        print("  narrative flags    %4d" % len(story))
+        print("  advisory notes     %4d   not counted" % len(advisory))
     print("  %s" % ("nothing flagged" if not flags else "%d flags in total" % flags))
     return 1 if flags else 0
 

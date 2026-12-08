@@ -16,7 +16,7 @@ until Pandoc turns it into a Word file in the journal's style.
 
 | Step | Who | What you get |
 |---|---|---|
-| Draft or revise a section | `writer` — no internet, no shell | prose, and a marker at every gap |
+| Draft or revise a section | `writer` — no internet, no shell | the story spine, then prose, and a marker at every gap |
 | Count and lint | `word_count.py`, `style_lint.py` | the journal's word count; `style-report.md` |
 | Source the claims | `citation-finder` | `[@Key]` markers, `references.bib`, `citation-log.md` |
 | Audit the references | `citation-verifier` — cannot edit | `verify-report.md`, `citation-review.md` |
@@ -88,6 +88,12 @@ Fill `skills/academic-writing/references/style-examples/` once, not per paper: a
 your field whose prose you admire, and two or three things you wrote yourself. The writer reads them
 for rhythm, structure and voice, and never copies wording. Until you do, it writes to the plugin's
 defaults.
+
+Before it drafts, the writer writes `story-spine.md` in the paper folder: the punchline in words, the
+question the reader came for, at most three take-home messages in the order they will be told, and
+the turn. Argue with those five lines before the prose exists, because rewriting five lines is cheap
+and rewriting an Introduction is not. `skills/academic-writing/references/narrative-craft.md`
+explains the story structure the writer works to, and cites where each rule comes from.
 
 ## The markers
 

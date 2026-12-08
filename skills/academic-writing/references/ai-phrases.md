@@ -52,6 +52,22 @@ the end, because a few of these words are correct and necessary in a paper.
 | Moreover, Furthermore, Additionally (as a habit) | one of them, once; or restructure the paragraph |
 | That being said, Having said that | However — or nothing |
 
+## Openers that promise a story and do not tell one
+
+These are the shapes that imitate an opening. Each one delays the actual problem by a sentence or a
+paragraph, and a reviewer reads it as a bid for attention. They are not in the tables above because
+the lint does not read this section: two of them are correct when they carry a real gap statement.
+
+| Opener | What to do instead |
+|---|---|
+| In recent years, X has attracted increasing attention | Name the specific finding or problem that made it matter, with its citation |
+| With the development of …, the importance of X has grown | Say what changed and what it changed about the problem |
+| Little is known about X | Legitimate as a gap statement, but only after the reader has been shown why X matters. Never as the first sentence of a paper |
+| X plays a crucial role in Y | Say what X does in Y, with the evidence |
+| Despite advances in X, Y remains a major challenge | Name the advance and the specific thing it cannot do |
+| There is a growing body of evidence that | The evidence itself, with its citation |
+| The aim of this study was to investigate X | Keep it if the journal expects the formula, but say what was measured: We measured X in Y after Z |
+
 ## Structural tells
 
 Words are the easy half. These shapes give prose away even after every phrase above is gone.

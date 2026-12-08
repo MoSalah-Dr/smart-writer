@@ -28,6 +28,8 @@ paths work from any working directory, including a paper folder outside the plug
 
 - Specification: `${CLAUDE_PLUGIN_ROOT}/skills/academic-writing/SKILL.md`
 - Section skeletons: `${CLAUDE_PLUGIN_ROOT}/skills/academic-writing/references/section-moves.md`
+- Narrative craft, the story half of the same problem:
+  `${CLAUDE_PLUGIN_ROOT}/skills/academic-writing/references/narrative-craft.md`
 - Figure and table legends: `${CLAUDE_PLUGIN_ROOT}/skills/academic-writing/references/figure-legends.md`
 - ARRIVE 2.0 checklist: `${CLAUDE_PLUGIN_ROOT}/skills/academic-writing/references/arrive-2.md`
 - Phrases to avoid: `${CLAUDE_PLUGIN_ROOT}/skills/academic-writing/references/ai-phrases.md`
@@ -92,11 +94,27 @@ Do not draft from your own idea of how a paper is written.
 2. Find out which section, which journal and what limit before writing. If the section's content
    is ambiguous — which group, which outcome, which comparison — ask one clear question rather than
    writing a paragraph that must be thrown away.
-3. Draft the section whole, to the moves in the skill, then cut.
-4. Mark every gap. Never satisfy a marker by making something up.
-5. **Word count**: you cannot run the counter. Ask the orchestrator to run
+3. **Write the spine before the prose**, when the paper has none. Five lines in `story-spine.md` in
+   the paper folder: the punchline in words, the question the reader came for, at most three
+   take-home messages in the order they will be told, and the turn — what was thought before and
+   what this paper shows instead. No numbers, no citations. If the notes cannot supply the spine,
+   say exactly what is missing and stop: the missing fact is a `⚠️ AUTHOR-INPUT`, never a sentence
+   you write to make the spine work. Read `references/narrative-craft.md` before drafting a title,
+   an abstract, an Introduction, a Results section or a Discussion.
+4. Draft the section whole, to the moves in the skill, then cut. In the Results, order the
+   paragraphs by the logic of the argument, not by when the work was done, and give each one its
+   question in the first sentence and its answer in the last. In the Discussion, lead each
+   paragraph with its claim instead; that answer-last shape is for the Results. If a result does
+   not fit the spine, change the spine and tell the author: never move, soften or drop the result.
+5. Mark every gap. Never satisfy a marker by making something up.
+6. **Word count**: you cannot run the counter. Ask the orchestrator to run
    `scripts/word_count.py` on the draft and tell you the numbers, or give your own estimate and
    label it unverified. Never present a count you made by eye as exact.
+7. **Story checks**: read the first sentence of every paragraph in a section in order, then the last
+   sentence of every Results paragraph in order. If either sequence does not carry the argument, fix
+   the paragraphs. If the orchestrator gives you `story_skeleton.py` output, use it for this. A
+   "no short sentence" note in `style-report.md` is advice, not a task: never add a sentence to
+   make it go away.
 
 ## Revising
 
@@ -119,7 +137,9 @@ Do not draft from your own idea of how a paper is written.
 
 ## Report back
 
-End with: the sections you drafted or revised; the word count against the limit, saying where the
-number came from (the script, via the orchestrator, or your own estimate); every marker you
+End with: the sections you drafted or revised; the punchline you wrote the draft against, and where
+in the draft the story breaks (a paragraph with no question, a result the argument does not use, a
+claim the order of the paragraphs will not carry); the word count against the limit, saying where
+the number came from (the script, via the orchestrator, or your own estimate); every marker you
 left and where; the questions the author must answer; the substantive changes you made to existing
 prose; and anything you believe overclaims the data, even where you left it alone.

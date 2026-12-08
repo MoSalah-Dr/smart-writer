@@ -17,7 +17,9 @@ empty — one has, in development: a whole verifier report reduced to a single w
 on disk were complete. Trust the file over the reply, every time.
 
 The files are `verify-report.md`, `citation-review.md`, `changes-for-approval.md`,
-`style-report.md` and `review.md`, all beside the draft.
+`style-report.md` and `review.md`, all beside the draft. The writer also writes `story-spine.md`
+(the paper's punchline, question, take-home messages in order, and the turn) and you write
+`story-skeleton.md`, both beside the draft.
 
 ## Step 0 — the folder
 
@@ -40,6 +42,12 @@ and no search tools, so it cannot run anything or look a paper up. Tell it which
 - a first draft of a section, from `notes.md`; or
 - a fix round, acting on `review.md`.
 
+If the folder has no `story-spine.md`, ask the writer to write it before it drafts anything. Five
+lines: the punchline in words, the question the reader came for, at most three take-home messages
+in the order they will be told, and the turn. Show it to the author and let them argue with it.
+Rewriting five lines is cheap; rewriting an Introduction is not. If the notes cannot supply the
+spine, that is a question for the author, not something for the writer to invent.
+
 Before a fix round, **snapshot the draft** to `draft.previous.md` so the reviewer can compare
 versions. Do not edit that snapshot afterwards.
 
@@ -50,10 +58,20 @@ You run these; the writer cannot. Both live in the plugin:
 ```
 python "${CLAUDE_PLUGIN_ROOT}/skills/academic-writing/scripts/word_count.py" "<folder>/draft.md" --limit <n>
 python "${CLAUDE_PLUGIN_ROOT}/skills/academic-writing/scripts/style_lint.py" "<folder>/draft.md"
+python "${CLAUDE_PLUGIN_ROOT}/skills/academic-writing/scripts/story_skeleton.py" "<folder>/draft.md" --out "<folder>/story-skeleton.md"
 ```
 
 Quote the paths: they contain spaces. `style_lint.py` writes `style-report.md`. Run it after every
-section, and pass the numbers back to the writer when it needs them.
+section, and pass the numbers back to the writer when it needs them. It also flags a narrative
+defect, a paragraph that closes by restating its opening, and notes a long paragraph with no short
+sentence. That second one is advisory: it is not counted as a flag, and it is never a reason for a
+fix round.
+
+`story_skeleton.py` writes `story-skeleton.md`: the first and last sentence of every paragraph, with
+the middle removed. Read the first sentences in order, then the Results closing sentences in order.
+If either sequence does not carry the argument, that is a writer fix, not a wording fix, and it is
+worth one of the three rounds. Read Discussion paragraphs by their first sentences only: they lead
+with their claim, so their last sentences are not meant to carry the argument.
 
 ## Step 3 — citation-finder
 

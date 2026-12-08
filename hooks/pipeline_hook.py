@@ -33,6 +33,10 @@ NOT_DRAFTS = {
     "readme.md", "notes.md", "style-report.md", "review.md", "citation-review.md",
     "verify-report.md", "citation-log.md", "changes-for-approval.md", "draft.previous.md",
     "claude.md", "memory.md", "changelog.md", "contributing.md", "license.md",
+    # Written beside the draft by the writer and the orchestrator. Both can carry markers and
+    # headings, so without this the hook would lint the spine over the draft's style-report.md,
+    # and the Stop check would count markers in the skeleton instead of the draft.
+    "story-spine.md", "story-skeleton.md",
 }
 
 MANUSCRIPT = re.compile(

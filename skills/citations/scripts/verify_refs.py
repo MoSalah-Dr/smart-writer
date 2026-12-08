@@ -36,7 +36,7 @@ import urllib.parse
 import urllib.request
 from pathlib import Path
 
-USER_AGENT = "smart-writer-plugin/0.1.0 (citation verification script; python-urllib)"
+USER_AGENT = "smart-writer-plugin/0.2.0 (citation verification script; python-urllib)"
 EUTILS = "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/"
 CROSSREF = "https://api.crossref.org/works/"
 DOI_HANDLE = "https://doi.org/api/handles/"
