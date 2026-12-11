@@ -116,16 +116,22 @@ sentence and raise it in your report instead.
 
 ## Plain words, not decorated ones
 
-The writer's hard rule 9. A dressed-up word tells the reader nothing the plain one does not. This
-list is guidance for the writer and the reviewer; `style_lint.py` does not read it.
+The writer's hard rule 9. A dressed-up word tells the reader nothing the plain one does not.
+
+`style_lint.py` does not read this section: judging one of these swaps needs the sentence. Three of
+the words below are also rows in the **Filler** table above, so those three *are* flagged
+mechanically — `facilitate`, `utilise` and `due to the fact that`. Where a word appears in both
+places, this section's replacement is the one to use.
 
 - *augment* → increase
 - *elevate* → raise, increase
 - *diminish* → reduce, lower
 - *curtail* → reduce
 - *escalate* → increase, worsen
-- *facilitate* → help, allow
-- *elucidate* → explain, show
+- *facilitate* → help, allow — **never "cause"**, which asserts a mechanism the sentence had not
+  claimed (the Filler row above offers "cause"; do not take it)
+- *elucidate* → explain, show — "show" only where the data show it, "explain" only where the paper
+  explains it; otherwise write what was measured
 - *utilise* → use
 - *exhibit* → show, have
 - *demonstrate*, meaning show → show
@@ -136,6 +142,13 @@ list is guidance for the writer and the reviewer; `style_lint.py` does not read 
 - *due to the fact that* → because
 - *a majority of* → most
 
+**No swap may claim more than the word it replaces.** A plainer word that adds a cause, a mechanism
+or a strength the sentence had not earned is the wrong swap, however plain; if every plainer word
+would claim more, the original stays and the writer raises it. Where one effect recurs, the writer's
+rule 7 picks the plain word and keeps it: this list is not a menu to vary.
+
 Field terms such as *attenuate*, *inhibit*, *express* and *upregulate* are names for things, not
 decoration, and are left alone; so are *elevated* as a clinical finding (elevated ALT, elevated blood
-pressure) and *facilitated* in a mechanistic term (facilitated diffusion).
+pressure) and *facilitated* in a mechanistic term (facilitated diffusion). None of this reaches a
+sentence carrying `⚠️ NO-SOURCE` or `⚠️ DISPUTED`, which the writer's rule 4 puts out of reach, or
+the author's own claim, which rule 6 protects.

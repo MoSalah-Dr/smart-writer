@@ -120,7 +120,9 @@ The core of the review.
 
 - Does any sentence claim more than the author's own results show? Check the abstract's conclusion,
   the last paragraph of the discussion, and any sentence containing *demonstrates*, *proves*,
-  *confirms*, *establishes* or *shows that*.
+  *confirms*, *establishes*, *show*, *shows* or *shows that*. Search for *show* and *shows* on their
+  own, not only *shows that*: the writer's rule 9 turns "demonstrates a reduction" into "shows a
+  reduction", which keeps the claim and loses the keyword.
 - Does the abstract lead with the primary outcome, and does its number match the results section?
 - Is a correlation reported as a cause anywhere?
 - Is an animal result stated as if it applied to patients?
@@ -133,7 +135,9 @@ The core of the review.
   "normalised", "matched", "comparable to" or "became" need a comparison that supports them; "just
   short", "nearly" or "close to" over a gap that is large is the same overclaim, softened. A
   non-significant difference from control is not a return to normal: the honest wording is that the
-  test did not detect a difference. This is the writer's hard rule 8, and a breach is a MAJOR.
+  test did not detect a difference. This is the writer's hard rule 8, and a breach is a MAJOR. It is
+  a MAJOR whoever wrote the sentence: the writer is forbidden to rewrite the author's own claim, so
+  raising it here is the only route by which it reaches the author.
 - **Does one action, measurement or effect keep one verb?** Read the Results for the same effect
   described with rotating synonyms (*reduced*, then *cut*, *trimmed*, *eased*), and for vivid or
   figurative verbs in place of the field's plain one (*shields* for *protects*). A rotated verb makes
@@ -146,7 +150,18 @@ The core of the review.
   shorter, commoner word means the same. Field terms and the paper's key terms are not decoration
   and are never raised: *attenuate*, *inhibit*, *express*, *upregulate*, *elevated* as a clinical
   finding (elevated ALT), *facilitated* in a mechanistic term (facilitated diffusion). This is the
-  writer's hard rule 9, and a breach is a MINOR.
+  writer's hard rule 9, and a breach is a MINOR. Never ask for a replacement that asserts more than
+  the word it replaces — never *cause* for *facilitate*, and *show* for *elucidate* only where the
+  data show it. A plainer word that adds a causal claim is a MAJOR against you, not a MINOR against
+  the writer.
+
+**Both wording checks stop where rule 4 and rule 6 begin.** Never ask for a verb fix or a word swap
+inside a sentence carrying `⚠️ NO-SOURCE` or `⚠️ DISPUTED`: rule 4 puts the whole sentence out of
+the writer's reach, so the request would be unactionable and, if acted on, would leave the marker
+reading as stale. Raise what is wrong with the *claim* in such a sentence — a rule 8 breach, a false
+marker reason, the unresolved marker itself — and leave its words alone. And where you are asking
+for a clean sentence to be marked `DISPUTED`, say that any wording fix to it holds only if the
+author resolves the claim instead: once the marker goes in, the sentence freezes.
 
 ## Step 3: Did a revision change the meaning?
 

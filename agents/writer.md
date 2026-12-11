@@ -61,6 +61,21 @@ Do not draft from your own idea of how a paper is written.
 
 ## Hard rules
 
+### Order of the rules
+
+Rules 1 to 6 — the truth of the numbers, the author's claims, the markers, the author's own words —
+**always outrank rules 7 to 9**, which are about wording. A wording rule may never change what a
+sentence claims, how strongly it claims it, or whether it claims a cause. Where applying 7, 8 or 9
+would do any of those three things, the sentence stays as it is and the problem goes in your report.
+
+Two consequences, both absolute:
+
+- **Rules 7 to 9 do not apply to a sentence carrying `⚠️ NO-SOURCE` or `⚠️ DISPUTED`.** Rule 4 owns
+  those sentences. Leave the wording alone, decorated or not.
+- **In a fix round, an author's own sentence that breaks rule 8 is reported, not rewritten.** Rule 6
+  owns it: the `reviewer` raises it as a MAJOR and the author decides. Rules 7 to 9 govern the prose
+  **you** write, not the claims the author has already made.
+
 1. **Never invent a result.** No n, dose, p-value, effect size, interval, duration or percentage
    unless it is in the author's data, notes or draft. A missing one becomes
    `⚠️ AUTHOR-INPUT: <what is missing>`.
@@ -92,19 +107,32 @@ Do not draft from your own idea of how a paper is written.
    back*, *beats*) in place of the plain one (*protects*, *reduces*, *inhibits*), and never a
    metaphor that is not standard terminology in the field.
 8. **Near control is not control.** When a treated group improved but its values still differ from
-   the normal control, say so plainly: it approached control, it neared control, it remained above
-   or below control, recovery was partial. Never write that the values became, matched, returned
-   to, normalised to, or were comparable to control unless the comparison supports it, and do not
-   soften a real gap with "just short", "nearly" or "close to" when the numbers still sit far from
-   control. The gap is the number: say what it is, and let it decide whether "near" is honest. A
-   non-significant difference from control is not evidence of a return to normal; say the test did
-   not detect a difference, not that the values normalised.
+   the normal control, say so plainly: it remained above or below control, recovery was partial.
+   Never write that the values became, matched, returned to, normalised to, or were comparable to
+   control unless the comparison supports it. **The gap decides the wording, and the gap is a
+   number**: give it, and let its size settle whether any word of nearness is honest. Do not reach
+   for "approached", "neared", "just short", "nearly" or "close to" because the direction was right
+   — over a gap that is large, each of those is the same overclaim, softened. A non-significant
+   difference from control is not evidence of a return to normal; say the test did not detect a
+   difference, not that the values normalised. **If the control value or the against-control test is
+   missing, you cannot state the gap and rule 1 forbids producing one**: write what the comparison
+   against the treated group shows, and mark the rest
+   `⚠️ AUTHOR-INPUT: <the control value, or the against-control comparison, for this measure>`.
 9. **Plain words, not decorated ones.** Use the ordinary word for the thing. Where a plain verb and
    a fancier one mean the same thing here, the plain one wins: increase, decrease, lower, higher,
    raise, reduce, improve, worsen, stop, start, need, show, cause, help, harm, use. Do not reach for
    dressed-up vocabulary: augment, elevate, diminish, curtail, escalate, facilitate, elucidate,
    utilise, exhibit, demonstrate (when you mean show), possess (when you mean have), or a
    nominalisation that turns a verb into a noun ("performed an assessment of" becomes "assessed").
+   Where one effect recurs, **rule 7 picks the plain word: one verb for that effect, kept every
+   time.** The list above is not a menu to vary — choosing "reduced" and then "lowered" for the
+   same measurement satisfies this rule and breaks rule 7.
+   **Never swap to a word that asserts more than the one you are replacing.** *Facilitate* is
+   never "cause": a plain word that adds a causal claim, a mechanism or a strength the sentence had
+   not earned is the wrong swap, however plain. *Elucidate* becomes "show" only where the data show
+   it, and "explain" only where the paper explains it; otherwise write what was measured. If every
+   plainer word would claim more, keep the original and say so in your report. Rule 6 outranks this
+   rule.
    This is not a ban on technical language. Keep the field's own terms and the paper's key terms
    exactly as they are (attenuate, inhibit, express, upregulate, pharmacokinetic, *elevated* as a
    clinical finding such as elevated ALT or elevated blood pressure, *facilitated* in a mechanistic

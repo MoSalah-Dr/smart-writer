@@ -32,6 +32,77 @@ the absolute-claim check; the half about the author's own data is still open.
   Results and Discussion sentences and ask whether the numbers carry them. It can only point at a
   sentence; a human judges it.
 
+## 0.2.6 — the rules have an order
+
+A consistency review of all nine hard rules against the reviewer's checklist found that the wording
+rules added in 0.2.4 and 0.2.5 could, read on their own, override the rules that protect the
+author's claims. A style rule that rewrites what a sentence asserts is worse than the clumsy wording
+it fixed. So the rules now have a stated order, and the wording rules say where they stop.
+
+- **Order of the rules**, a new section at the head of the hard rules. Rules 1 to 6 — the truth of
+  the numbers, the author's claims, the markers, the author's own words — always outrank rules 7 to
+  9. A wording rule may never change what a sentence claims, how strongly it claims it, or whether
+  it claims a cause. Where it would, the sentence stays and the problem goes in the report.
+- **Rules 7 to 9 do not reach a sentence carrying `⚠️ NO-SOURCE` or `⚠️ DISPUTED`.** Rule 4 owns
+  those sentences, and rewording one so its marker reads as stale is the failure that marker exists
+  to prevent. Rule 9 was the most mechanical of the nine and had no such exception.
+- **In a fix round, an author's sentence that breaks rule 8 is reported, not rewritten.** Rule 6
+  owns the author's claims; the reviewer raises it as a MAJOR and the author decides. The reviewer's
+  rule-8 item now says it is a MAJOR whoever wrote the sentence, because that is the only route by
+  which it reaches the author.
+- **Rule 8 and the missing comparison.** If the control value or the against-control test is not in
+  the author's data, the writer cannot state the gap and rule 1 forbids producing one: it reports
+  what the treated comparison shows and marks the rest `⚠️ AUTHOR-INPUT`. *Approached* and *neared*
+  are out of the permitted wording — the rule offered both while forbidding *nearly* one sentence
+  later. The gap is a number: give it, and let its size settle whether any word of nearness is
+  honest.
+- **No swap may claim more than the word it replaces.** *Facilitate* is never "cause": the plainer
+  word adds a mechanism the sentence had not claimed. *Elucidate* becomes "show" only where the data
+  show it. If every plainer word would claim more, the original stays and the writer raises it. This
+  is the problem 0.2.3's claim-warning table was built for, now stated as part of rule 9 — and it
+  was the swap the reviewer itself proposed when 0.2.5 was tested.
+- **Rule 9 points at rule 7.** Its list of plain words is not a menu to vary: one effect keeps one
+  verb, so "reduced" then "lowered" for the same measurement satisfies rule 9 and breaks rule 7.
+- **`ai-phrases.md` agrees with the rule**, and says which of its words the linter already flags.
+  Three of the sixteen — *facilitate*, *utilise*, *due to the fact that* — are rows in the Filler
+  table, so those are flagged mechanically; the Filler row for *facilitate* offers "cause", and the
+  new section says not to take it. Where a word is in both places, the plain-words entry wins.
+- **The reviewer searches for *show* and *shows*,** not only *shows that*. Rule 9 turns
+  "demonstrates a reduction" into "shows a reduction", which keeps the claim and loses the keyword
+  the overclaim check was looking for.
+
+The nine rules' own text is otherwise unchanged, and so are `style_lint.py` (phrase list still 77
+entries), the abstract template and the section moves. One finding from the review is deliberately
+not acted on: rules 7 and 9 are word choice sitting in the reviewer's claims-against-data step,
+which is untidy but misleads nobody.
+
+Two more gaps came out of the test of this very change, and are fixed here. The reviewer's guard
+against asking for a swap in a marked sentence was stated only on its rule-9 item, so the same
+rule-4 reasoning had to be inferred for a rule-7 verb fix; it is now one statement covering both
+checks. And nothing covered a sentence that is clean now but that the reviewer is asking to have
+marked `DISPUTED`, where a wording fix becomes unactionable the moment the marker goes in: the
+reviewer is now told to make such a fix conditional.
+
+Tested on an invented draft, with no real data, carrying four traps: an author's sentence claiming a
+measure "returned to control" when it was twice control at P < 0.001; a `NO-SOURCE` sentence holding
+two decorated words; a measure with no control value recorded; and "facilitates a reduction".
+The writer made three wording swaps and nothing else. It left the author's "returned to control"
+sentence untouched and reported it under rule 6; left the `NO-SOURCE` and `DISPUTED` lines
+byte-identical, decorated words and all, naming rule 4; invented no control value; and turned
+"facilitates a reduction in" into "helps reduce" rather than "cause", which appears nowhere in the
+result. The reviewer raised both rule-8 breaches as MAJOR, asked for "helps to reduce" and
+explicitly refused both "causes" and a bare "reduces"; refused "show" for *elucidate* because the
+data do not show it; listed the words it would not raise in the two marked sentences and named rule
+4; and found a defect of its own — the planted `DISPUTED` marker's stated reason contradicts the
+table it cites — which it reported without editing the marker. `plugin validate --strict` passes,
+the 35 lint cases pass and the phrase list is unchanged at 77.
+
+One limitation the test exposed and this release does not fix: `style_lint.py` matches whole
+uninflected phrases, so *facilitates*, *utilised*, *augmented* and *curtailed* gave a clean report
+on a draft holding five rule-9 breaches. That is as designed — judging these swaps needs the
+sentence, which is why rule 9 is not a lint check — but a clean style report is not a rule-9
+clearance, and the reviewer said so in its own review.
+
 ## 0.2.5 — plain words
 
 The writer now uses the ordinary word for the thing instead of a dressed-up one. This came from the

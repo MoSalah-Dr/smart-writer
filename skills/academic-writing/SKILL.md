@@ -176,7 +176,10 @@ write: increase, decrease, lower, higher, raise, reduce, improve, worsen, show, 
 Fancy equivalents (augment, elevate, diminish, facilitate, utilise, exhibit) dress the prose up and
 tell the reader nothing extra. Technical terms and the paper's key terms stay exactly as they are,
 including *elevated* as a clinical finding (elevated ALT) and *facilitated* in a mechanistic term
-(facilitated diffusion); plainness is about decoration, not about the science.
+(facilitated diffusion); plainness is about decoration, not about the science. No swap may claim
+more than the word it replaces — *facilitate* is never "cause" — and none of this touches a
+sentence carrying a marker or a claim the author made: in `agents/writer.md` the rules about truth,
+claims and markers outrank the rules about wording.
 
 - **Vary sentence length.** Five 22-word sentences in a row read as generated even when every one
   is true. Put a short sentence after a long one. Four words is allowed, and lands hard: *The

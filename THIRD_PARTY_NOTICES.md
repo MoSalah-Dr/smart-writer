@@ -85,7 +85,7 @@ each has its own terms and rate limits that you are responsible for respecting:
 - **Europe PMC REST** — <https://europepmc.org/>
 - **doi.org** resolution
 
-The scripts identify themselves as `smart-writer-plugin/0.2.5` and pace their requests. Setting
+The scripts identify themselves as `smart-writer-plugin/0.2.6` and pace their requests. Setting
 `SMART_WRITER_EMAIL` adds a contact address so NCBI and Crossref can warn you before rate-limiting;
 nothing is sent unless you set it.
 
