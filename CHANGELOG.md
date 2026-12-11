@@ -32,6 +32,46 @@ the absolute-claim check; the half about the author's own data is still open.
   Results and Discussion sentences and ask whether the numbers carry them. It can only point at a
   sentence; a human judges it.
 
+## 0.2.4 — one verb for one action, and near control is not control
+
+Both defects came from a live run on a real manuscript, which showed synonym rotation for one effect
+and a treated group described as reaching control when it was still far from it. Each rule already
+existed somewhere in the references and was ignored there, so both are now hard rules in
+`agents/writer.md`, and the reviewer checks both.
+
+- **Same action, same verb** (writer hard rule 7). One action, measurement or effect keeps one verb
+  every time it comes back. Synonyms rotated for variety are out: in the Results a repeated verb is
+  correct, and a fresh one makes the reader wonder whether the measurement changed. The field's
+  ordinary verb (*protects*, *reduces*, *inhibits*) beats a vivid or figurative one (*shields*,
+  *quietens*, *holds back*), and a metaphor is allowed only where it is standard terminology in the
+  field.
+- **Near control is not control** (writer hard rule 8). A treated group that improved but still
+  differs from the normal control is described as approaching or remaining above or below control,
+  with the gap, never as having become, matched, returned to, normalised to or been comparable to
+  control unless the comparison supports it. "Just short", "nearly" and "close to" are not allowed
+  over a gap that is large. A non-significant difference from control is reported as a difference
+  the test did not detect, not as a return to normal.
+- **The reviewer checks both.** Two items in its claims-against-data step: a group described as
+  reaching control when it has not is a MAJOR; rotated or figurative verbs for one effect are a
+  MINOR, or a MAJOR where they leave it unclear whether two sentences report the same measurement.
+- **The writing guidance points to the rules.** `SKILL.md` opens "Voice and rhythm" with the
+  same-verb rule, `narrative-craft.md` extends its same-word rule to verbs, and `section-moves.md`
+  says under the hedging ladder that the ladder does not license a gentler description of the
+  numbers.
+
+Nothing else in the writing guidance changed; the linter, the abstract template and the section
+moves themselves are unchanged from 0.2.3.
+
+Tested on an invented study, with no real data: four effects of one compound that invite synonym
+rotation, a treated group still twice control on one measure, and a second measure that differs from
+control at P = 0.48. The 0.2.3 writer called that second measure "returned to control" in a
+subheading and "restored" in the text; the 0.2.4 writer used "reduced" for every effect, said the
+first measure "remained twice the control mean", and said of the second that the test did not detect
+a difference. The 0.2.4 reviewer, given a draft with "stopped just short of control" over a twofold
+gap, "returned to normal" on P = 0.48, and *cut*, *trimmed*, *eased*, *shrank*, *quietened* and
+*shields* for one effect, raised the first two as MAJOR and the verbs as MINOR. `plugin validate
+--strict` passes.
+
 ## 0.2.3 — a wider style check
 
 `style_lint.py` gains six checks, merged from a separate style checker and corrected before release

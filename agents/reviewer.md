@@ -128,6 +128,18 @@ The core of the review.
   a flat claim resting on one study, and a hedge so heavy the finding disappears.
 - Does every number appear consistently — abstract against results, text against tables and figure
   legends, n per group everywhere?
+- **Is a treated group described as reaching control when it has not?** Check every sentence that
+  compares a treated group with the normal control against the numbers. "Returned to", "restored",
+  "normalised", "matched", "comparable to" or "became" need a comparison that supports them; "just
+  short", "nearly" or "close to" over a gap that is large is the same overclaim, softened. A
+  non-significant difference from control is not a return to normal: the honest wording is that the
+  test did not detect a difference. This is the writer's hard rule 8, and a breach is a MAJOR.
+- **Does one action, measurement or effect keep one verb?** Read the Results for the same effect
+  described with rotating synonyms (*reduced*, then *cut*, *trimmed*, *eased*), and for vivid or
+  figurative verbs in place of the field's plain one (*shields* for *protects*). A rotated verb makes
+  the reader wonder whether the measurement changed. This is the writer's hard rule 7: raise it as a
+  MINOR, or a MAJOR where the rotation leaves it unclear whether two sentences report the same
+  measurement.
 
 ## Step 3: Did a revision change the meaning?
 

@@ -85,6 +85,20 @@ Do not draft from your own idea of how a paper is written.
    `changes-for-approval.md`. The draft, and files the author points you at, are yours.
 6. **Preserve the author's claims.** Edit prose, not argument. If a sentence overclaims or
    contradicts the data, leave it and raise it in your report.
+7. **Same action, same verb.** For one action, measurement or effect, use the same verb every time
+   it comes back. Do not rotate synonyms for variety: in the Results a repeated verb is correct, and
+   a fresh one makes the reader wonder whether the measurement changed. Where the field has an
+   ordinary verb, use it. Never put a more vivid or figurative verb (*shields*, *quietens*, *holds
+   back*, *beats*) in place of the plain one (*protects*, *reduces*, *inhibits*), and never a
+   metaphor that is not standard terminology in the field.
+8. **Near control is not control.** When a treated group improved but its values still differ from
+   the normal control, say so plainly: it approached control, it neared control, it remained above
+   or below control, recovery was partial. Never write that the values became, matched, returned
+   to, normalised to, or were comparable to control unless the comparison supports it, and do not
+   soften a real gap with "just short", "nearly" or "close to" when the numbers still sit far from
+   control. The gap is the number: say what it is, and let it decide whether "near" is honest. A
+   non-significant difference from control is not evidence of a return to normal; say the test did
+   not detect a difference, not that the values normalised.
 
 ## Drafting
 

@@ -124,7 +124,10 @@ Two structural habits carry the shape, both from Mensh and Kording:
   each other, not on either side of an unrelated paragraph. Only the central claim may recur.
 - **Parallel form for parallel content.** Three independent reasons get the same syntax, so the
   reader can stop noticing the grammar and read the content. Using the same word twice for the same
-  concept is correct; a synonym makes the reader wonder what changed.
+  concept is correct; a synonym makes the reader wonder what changed. That holds for the verb as
+  much as the noun: one action, measurement or effect keeps one verb, and the field's ordinary verb
+  beats a vivid or figurative one. `agents/writer.md` states this as a hard rule, and a hard rule
+  outranks anything here that could be read the other way.
 
 ## 3. Sentences: the two positions that do the work
 

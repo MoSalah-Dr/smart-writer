@@ -163,8 +163,13 @@ whole draft.
 
 ## Voice and rhythm
 
-Correct prose can still read as machine-written. What gives it away is rhythm, not vocabulary.
-`references/ai-phrases.md` lists the words; this is the shape.
+Correct prose can still read as machine-written. What gives it away is rhythm, not vocabulary: fix
+the shape of the sentences and leave the words for things alone. **The same action, measurement or
+effect keeps the same verb every time it recurs.** A fresh synonym makes the reader wonder whether
+the measurement changed, and in the Results a repeated verb is correct. Where the field has an
+ordinary verb (*protects*, *reduces*, *inhibits*), use it, never a more vivid or figurative one
+(*shields*, *quietens*, *holds back*) and never a metaphor that is not standard terminology in the
+field. `references/ai-phrases.md` lists the words; this is the shape.
 
 - **Vary sentence length.** Five 22-word sentences in a row read as generated even when every one
   is true. Put a short sentence after a long one. Four words is allowed, and lands hard: *The

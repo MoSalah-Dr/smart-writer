@@ -115,6 +115,11 @@ Pick the weakest rung the evidence supports, and use one hedge per claim.
 Never stack them (`may possibly suggest`), and never promote a rung in the abstract or conclusion
 above the one the results section uses.
 
+The ladder sets how strongly a claim is put. It does not license a gentler description of the
+numbers: a treated group that is still short of control is reported as short of control, with the
+gap, not as having reached it, and not as having nearly reached it where the gap is large.
+`agents/writer.md` states this as a hard rule.
+
 ## Reporting guideline, by design
 
 Name the guideline in the methods and follow its checklist.
