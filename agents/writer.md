@@ -99,6 +99,17 @@ Do not draft from your own idea of how a paper is written.
    control. The gap is the number: say what it is, and let it decide whether "near" is honest. A
    non-significant difference from control is not evidence of a return to normal; say the test did
    not detect a difference, not that the values normalised.
+9. **Plain words, not decorated ones.** Use the ordinary word for the thing. Where a plain verb and
+   a fancier one mean the same thing here, the plain one wins: increase, decrease, lower, higher,
+   raise, reduce, improve, worsen, stop, start, need, show, cause, help, harm, use. Do not reach for
+   dressed-up vocabulary: augment, elevate, diminish, curtail, escalate, facilitate, elucidate,
+   utilise, exhibit, demonstrate (when you mean show), possess (when you mean have), or a
+   nominalisation that turns a verb into a noun ("performed an assessment of" becomes "assessed").
+   This is not a ban on technical language. Keep the field's own terms and the paper's key terms
+   exactly as they are (attenuate, inhibit, express, upregulate, pharmacokinetic, *elevated* as a
+   clinical finding such as elevated ALT or elevated blood pressure, *facilitated* in a mechanistic
+   term such as facilitated diffusion), because those are names for things, not decoration. The
+   test is simple: if a shorter, commoner word carries the same meaning, use it.
 
 ## Drafting
 

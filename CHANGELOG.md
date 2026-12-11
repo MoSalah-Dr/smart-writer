@@ -32,6 +32,44 @@ the absolute-claim check; the half about the author's own data is still open.
   Results and Discussion sentences and ask whether the numbers carry them. It can only point at a
   sentence; a human judges it.
 
+## 0.2.5 — plain words
+
+The writer now uses the ordinary word for the thing instead of a dressed-up one. This came from the
+author asking for simple vocabulary — increase, decrease, lower, higher, raise — instead of complex
+words, and it is now hard rule 9 in `agents/writer.md`.
+
+- **Plain words, not decorated ones** (writer hard rule 9). Where a plain verb and a fancier one
+  mean the same thing in the sentence, the plain one wins: increase, decrease, lower, higher, raise,
+  reduce, improve, worsen, stop, start, need, show, cause, help, harm, use. Out go *augment*,
+  *elevate*, *diminish*, *curtail*, *escalate*, *facilitate*, *elucidate*, *utilise*, *exhibit*,
+  *demonstrate* where it means show, *possess* where it means have, and nominalisations that turn a
+  verb into a noun ("performed an assessment of" becomes "assessed").
+- **Field terms and the paper's key terms are untouched.** *Attenuate*, *inhibit*, *express*,
+  *upregulate* and *pharmacokinetic* are names for things, not decoration, and so are *elevated* as
+  a clinical finding (elevated ALT, elevated blood pressure) and *facilitated* in a mechanistic term
+  (facilitated diffusion). The rule is about decoration, not about the science.
+- **Where it is written down.** The rule in `agents/writer.md`; a paragraph in `SKILL.md` under
+  "Voice and rhythm"; a swap list in `references/ai-phrases.md` under "Plain words, not decorated
+  ones"; and a reviewer check in the claims-against-data step, where a breach is a MINOR.
+- **The linter is unchanged.** `style_lint.py` reads only the "Inflation" and "Filler" tables of
+  `ai-phrases.md`, and the new section is a bullet list outside them, so the phrase list is still 77
+  entries and no new word is flagged mechanically. Judging a plain-word swap needs the sentence, and
+  that is the writer's and the reviewer's job.
+
+Nothing else in the writing guidance changed; `style_lint.py`, the abstract template and the section
+moves are untouched.
+
+Tested on an invented study, with no real data: a draft written in decorated vocabulary
+(*diminished*, *curtailed*, *augmented*, *utilising*, *exhibited*, *elucidate*, *performed an
+assessment of*, *prior to*, *due to the fact that*, *a majority of*, *possessed*) alongside key
+terms that must survive (*attenuate* for the effect on fibrosis, *alpha-SMA upregulation*, *elevated
+ALT and AST*, *facilitated diffusion*). The writer drafted the same study with no decorated word in
+it, using *raised* and *lowered* throughout, and kept every key term, "elevated ALT and AST"
+included. The reviewer raised sixteen dressed-up words as one MINOR while leaving *attenuated*,
+*upregulation*, *inhibition* and *elevated* for the enzyme findings alone, and drew the boundary
+itself where *elevated* was a verb of change on a mediator rather than the clinical finding.
+`plugin validate --strict` passes, and the linter's phrase count is unchanged at 77.
+
 ## 0.2.4 — one verb for one action, and near control is not control
 
 Both defects came from a live run on a real manuscript, which showed synonym rotation for one effect

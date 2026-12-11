@@ -140,6 +140,13 @@ The core of the review.
   the reader wonder whether the measurement changed. This is the writer's hard rule 7: raise it as a
   MINOR, or a MAJOR where the rotation leaves it unclear whether two sentences report the same
   measurement.
+- **Is a plain word dressed up?** Look for *augment*, *elevate*, *diminish*, *curtail*,
+  *escalate*, *facilitate*, *elucidate*, *utilise*, *exhibit*, *demonstrate* meaning show,
+  *possess* meaning have, and verbs turned into nouns ("performed an assessment of"), where a
+  shorter, commoner word means the same. Field terms and the paper's key terms are not decoration
+  and are never raised: *attenuate*, *inhibit*, *express*, *upregulate*, *elevated* as a clinical
+  finding (elevated ALT), *facilitated* in a mechanistic term (facilitated diffusion). This is the
+  writer's hard rule 9, and a breach is a MINOR.
 
 ## Step 3: Did a revision change the meaning?
 

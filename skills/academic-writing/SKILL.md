@@ -171,6 +171,13 @@ ordinary verb (*protects*, *reduces*, *inhibits*), use it, never a more vivid or
 (*shields*, *quietens*, *holds back*) and never a metaphor that is not standard terminology in the
 field. `references/ai-phrases.md` lists the words; this is the shape.
 
+The vocabulary is plain too. The words a careful researcher would say out loud are the words to
+write: increase, decrease, lower, higher, raise, reduce, improve, worsen, show, cause, help, harm.
+Fancy equivalents (augment, elevate, diminish, facilitate, utilise, exhibit) dress the prose up and
+tell the reader nothing extra. Technical terms and the paper's key terms stay exactly as they are,
+including *elevated* as a clinical finding (elevated ALT) and *facilitated* in a mechanistic term
+(facilitated diffusion); plainness is about decoration, not about the science.
+
 - **Vary sentence length.** Five 22-word sentences in a row read as generated even when every one
   is true. Put a short sentence after a long one. Four words is allowed, and lands hard: *The
   effect disappeared.* The structural half of the same problem, paragraphs that carry an argument,

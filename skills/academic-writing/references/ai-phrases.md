@@ -113,3 +113,29 @@ safe. But check each one: *plays a crucial role in* sometimes stands in for a cl
 cannot yet make, and replacing it with *is required for* makes a stronger assertion than the
 evidence supports. If removing the padding would sharpen a claim beyond the data, leave the
 sentence and raise it in your report instead.
+
+## Plain words, not decorated ones
+
+The writer's hard rule 9. A dressed-up word tells the reader nothing the plain one does not. This
+list is guidance for the writer and the reviewer; `style_lint.py` does not read it.
+
+- *augment* → increase
+- *elevate* → raise, increase
+- *diminish* → reduce, lower
+- *curtail* → reduce
+- *escalate* → increase, worsen
+- *facilitate* → help, allow
+- *elucidate* → explain, show
+- *utilise* → use
+- *exhibit* → show, have
+- *demonstrate*, meaning show → show
+- *possess* → have
+- *prior to* → before
+- *subsequent to* → after
+- *in the event that* → if
+- *due to the fact that* → because
+- *a majority of* → most
+
+Field terms such as *attenuate*, *inhibit*, *express* and *upregulate* are names for things, not
+decoration, and are left alone; so are *elevated* as a clinical finding (elevated ALT, elevated blood
+pressure) and *facilitated* in a mechanistic term (facilitated diffusion).
