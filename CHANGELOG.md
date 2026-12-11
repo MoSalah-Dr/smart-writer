@@ -32,6 +32,93 @@ the absolute-claim check; the half about the author's own data is still open.
   Results and Discussion sentences and ask whether the numbers carry them. It can only point at a
   sentence; a human judges it.
 
+## 0.2.7 — what a Discussion may claim
+
+A new reference file, `skills/academic-writing/references/discussion-guide.md`, built from a research
+report on preclinical pharmacology Discussions. The three existing files say how a Discussion should
+*read*; this one says what it may *claim*. The writer reads it before drafting or revising a
+Discussion, and the reviewer has a step of its own for it.
+
+- **The opening answers a question.** A declarative answer in the Introduction's own key terms, with
+  no P values, means, group sizes or methods detail; it says whether the hypothesis was supported;
+  and it does not open "We investigated". **The headline is the primary outcome** — leading on a
+  significant secondary measure while the primary endpoint was null is the commonest way a
+  Discussion overclaims, and the reviewer raises it as a MAJOR.
+- **Comparison with prior work must be balanced.** Cited agreement with no cited disagreement is
+  the pattern to look for, and a disagreement needs a concrete methodological reason from a named
+  list: species, strain, sex, how the model was induced, dose, route, duration, timing, time point,
+  assay.
+- **The manipulation gate on mechanism.** A causal claim — "X acts through Y", "Y mediates" — needs
+  an experiment that manipulated the pathway: an antagonist, a knockout, a selective tool. Where
+  nothing was manipulated the claim is unavailable **at every rung of the hedging ladder**, so a
+  weaker causal hedge does not rescue it. The gate forbids the causal claim, not the discussion: a
+  marker that was measured is still discussed, as *consistent with*, *may involve*, *points to a
+  contribution from*, and the guide says in as many words that dropping the mechanism paragraph is
+  not the fix.
+- **The statistics a Discussion may rest on.** One threshold, fixed in the Methods; statistical and
+  biological significance as separate claims; a null result given with its interval and with whether
+  the endpoint was powered, never as "had no effect"; secondary, post hoc and fewer-than-five-animal
+  findings labelled exploratory and never carrying the conclusion; effect sizes with intervals
+  preferred to bare P values.
+- **Translation names the species.** Every translational sentence carries species, strain, sex and
+  model, and a hypothesis verb. A human equivalent dose is a safety-oriented body-surface-area
+  approximation, not evidence that a dose is clinically relevant, and it does not cover topical,
+  nasal, subcutaneous or intramuscular routes or large proteins.
+- **Limitations carry a direction of bias and a fix**, in a ten-row checklist, and sit second to
+  last.
+- **The ending names an experiment.** `style_lint.py` allows the first two closings that call for
+  more work; the guide says that allowance exists because the linter cannot tell a named experiment
+  from a generic plea, not as permission to use two generic ones.
+- **A "Not confirmed" section** holds what the research could not establish, and none of it is a
+  rule: no journal ban on "trend toward significance" was found in the sources checked, the length
+  and tense heuristics rest on one source each, several journals' current author instructions were
+  not fetched, ARRIVE item 16's wording is unverified, and ICMJE's exact text could not be retrieved,
+  so everything taken from it is a paraphrase that must never be printed as a quotation.
+
+**Reconciled with the three files that already covered the Discussion**, so nothing is said twice
+and nothing contradicts. The paragraph order now lives in one place: implications, then limitations
+second to last, then the conclusion, which is the majority position among the guides and changed
+`section-moves.md` moves 5 to 7 and `narrative-craft.md`'s Discussion moves to match. The hedging
+ladder and the gate point at each other. `narrative-craft.md`'s rule that a generic ending goes
+entirely is stricter than the report and stays as written. `narrative-craft.md`'s NF-κB before/after
+is now labelled as the gate worked through.
+
+The report's own suggestion that these become linter checks was not taken: knowing which outcome was
+primary, or whether a pathway was manipulated, needs the study, not a regular expression. They are
+the reviewer's, in a new **step 2b** that covers the opening, the comparison, the gate, the
+statistics, translation, limitations and the ending, with a severity for each. `style_lint.py` is
+untouched, and a clean style report does not clear any of these checks.
+
+The research report itself is in `docs/research/pharmacology-discussion-guide.md`, for provenance.
+**No agent or skill file reads or links to it**, and its header says so: its quotes came from fetched
+pages and have not been checked against the original PDFs. The README has a "Research" section
+pointing at it with that warning.
+
+One gap came out of the test of this very change and is fixed here: the primary-outcome rule named
+only the case where the primary endpoint was null, so an opening that draws the paper's verdict from
+a secondary measure while the primary outcome was significant did not trigger it literally. The rule
+is now simply whether the opening leads on the declared primary outcome, with the null case as its
+extreme rather than its whole.
+
+Tested three ways on an invented bleomycin lung-fibrosis study, with no real data, whose notes
+declared a primary outcome and listed what was not done. **Drafting fresh from the notes**: the
+writer opened on the primary outcome in words with no statistics, said which half of the hypothesis
+was supported and which was not, used no forbidden nearness-to-control wording anywhere, wrote the
+mechanism as an association that does not show mediation while keeping the paragraph and naming the
+experiment that would test it, refused the dose conversion as evidence of clinical relevance, and
+closed on a named experiment rather than a plea. **A fix round over a Discussion written in planted
+mistakes**: all twelve of the author's claims survive byte-for-byte, each reported with the rule that
+stopped the writer and a question for the author; the only sentences removed were the four that
+carried no claim — the "In this study we investigated" opener, "This study has some limitations", the
+vague limitations list and "Further studies are needed". **Reviewing the same planted draft**: 11
+MAJOR and 8 MINOR, catching the secondary-outcome opening, the numbers in it, two causal claims on
+an unmanipulated pathway, three nearness-to-control overclaims, "had no effect" and "approached
+significance" on the same P = 0.21, the human-dose inference, the uncited prior work, the vague
+limitations and the generic ending — and, unprompted, that the draft's human-equivalent dose is a
+number the author's data never contained. It asked for the mechanism paragraph to be reworded, not
+cut, and overrode the linter's "allowed" verdict on the closing sentence. `plugin validate --strict`
+passes and the 35 lint cases pass.
+
 ## 0.2.6 — the rules have an order
 
 A consistency review of all nine hard rules against the reviewer's checklist found that the wording

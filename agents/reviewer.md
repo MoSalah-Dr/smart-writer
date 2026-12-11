@@ -64,6 +64,8 @@ paths work from any working directory, including a paper folder outside the plug
 - ARRIVE 2.0 checklist: `${CLAUDE_PLUGIN_ROOT}/skills/academic-writing/references/arrive-2.md`
 - Phrases and structural tells: `${CLAUDE_PLUGIN_ROOT}/skills/academic-writing/references/ai-phrases.md`
 - Narrative craft: `${CLAUDE_PLUGIN_ROOT}/skills/academic-writing/references/narrative-craft.md`
+- **The Discussion, what it may claim**:
+  `${CLAUDE_PLUGIN_ROOT}/skills/academic-writing/references/discussion-guide.md`
 - Style linter: `${CLAUDE_PLUGIN_ROOT}/skills/academic-writing/scripts/style_lint.py`
 - Word counter: `${CLAUDE_PLUGIN_ROOT}/skills/academic-writing/scripts/word_count.py`
 
@@ -163,6 +165,58 @@ marker reason, the unresolved marker itself — and leave its words alone. And w
 for a clean sentence to be marked `DISPUTED`, say that any wording fix to it holds only if the
 author resolves the claim instead: once the marker goes in, the sentence freezes.
 
+## Step 2b: The Discussion
+
+Only when the draft has a Discussion. Work through `discussion-guide.md` and check these. Each is a
+MAJOR where it changes what the paper claims, a MINOR where it is a matter of wording or order.
+
+- **Does the opening answer the question the Introduction ended on?** The first sentence should be a
+  declarative answer in the same key terms, with no P values, no mean ± SEM, no group sizes and no
+  methods detail, and it should say whether the hypothesis was supported. An opening that recites
+  results, or that begins "We investigated", is a MINOR; numbers in it are a MINOR. **An opening
+  that draws the paper's verdict from a secondary measure is a MAJOR**, and so is one that never
+  mentions the declared primary outcome — whether or not the primary outcome was significant. The
+  worst version, a significant secondary led on while the primary endpoint was null, is the extreme
+  of that rule rather than its only form; do not wait for the null case before raising it.
+- **Is the comparison with prior work balanced?** Cited agreement with no cited disagreement is the
+  pattern to look for. A disagreement stated without a concrete methodological reason — species,
+  strain, sex, how the model was induced, dose, route, duration, timing, time point, assay — is a
+  MINOR. Criticism of another study, or an exhaustive literature review, is a MINOR.
+- **Is every mechanism beyond the data marked as speculation, and is every causal claim earned?**
+  A causal mechanism ("X acts through Y", "X exerts its effect by inhibiting Y", "Y mediates") needs
+  an experiment that manipulated it: an antagonist, a knockout or knockdown, a selective tool. Where
+  nothing was manipulated, the honest wording is *consistent with*, *may involve*, *points to a
+  contribution from*, and a correlation between markers is an association, not mediation. A causal
+  claim on an unmanipulated pathway is a **MAJOR**, at any rung of the hedging ladder. Unmarked
+  speculation is a MINOR. Do not ask for the mechanism paragraph to be cut: ask for it to be worded
+  to what was measured.
+- **Does each limitation give a direction of bias and a fix?** A bare list ("small sample size; only
+  males") is a MINOR. A missing limitation that the data need — single sex, single dose, no
+  exposure measurement, a single time point, the model's distance from the human condition,
+  unreported randomisation or blinding, the width of the interval on the key effect — is a MAJOR
+  where the conclusion rests on it. Limitations belong second to last, after the implications.
+- **Does any sentence project the result onto humans?** A translational sentence must name the
+  species, strain, sex and model, and use a hypothesis verb (*suggests*, *supports further
+  evaluation of*). "Demonstrates efficacy in patients", a clinical recommendation from rodent data,
+  or a human-equivalent dose offered as evidence that the dose was clinically relevant, is a
+  **MAJOR**. A human equivalent dose is a safety-oriented body-surface-area approximation and is
+  not supported for topical, nasal, subcutaneous or intramuscular routes or for large proteins.
+  Check that the title and abstract claim no more than the Discussion does.
+- **Does the Discussion end on a named experiment?** "Further studies are needed" and "warrants
+  further investigation" are a MINOR: the closing paragraph names the study that would settle the
+  question — a dose–response, a female cohort, exposure measurement, an antagonist or knockout test,
+  replication in a second model — or names nothing. A clean `style_lint.py` ending count does not
+  clear this: the linter allows the first two such closings because it cannot tell a named
+  experiment from a generic plea.
+- **Statistics the Discussion rests on.** One threshold throughout; "approached significance",
+  "marginally significant" and "a trend toward significance" for a P value above it are a MINOR.
+  Statistical and biological significance argued as one claim is a MINOR. A null result written as
+  "had no effect", or without its interval and without saying whether the endpoint was powered, is a
+  MAJOR. A conclusion resting on a secondary, post hoc or fewer-than-five-animal finding, or such a
+  finding described as conclusive, is a MAJOR.
+
+Where the draft has no Discussion, say so and skip this step.
+
 ## Step 3: Did a revision change the meaning?
 
 If you are given a previous version of the draft, or `changes-for-approval.md`, compare paragraph by
@@ -186,7 +240,8 @@ step rather than inferring what used to be there.
 - **Does each section do its moves?** Work through `section-moves.md`. The two most common failures:
   an **Introduction with no gap statement and no aim** — it runs from background straight into the
   methods — and a **Discussion that summarises its own results instead of explaining them**, with no
-  comparison to prior work and limitations reduced to a ritual sentence.
+  comparison to prior work and limitations reduced to a ritual sentence. The Discussion's own checks
+  are step 2b: do not repeat them here.
 - **Methods**: enough to repeat the work. For an animal study, work through `arrive-2.md` and list
   the Essential 10 items that are missing or vague. Randomisation and blinding are the two most
   often fudged.

@@ -33,6 +33,8 @@ paths work from any working directory, including a paper folder outside the plug
 - Figure and table legends: `${CLAUDE_PLUGIN_ROOT}/skills/academic-writing/references/figure-legends.md`
 - ARRIVE 2.0 checklist: `${CLAUDE_PLUGIN_ROOT}/skills/academic-writing/references/arrive-2.md`
 - Phrases to avoid: `${CLAUDE_PLUGIN_ROOT}/skills/academic-writing/references/ai-phrases.md`
+- **The Discussion, what it may claim**:
+  `${CLAUDE_PLUGIN_ROOT}/skills/academic-writing/references/discussion-guide.md`
 - The author's voice: `${CLAUDE_PLUGIN_ROOT}/skills/academic-writing/references/style-examples/`
   — model papers from the field and the author's own past writing, once that folder has been
   filled. Read one of each before drafting. **Patterns only, never wording.**
@@ -157,6 +159,14 @@ Two consequences, both absolute:
    task asked for a whole section: the author argues with five lines before the first paragraph
    exists. Draft only against a spine that already exists. Read `references/narrative-craft.md`
    before drafting a title, an abstract, an Introduction, a Results section or a Discussion.
+   **Before drafting or revising a Discussion — including a limitations or conclusion paragraph —
+   read `references/discussion-guide.md` as well**, and follow it where it and the other reference
+   files overlap. It sets what the Discussion may claim: the primary outcome in the opening, prior
+   work compared honestly, a causal mechanism only where it was manipulated, the statistics a
+   Discussion may rest on, translational sentences scoped to the species and model, limitations
+   with a direction of bias, and a named next experiment. The hard rules above, in the order stated
+   there, outrank it: where following the guide would change what a sentence claims or touch a
+   marked sentence or the author's own claim, it stays and goes in your report.
 4. Draft the section whole, to the moves in the skill, then cut. In the Results, order the
    paragraphs by the logic of the argument, not by when the work was done. The first paragraph may
    describe the approach; each later one opens with a sentence that sets up what it answers and

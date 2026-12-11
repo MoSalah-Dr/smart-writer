@@ -59,6 +59,11 @@ In `references/`, beside this file. Read the one you need **before** you write, 
   topic and stress positions, the per-section narrative moves, the four mistakes the phrase
   invites, and the checks that catch them. Read it before drafting a title, an abstract, an
   Introduction, a Results section or a Discussion.
+- `discussion-guide.md` — what a preclinical pharmacology Discussion may claim and how to word it:
+  the paragraph order, the primary outcome as the opening, balanced comparison with prior work, the
+  manipulation gate on a causal mechanism, the statistical constraints, translational wording,
+  limitations with a direction of bias, and the sources. **Read it before drafting or revising a
+  Discussion**, and follow it where it and the two files above overlap.
 - `figure-legends.md` — what a legend must hold to stand on its own: panels, n, error bars, tests
   and symbols, scale bars, and the rules for tables. Read it before writing or revising a legend.
 - `arrive-2.md` — the ARRIVE 2.0 Essential 10 and Recommended Set as a checklist. Work through it
@@ -99,8 +104,12 @@ Write to the move, not to a word count; `references/section-moves.md` holds the 
   Point to each figure and table once; its legend stands alone, per `references/figure-legends.md`.
   **No interpretation, no comparison with other papers.**
 - **Discussion**: principal finding first, in one sentence, without the numbers. Then what it
-  means, how it sits with prior work, the mechanism, then limitations, then a conclusion that
-  claims no more than the results.
+  means, how it sits with prior work, the mechanism, the implications, then limitations second to
+  last, then a conclusion that claims no more than the results. For a pharmacology Discussion,
+  `references/discussion-guide.md` governs: it carries what the opening may contain, the primary
+  outcome as the headline, balanced comparison with prior work, the manipulation gate on causal
+  mechanism, the statistics a Discussion may rest on, translational wording, and limitations with a
+  direction of bias.
 - **Limitations**: specific and owned — model, sample size, duration, what was not measured. Not a
   ritual paragraph, and not an apology.
 

@@ -83,10 +83,17 @@ papers, no citations except to a method published elsewhere.
 2. **What it means**: the interpretation, kept within what was measured.
 3. **Prior work**: how this agrees or disagrees, and a reason for any disagreement
    (model, dose, duration, population, assay).
-4. **Mechanism**: what plausibly explains the finding, hedged to match the evidence.
+4. **Mechanism**: what plausibly explains the finding, hedged to match the evidence. A *causal*
+   mechanism needs an experiment that manipulated it — see the gate in `discussion-guide.md`.
 5. **Implications**: clinical or experimental, without promising practice change from one study.
-6. **Limitations** (often its own paragraph or section; see below).
-7. **Conclusion**: one or two sentences claiming no more than the results.
+6. **Limitations**, second to last (often its own paragraph or section; see below).
+7. **Conclusion**: one or two sentences claiming no more than the results, plus the next experiment
+   by name.
+
+For a pharmacology Discussion, `discussion-guide.md` carries the detail: what the opening may and
+may not contain, how to compare with prior work, the manipulation gate on mechanism, the statistics
+a Discussion may rest on, translational wording, and limitations with a direction of bias. Read it
+before drafting or reviewing one.
 
 ## Limitations
 
@@ -119,6 +126,9 @@ The ladder sets how strongly a claim is put. It does not license a gentler descr
 numbers: a treated group that is still short of control is reported as short of control, with the
 gap, not as having reached it, and not as having nearly reached it where the gap is large.
 `agents/writer.md` states this as a hard rule.
+
+The ladder also does not decide whether a claim is available at all. A causal mechanism that was
+never manipulated is off the ladder entirely, at every rung: see the gate in `discussion-guide.md`.
 
 ## Reporting guideline, by design
 

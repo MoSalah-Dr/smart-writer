@@ -256,9 +256,15 @@ The Discussion widens the funnel back out, in the reverse order of the Introduct
    (model, dose, duration, assay, species).
 4. The mechanism that would explain it, hedged to the evidence: say what was measured, what the
    mechanism would predict, and what was not tested.
-5. Limitations, specific and owned.
-6. What follows: the next experiment, or the clinical implication, without promising practice
-   change from one study.
+5. What follows: the clinical or experimental implication, without promising practice change from
+   one study.
+6. Limitations, specific and owned, second to last.
+7. The conclusion, and the next experiment by name.
+
+That is the craft of the section. What a pharmacology Discussion is allowed to claim at each move —
+the primary outcome in the opening, balanced comparison, the manipulation gate on a causal
+mechanism, the statistical constraints, translational wording, limitations with a direction of bias
+— is in `discussion-guide.md`.
 
 **Here paragraphs lead with their point.** Unlike the Results, a Discussion paragraph opens with the
 claim it is making and spends the rest of its length on support and context. The reader already has
@@ -423,7 +429,8 @@ once the citation layer has found it, never from memory.
 Each limitation now says what it means for the reader's confidence and what it leaves standing.
 "The mechanism was not fully elucidated" moves to the mechanism paragraph, where it belongs, and
 "further studies are needed" goes: the next experiment is named in the closing paragraph or not at
-all.
+all. `discussion-guide.md` adds the direction of bias and the fix each limitation should carry, and
+names the next-step experiments a pharmacology paper can offer.
 
 ### Discussion: mechanism hedged to the evidence
 
@@ -438,7 +445,10 @@ all.
 
 The first version states a pathway as fact, in one sentence, from data that never touched it. The
 second says what was measured, what the mechanism would predict, and what was not tested, which is
-the hedging ladder in `section-moves.md` applied to a mechanism.
+the hedging ladder in `section-moves.md` applied to a mechanism. NF-κB was never manipulated here,
+so the causal wording of the first version is unavailable at every rung, not merely too strong:
+`discussion-guide.md` states that as a gate. The mechanism still gets its paragraph — the second
+version is what discussing it looks like.
 
 ## 8. Sources
 

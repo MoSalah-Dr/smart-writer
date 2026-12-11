@@ -169,6 +169,18 @@ Read these before trusting any output.
   to you rather than resolve them, and if it ever appears to have decided one for you, that is a bug
   worth reporting.
 
+## Research
+
+`docs/research/` holds the background research behind some of the writing rules, kept so you can see
+where a rule came from and judge it yourself. The agents never read these files: they are provenance,
+not instructions.
+
+- `pharmacology-discussion-guide.md` — the report behind
+  `skills/academic-writing/references/discussion-guide.md`, with its sources, its verification
+  labels, and the items it could not confirm. Its quotes came from fetched pages and have not been
+  checked against the original PDFs, so check any of them at the source before putting one in a
+  manuscript.
+
 ## License and credits
 
 Smart Writer is MIT-licensed — see `LICENSE`.
