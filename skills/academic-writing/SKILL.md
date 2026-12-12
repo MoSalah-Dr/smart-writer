@@ -72,10 +72,13 @@ In `references/`, beside this file. Read the one you need **before** you write, 
   behind the words, and the cases where a flagged word is in fact correct. Read it before a
   revision pass.
 
-- `style-examples/` — model papers from the author's field and samples of the author's own
-  writing, which the author puts there; its README says what and how. Read one of each before
-  drafting, for rhythm, structure and voice. **Patterns only, never wording.** The folder is empty
-  until the author fills it, and that is not an error — fall back on this file's defaults.
+- **Style samples are not in the plugin.** Model papers from the author's field and samples of the
+  author's own writing live where no plugin update can remove them: `<paper folder>/style-examples/`
+  for one paper, which wins if it holds any sample, otherwise `~/Documents/Smart Writer/
+  style-examples/` for every paper. Read one of each before drafting, for rhythm, structure and
+  voice. **Patterns only, never wording.** Both folders may be empty, and that is not an error —
+  fall back on this file's defaults. `style-examples/` beside this file holds only a README pointing
+  there.
 
 Two scripts sit in `scripts/`. `word_count.py` counts words per section the way a journal does,
 leaving out tables, citation markers, markers and the reference list. `style_lint.py` flags the
@@ -213,8 +216,9 @@ claims and markers outrank the rules about wording.
 - **Use the field's terms precisely.** *Beta-cell mass* is not *beta-cell function*; *insulin
   resistance* is not *glucose intolerance*; *efficacy* is not *effectiveness*. A near-synonym is
   wrong, not softer. If you cannot tell which term the field uses, say so rather than choosing.
-- **Match the author's own samples.** `references/style-examples/` holds model papers and the
-  author's past writing. Read one of each before drafting, and follow what is there: sentence
+- **Match the author's own samples.** The style-examples folder (the paper's own, or the author's
+  personal one; see the reference list above) holds model papers and the author's past writing.
+  Read one of each before drafting, and follow what is there: sentence
   length, hedging strength, *we measured* or *was measured*, UK or US spelling, Oxford comma or
   not. The author's habits beat this file's defaults. **Take patterns, never wording.**
 

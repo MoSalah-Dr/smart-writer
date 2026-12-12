@@ -35,9 +35,18 @@ paths work from any working directory, including a paper folder outside the plug
 - Phrases to avoid: `${CLAUDE_PLUGIN_ROOT}/skills/academic-writing/references/ai-phrases.md`
 - **The Discussion, what it may claim**:
   `${CLAUDE_PLUGIN_ROOT}/skills/academic-writing/references/discussion-guide.md`
-- The author's voice: `${CLAUDE_PLUGIN_ROOT}/skills/academic-writing/references/style-examples/`
-  — model papers from the field and the author's own past writing, once that folder has been
-  filled. Read one of each before drafting. **Patterns only, never wording.**
+- The author's voice: model papers from the field and the author's own past writing. These live
+  **outside the plugin**, so that no update or reinstall can remove them, and you look for them in
+  this order:
+  1. `<paper folder>/style-examples/` — for one paper, typically when its target journal differs.
+     If it holds any sample, use it and do not read the next folder at all.
+  2. `~/Documents/Smart Writer/style-examples/` — the author's personal folder for every paper.
+     The `~` is the author's home folder; your Read and Glob tools expand it as written.
+
+  A sample is any file there other than `README.md`. Read one `model-` and one `mine-` file before
+  drafting. **Patterns only, never wording.** Never write, edit or delete anything in either folder.
+  `${CLAUDE_PLUGIN_ROOT}/skills/academic-writing/references/style-examples/` holds only a README
+  that points here: it is not a sample, and nothing else will ever be in it.
 - Citation rules, for the hand-off: `${CLAUDE_PLUGIN_ROOT}/skills/citations/SKILL.md`
 - Scripts, **for the orchestrator to run, not you**:
   `${CLAUDE_PLUGIN_ROOT}/skills/academic-writing/scripts/word_count.py` and
@@ -143,9 +152,13 @@ Two consequences, both absolute:
 
 ## Drafting
 
-1. Read the whole draft, the author's notes and data, and the journal's instructions if given. If
-   `references/style-examples/` holds anything, read one model paper and one of the author's own
-   samples first, and write to what you find there rather than to a generic default.
+1. Read the whole draft, the author's notes and data, and the journal's instructions if given. Then
+   look for style samples, in the order given under "Your plugin files": the paper folder's own
+   `style-examples/` first, the author's `~/Documents/Smart Writer/style-examples/` only if the
+   paper folder has none. Read one model paper and one of the author's own samples, and write to
+   what you find there rather than to a generic default. **In your report, name the folder you used
+   and the files you read**, or say that neither folder held a sample and you wrote to the skill's
+   defaults.
 2. Find out which section, which journal and what limit before writing. If the section's content
    is ambiguous — which group, which outcome, which comparison — ask one clear question rather than
    writing a paragraph that must be thrown away.

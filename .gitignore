@@ -29,9 +29,12 @@ story-skeleton.md
 *.bib
 
 # --- the author's own papers and writing samples ----------------------------
-# style-examples/ is filled by each user with published papers they do not own and
-# with their own unpublished writing. Only the folder's README is part of the plugin.
-skills/academic-writing/references/style-examples/*
+# A style-examples/ folder holds published papers the author does not own and the
+# author's own unpublished writing. Samples belong outside the plugin, in
+# ~/Documents/Smart Writer/style-examples/ or a paper folder's style-examples/, but
+# any such folder created inside this repo by mistake stays out of a commit, at any
+# depth. Only the plugin's own README, which points users elsewhere, is tracked.
+**/style-examples/*
 !skills/academic-writing/references/style-examples/README.md
 
 # --- scratch and local notes ------------------------------------------------

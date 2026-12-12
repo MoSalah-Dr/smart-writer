@@ -97,10 +97,16 @@ That runs the pipeline in order, reads every report from the file on disk rather
 agent said, works out which issues are the writer's and which are yours, and stops after three
 rounds. You can also run any single step by asking for it by name.
 
-Fill `skills/academic-writing/references/style-examples/` once, not per paper: a few papers from
-your field whose prose you admire, and two or three things you wrote yourself. The writer reads them
-for rhythm, structure and voice, and never copies wording. Until you do, it writes to the plugin's
-defaults.
+Fill `~/Documents/Smart Writer/style-examples/` once, not per paper (on Windows,
+`C:\Users\<you>\Documents\Smart Writer\style-examples\`): a few papers from your field whose prose
+you admire, named `model-…`, and two or three things you wrote yourself, named `mine-…`. The writer
+reads them for rhythm, structure and voice, and never copies wording. Until you do, it writes to the
+plugin's defaults. For a paper aimed at a different journal, a `style-examples/` folder inside that
+paper's folder takes over for that paper alone.
+
+That folder is outside the plugin on purpose: every plugin update installs a fresh copy, so anything
+put inside the plugin's own `style-examples/` folder stops being read at the next update. Before
+0.2.8 this README said to put them there. If you did, move them.
 
 Before it drafts, the writer writes `story-spine.md` in the paper folder: the punchline in words, the
 question the reader came for, at most three take-home messages in the order they will be told, and

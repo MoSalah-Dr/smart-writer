@@ -32,6 +32,39 @@ the absolute-claim check; the half about the author's own data is still open.
   Results and Discussion sentences and ask whether the numbers carry them. It can only point at a
   sentence; a human judges it.
 
+## 0.2.8 — style samples live outside the plugin
+
+The writer now reads style samples from folders that plugin updates never touch:
+
+1. `<paper folder>/style-examples/`, for one paper, typically when its target journal differs. If
+   it holds any sample, the writer uses it and skips the next folder.
+2. `~/Documents/Smart Writer/style-examples/`, the author's personal folder for every paper.
+
+Earlier versions read samples from `skills/academic-writing/references/style-examples/` inside the
+installed plugin, and the README said to put them there. The plugin is installed from GitHub into a
+folder per version, so files added to the repository copy never reached the writer, and files added
+to the installed copy stopped being read at the next update. Both READMEs now say so and ask anyone
+who used the old folder to move their files.
+
+`${CLAUDE_PLUGIN_DATA}` was considered and not used. The Claude Code docs say it is kept across
+updates but deleted by default when the plugin is uninstalled, which would remove the author's own
+unpublished writing on a reinstall.
+
+- `agents/writer.md` gives the lookup order and tells the writer to name, in its report, the
+  folder and files it read. The writer reaches `~` through its own Read and Glob tools, which
+  expand it without a shell.
+- `SKILL.md`, the main README and the plugin's `style-examples/README.md` point to the new folders.
+  The plugin's folder still ships its README, now saying not to put files there.
+- `.gitignore` now excludes a `style-examples/` folder at any depth, not only the plugin's own, so
+  a paper folder created inside the repository by mistake cannot commit its samples. The plugin's
+  README stays tracked.
+
+Tested in a fresh session with the writer agent loaded from the installed plugin, using two invented
+samples with distinct first lines. For a paper folder with no `style-examples/`, the writer read the
+personal-folder sample and quoted its first line. For a paper folder with its own `style-examples/`,
+it read that sample and did not open the personal folder. No permission prompt appeared, and neither
+folder was written to. `plugin validate --strict` passes.
+
 ## 0.2.7 — what a Discussion may claim
 
 A new reference file, `skills/academic-writing/references/discussion-guide.md`, built from a research
