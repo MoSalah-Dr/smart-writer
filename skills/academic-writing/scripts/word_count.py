@@ -45,7 +45,10 @@ HTML_COMMENT = re.compile(r"<!--.*?-->", re.S)
 #  Markers that carry a trailing reason are dropped to the end of their line; the bare ones are
 #  dropped on their own. Keep both lists in step with the skill's Markers section.
 AUTHOR_INPUT = re.compile(r"(?:⚠️?\s*)?(?:AUTHOR-INPUT|DISPUTED).*$", re.M)
-BARE_MARKER = re.compile(r"(?:⚠️?\s*)?\b(?:NO-SOURCE|NEEDS-CITATION)\b")
+# NEEDS-CITATION may carry the source the writer found on the web — ": PMID <id>", ": DOI <id>" or
+# ": URL <url>". That suffix is part of the marker, not prose, and is dropped with it.
+BARE_MARKER = re.compile(
+    r"(?:⚠️?\s*)?\b(?:NO-SOURCE\b|NEEDS-CITATION\b(?:\s*:\s*(?:PMID|DOI|URL):?\s*\S+)?)")
 LINK_TEXT = re.compile(r"\[([^\]]*)\]\([^)]*\)")        # keep the text, drop the target
 WORD = re.compile(r"[^\W_]", re.UNICODE)                # a token is a word if it has one of these
 

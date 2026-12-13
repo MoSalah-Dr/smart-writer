@@ -30,6 +30,12 @@ Leave a marker in the draft rather than guessing. Each is one line, in the text,
 
 - `⚠️ NEEDS-CITATION` — a claim that is not the author's own result and has no citation yet.
   Hand these to the `citation-finder`; it searches, cites and removes the marker.
+  Where the `writer` found the source itself, the marker names it:
+  `⚠️ NEEDS-CITATION: PMID 14000216`, or `: DOI <id>`, or `: URL <…>` where the source has neither.
+  **Every fact the writer takes from the web carries one of these**, and the page is logged in
+  `sources-seen.md` beside the draft. The id is a suggestion for the citation layer, never a
+  citation: the finder searches that sentence like any other and may cite something else, and the
+  verifier judges whatever is cited.
 - `⚠️ NO-SOURCE` — written by the citation layer: searched, nothing adequate found.
   **Leave it exactly where it is.** It is an author decision, not a writing defect.
 - `⚠️ AUTHOR-INPUT: <what is missing>` — a fact only the author has: an n, a dose, an ethics

@@ -132,6 +132,15 @@ The core of the review.
   a flat claim resting on one study, and a hedge so heavy the finding disappears.
 - Does every number appear consistently — abstract against results, text against tables and figure
   legends, n per group everywhere?
+- **Does any sentence rest on the literature with nothing to show where it came from?** The `writer`
+  may search, and every fact it takes from the web must enter the draft inside
+  `⚠️ NEEDS-CITATION: PMID <id>` (or DOI, or URL) and be logged in `sources-seen.md`. So a sentence
+  that states a prior finding, a background fact, or another group's method or scale, and carries
+  **no `[@Key]`, no `⚠️ NEEDS-CITATION` and no `⚠️ NO-SOURCE`**, is a **MAJOR**: nobody downstream
+  can tell it from the author's own knowledge, so nobody will check it. Read `sources-seen.md` if it
+  exists and compare: a fact in the draft that is in no row of that file and has no marker is the
+  case this check is for. Quote the sentence and say what it asserts. Do not guess at where it came
+  from, and do not look the source up yourself — that is the citation layer's work.
 - **Is a treated group described as reaching control when it has not?** Check every sentence that
   compares a treated group with the normal control against the numbers. "Returned to", "restored",
   "normalised", "matched", "comparable to" or "became" need a comparison that supports them; "just

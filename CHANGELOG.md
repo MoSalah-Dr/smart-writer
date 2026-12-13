@@ -32,6 +32,68 @@ the absolute-claim check; the half about the author's own data is still open.
   Results and Discussion sentences and ask whether the numbers carry them. It can only point at a
   sentence; a human judges it.
 
+## 0.2.9 — the writer can search, and every web fact names its source
+
+The `writer` gains `WebSearch` and `WebFetch`. Until now it had neither, so a background claim could
+only become a bare marker for the citation layer to chase. It can now look the claim up — under a
+rule that makes every fact it takes from the web traceable, and under the same audit as any other
+citation.
+
+- **Hard rule 3, replacing the old "you cannot reach the internet".** A fact from the web enters the
+  draft only inside a marker naming the source: `⚠️ NEEDS-CITATION: PMID <id>`, or `: DOI <id>`, or
+  `: URL <…>` where the source has neither. One marker per sentence. **No fact from the web without
+  one**, because a sentence resting on something the writer read, with no marker, cannot be told
+  from the author's own knowledge and so is never checked. The writer may not cite from a title or
+  a snippet, may not claim it verified anything, and must stop at a CAPTCHA, a paywall or a login,
+  leaving the marker without an id and saying what blocked it. It still has no shell.
+- **Hard rule 10: log every page.** `sources-seen.md` beside the draft, one row per page — the
+  sentence it bears on, what the source says, its id, abstract or full text, and the marker written.
+  Pages read and rejected are logged too, with the reason, so the citation layer does not repeat the
+  dead end. No fact may be in the draft that is not in that file.
+- **A suggestion is a lead, never a shortcut.** The `citation-finder` searches a suggested sentence
+  exactly as it searches any other, reads the suggested source, and cites it only if it supports the
+  sentence; it may cite something better, and it reports every suggestion it rejected, with the id
+  and the reason. The `citation-verifier` reads whatever was cited and rates it as it rates
+  everything else, and says when a citation came from a suggestion so the author learns the sentence
+  was written against it. Neither may edit `sources-seen.md`, transcribe metadata from it, or judge
+  a source from what it claims. Rule 2 is unchanged: the writer never writes `[@Key]` or BibTeX.
+- **Rule 1 and the order of the rules still hold.** A web fact may never replace, correct or extend
+  the author's own numbers, and may never touch a claim the author made; a paper that contradicts
+  the author goes in the writer's report, not into the prose. Rules 1 to 6 and rule 10 outrank the
+  wording rules 7 to 9.
+- **The reviewer has a new MAJOR**: a sentence stating a prior finding, a background fact, or
+  another group's method with no `[@Key]`, no `⚠️ NEEDS-CITATION` and no `⚠️ NO-SOURCE` at all. It
+  compares the draft against `sources-seen.md` and quotes the sentence, without looking the source
+  up itself.
+- **The scripts learned the suffix.** `style_lint.py` and `word_count.py` treat
+  `: PMID <id>` / `: DOI <id>` / `: URL <…>` as part of the marker, not as prose, so a marked
+  sentence counts and lints the same as a bare one and `--fix` leaves the whole marker
+  byte-identical. The hook skips `sources-seen.md`, which quotes draft sentences and would otherwise
+  be linted as a second manuscript.
+
+Tested end to end in a fresh session on an invented study, with the writer, finder and verifier run
+in turn. The writer searched, read 11 records, wrote four markers each carrying a PMID whose abstract
+it had read, logged all 11 pages including seven it rejected with reasons, changed none of the
+author's numbers, and reported that the PubMed website's cookie wall had blocked `WebFetch` so it had
+used the E-utilities API instead. One wrong suggestion was then planted by hand: a claim about a
+**rat** late phase at 72 h driven by iNOS, carrying a PMID the writer's own log recorded as a
+**mouse** study. The finder rejected it — "It is a mouse study. Its 72 h late phase is a mouse
+finding" — found rat evidence pointing the other way, cited nothing in its place, and marked the
+sentence `⚠️ NO-SOURCE`; the verifier independently listed the same sentence as DISPUTED, noting it
+contradicts a paper already cited two paragraphs above. The four genuine markers became `[@Key]`
+citations with entries fetched by `fetch_bib.py`, no `NEEDS-CITATION` suffix survived in the draft,
+and `sources-seen.md` was byte-identical before and after both agents ran. The finder also flagged
+one of its own citations as weak rather than letting it pass, and the verifier rated that same
+citation PARTIAL without being told. `plugin validate --strict` passes, the 35 lint cases pass, and
+the sample draft's word count and flag count are unchanged.
+
+What that test did **not** establish: the planted sentence was wrong about the species, which is the
+first thing either agent checks, so both rejected it there and neither had to weigh the rest of the
+sentence. A suggestion that names the right species and the right model but misreads what the source
+says about a mechanism is a different failure, and it has not been tried. The checks that would
+catch it are the same ones the verifier already applies element by element, but this release carries
+no evidence for that case.
+
 ## 0.2.8 — style samples live outside the plugin
 
 The writer now reads style samples from folders that plugin updates never touch:

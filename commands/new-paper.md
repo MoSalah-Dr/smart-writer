@@ -61,8 +61,11 @@ it), stop the same way and get the new spine approved before the next prose roun
 ## Step 1b — writer
 
 Launch the `writer` agent with the folder, the section, the journal and the limit, and tell it the
-author has approved `story-spine.md`. It has no shell and no search tools, so it cannot run anything
-or look a paper up. Tell it which of these it is:
+author has approved `story-spine.md`. It has no shell, so it cannot run anything: you run the
+scripts. It **can** search, and every fact it takes from the web arrives inside
+`⚠️ NEEDS-CITATION: PMID <id>` (or DOI, or URL), with every page it read logged in
+`sources-seen.md`. Those ids are suggestions for the citation layer, not citations. Tell it which of
+these it is:
 
 - a first draft of a section, from `notes.md`; or
 - a fix round, acting on `review.md`.

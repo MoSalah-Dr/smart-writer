@@ -235,12 +235,17 @@ CITATION = re.compile(r"\[@[^\]]*\]")
 HTML_COMMENT = re.compile(r"<!--.*?-->", re.S)
 MARKER_LINE = re.compile(
     r"^\s*(?:\u26a0\ufe0f?\s*)?(?:AUTHOR-INPUT|NEEDS-CITATION|NO-SOURCE|DISPUTED)\b")
-BARE_MARKER = re.compile(r"(?:\u26a0\ufe0f?\s*)?\b(?:NO-SOURCE|NEEDS-CITATION)\b")
+# NEEDS-CITATION may carry the source the writer found on the web \u2014 ": PMID <id>", ": DOI <id>" or
+# ": URL <url>". That suffix is part of the marker, not prose, and is dropped with it.
+SOURCE_SUFFIX = r"(?:\s*:\s*(?:PMID|DOI|URL):?\s*\S+)?"
+BARE_MARKER = re.compile(
+    r"(?:\u26a0\ufe0f?\s*)?\b(?:NO-SOURCE\b|NEEDS-CITATION\b" + SOURCE_SUFFIX + r")")
 # The marker vocabulary as one token, emoji included. The plugin's markers sit inline in the prose
 # and the warning sign carries U+FE0F, so anything that rewrites characters must leave a marker
 # token alone or it corrupts the marker and every marker line becomes a finding.
 MARKER_TOKEN = re.compile(
-    r"(?:\u26a0\ufe0f?\s*)?\b(?:AUTHOR-INPUT|NEEDS-CITATION|NO-SOURCE|DISPUTED)\b")
+    r"(?:\u26a0\ufe0f?\s*)?\b(?:AUTHOR-INPUT\b|NEEDS-CITATION\b" + SOURCE_SUFFIX
+    + r"|NO-SOURCE\b|DISPUTED\b)")
 # AUTHOR-INPUT and DISPUTED carry a note that runs to the end of the line, the same convention
 # word_count.py uses. Left in, the note is read as a sentence: it becomes a paragraph's "last
 # sentence" in story_skeleton.py and in the restating-close check.

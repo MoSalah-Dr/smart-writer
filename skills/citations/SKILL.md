@@ -15,6 +15,8 @@ Every reference must be real, checked against a database, and traceable in the l
 - `citation-log.md`: one row per citation (see step 6).
 - `verify-report.md` and `citation-review.md`: written by the verification layer.
 - `changes-for-approval.md`: every wording change a fix run made, awaiting the author's approval.
+- `sources-seen.md`: written by the `writer`, not by this layer — the pages it read while drafting.
+  Read it; never edit it.
 
 Create `references.bib` and `citation-log.md` next to the draft if they do not exist.
 If they exist, append to them; never delete or overwrite existing entries.
@@ -43,6 +45,12 @@ Read the whole draft. Mark every sentence that states a fact that is not common 
 finding by others, or a method, scale, assay, guideline or software developed by others.
 
 A `⚠️ NEEDS-CITATION` marker from the `writer` is a claim to source: cite it, then delete the marker.
+The marker may name a source the writer found — `⚠️ NEEDS-CITATION: PMID <id>`, or `: DOI <id>`, or
+`: URL <…>` — and `sources-seen.md` beside the draft lists every page it read. **A suggestion is a
+lead, not a citation**: search the sentence as you would any other, read the suggested source, and
+cite it only if it supports the sentence. Delete the whole marker, suffix included, once the
+sentence has its key. Never transcribe metadata from a marker or from `sources-seen.md`, and never
+edit `sources-seen.md`.
 
 Do **not** cite the author's own new results (this paper's data, figures and analyses), common
 knowledge, or the author's own reasoning. If a sentence mixes new results with prior findings, cite

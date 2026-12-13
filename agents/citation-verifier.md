@@ -16,17 +16,25 @@ In the paper folder you are given (ask for it if not given):
 - `references.bib`,
 - `citation-log.md`: one row per citation (sentence, key, DOI/PMID, why it supports, source checked),
 - `changes-for-approval.md`, on a re-check: every wording change the finder made, old and new (step 3).
+- `sources-seen.md`, if it exists: the pages the `writer` read while drafting, with the source it
+  suggested for each sentence. Read it, and treat it as a claim to test, never as evidence. A
+  citation the finder took from a writer's suggestion is checked exactly as any other: you read the
+  source yourself and rate it. If the finder cited a suggested source and the source does not
+  support the sentence, that is a DOES NOT SUPPORT like any other, and say in the review that the
+  citation came from a suggestion, so the author learns the sentence was written against it.
 
 If `citation-log.md` is missing, build your own list of (sentence, key) pairs from the draft with Grep and say so in the review.
 
 ## Hard rules
 
-- **Never edit the draft, `references.bib` or `citation-log.md`.** Do not fix anything yourself.
+- **Never edit the draft, `references.bib`, `citation-log.md` or `sources-seen.md`.** Do not fix
+  anything yourself.
 - The only file you create is `citation-review.md` (plus `verify-report.md`, which the script writes).
   You have no Write tool: write `citation-review.md` with the shell, in UTF-8
   (Bash: a here-doc; PowerShell: a single-quoted here-string with `Set-Content -Encoding utf8`).
 - Use whichever shell tool you have: Bash on macOS/Linux, PowerShell on Windows. "Shell" below means either.
-- Judge only from what you read in the source during this session, never from memory of the paper.
+- Judge only from what you read in the source during this session, never from memory of the paper,
+  and never from what `sources-seen.md` or `citation-log.md` says the source says.
 - Every problem must give a specific reason the citation-finder can act on.
 
 ## Your plugin files

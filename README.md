@@ -16,16 +16,24 @@ until Pandoc turns it into a Word file in the journal's style.
 
 | Step | Who | What you get |
 |---|---|---|
-| Draft or revise a section | `writer` — no internet, no shell | the story spine, then prose, and a marker at every gap |
+| Draft or revise a section | `writer` — no shell | the story spine, then prose, a marker at every gap, and `sources-seen.md` |
 | Count and lint | `word_count.py`, `style_lint.py` | the journal's word count; `style-report.md` |
 | Source the claims | `citation-finder` | `[@Key]` markers, `references.bib`, `citation-log.md` |
 | Audit the references | `citation-verifier` — cannot edit | `verify-report.md`, `citation-review.md` |
 | Review the paper | `reviewer` — cannot edit | `review.md`, MAJOR and MINOR, each with an action |
 | Format | `format_refs.py` + Pandoc | a `.docx` in Vancouver, APA, AMA or Elsevier Harvard |
 
-The writer has no WebSearch, no WebFetch and no shell. That is deliberate: it cannot look a paper up
-and so it cannot half-remember one into your draft. When it needs a source it leaves a marker and
-the citation layer does the work.
+The writer can search the literature, and every fact it takes from the web enters your draft inside
+a marker naming the source — `⚠️ NEEDS-CITATION: PMID 14000216` — with every page it read logged in
+`sources-seen.md` beside the draft. That marker is a **suggestion**, not a citation: the
+`citation-finder` searches the sentence itself and may cite something else, and the
+`citation-verifier` reads whatever was cited and decides whether it supports the sentence. A source
+the writer suggested gets no shortcut, so a page it misread is caught in the same place as any other
+bad citation.
+
+The writer still never writes `[@Key]`, BibTeX or a reference list, never lets a paper it read
+change your own numbers or claims, and has no shell. A sentence that rests on the literature with no
+marker at all is a MAJOR for the reviewer, because nothing downstream would ever check it.
 
 ## Install
 
@@ -122,6 +130,7 @@ Four markers, and the pipeline will not clear the last three for you.
 | Marker | Means | Who clears it |
 |---|---|---|
 | `⚠️ NEEDS-CITATION` | a claim that needs a source | the citation layer |
+| `⚠️ NEEDS-CITATION: PMID …` | the same, with the source the writer found — a suggestion, not a citation | the citation layer |
 | `⚠️ NO-SOURCE` | searched, nothing adequate found | **you** |
 | `⚠️ AUTHOR-INPUT: …` | a fact only you have | **you** |
 | `⚠️ DISPUTED: …` | evidence contradicts it, or its own citations do not carry it | **you, and only you** |
@@ -148,9 +157,12 @@ Read these before trusting any output.
   override it.
 - **`verify_refs.py` compares the first author only**, and matches titles fuzzily. A transposition
   further down an author list will pass.
-- **The writer cannot check a claim about the literature**, because it has no search tools. A
-  sentence like "this has never been tested" is exactly the kind it cannot verify, and the citation
-  layer has to be asked separately.
+- **The writer can search, but it cannot verify.** It reads abstracts and suggests a source in the
+  marker; whether that source supports the sentence is settled later, by the `citation-verifier`. So
+  a draft fresh from the writer may carry a suggested id that turns out to be wrong, and you see
+  that in `citation-review.md` rather than in the draft. A claim of absence — "this has never been
+  tested" — is still not citable by anyone: no search proves a negative, and the citation layer will
+  tell you what it looked for rather than confirm it.
 - **Biomedical and pharmacology, in English.** The search order, the reference priorities and the
   reporting checklists assume that field. Nothing stops you using it elsewhere, but the defaults
   will not fit.

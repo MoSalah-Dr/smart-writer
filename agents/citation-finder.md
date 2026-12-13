@@ -81,6 +81,33 @@ reviewer or the verifier found evidence against that sentence, or found that its
 not carry it. Only the author clears it. Adding a better citation does not clear it either: say in
 your report that you think the dispute is answered, and leave the marker standing for the author.
 
+## A marker that names a source
+
+The `writer` may search, and a marker can arrive carrying the source it suggests:
+`⚠️ NEEDS-CITATION: PMID 14000216`, or `: DOI <id>`, or `: URL <…>`. `sources-seen.md` beside the
+draft lists every page the writer read, including the ones it rejected and why.
+
+**A suggestion is a lead, not a citation, and it gets no shortcut.** Treat that sentence exactly as
+you treat an unmarked one:
+
+- **Search it yourself**, per SKILL.md step 2. The suggested id goes into your candidate list; it
+  does not replace the search. The writer read an abstract at best, and often only to check the
+  topic matched.
+- **Read the suggested source and check it against the sentence** as step 3 requires — drug,
+  population, species, outcome, direction. If something better fits, cite that instead and say in
+  your report that you did.
+- **If the suggestion does not support the sentence, do not cite it.** Say so in `citation-log.md`
+  and in your report, naming the id and what fails. A wrong suggestion is worth reporting: it means
+  the sentence may have been written from a source that does not carry it, which is the author's
+  problem to know about.
+- **Never transcribe metadata from the marker or from `sources-seen.md`.** The id goes to
+  `fetch_bib.py`, which fetches the metadata itself. The hard rule above stands.
+- Read `sources-seen.md` before searching, and do not re-walk a dead end it already records.
+- **Never edit `sources-seen.md`.** It is the writer's record of what it read. Your own findings go
+  in `citation-log.md`.
+
+Delete the whole marker, suffix included, once the sentence has its `[@Key]`.
+
 ## Normal run: adding citations
 
 1. Read the draft. Mark the claims per SKILL.md step 1.
@@ -181,3 +208,8 @@ author's.
 
 End with: how many citations you added or changed, the keys involved, any `⚠️ NO-SOURCE` sentences,
 anything checked only by abstract, and any claim you believe the author should reword.
+
+Where the writer suggested sources, add: how many suggestions you used as cited, how many you
+replaced with a better source, and **every suggestion you rejected, with its id and the reason** —
+a rejected suggestion means a sentence was written against a source that does not support it, and
+the author needs to know which sentence.

@@ -37,6 +37,9 @@ NOT_DRAFTS = {
     # headings, so without this the hook would lint the spine over the draft's style-report.md,
     # and the Stop check would count markers in the skeleton instead of the draft.
     "story-spine.md", "story-skeleton.md",
+    # The writer's record of the pages it read while drafting. It quotes sentences from the draft,
+    # so without this the hook would lint it as a second manuscript.
+    "sources-seen.md",
 }
 
 MANUSCRIPT = re.compile(
