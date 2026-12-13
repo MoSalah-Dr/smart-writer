@@ -70,6 +70,14 @@ these it is:
 - a first draft of a section, from `notes.md`; or
 - a fix round, acting on `review.md`.
 
+A **Discussion needs the Methods and the Results already written**: the writer reads them and
+`notes.md`, writes `study-ledger.md` beside the draft before any prose, and **stops and asks if the
+Results are missing**. Pass its question to the author and wait; never ask it to draft a Discussion
+from the spine and the notes alone. If the Methods and Results sit in a different file from the
+Discussion, tell it where. **Pass the author's instructions about structure to the writer exactly as
+they gave them**: the author's brief wins on structure, so a paragraph they ask for that has no
+finding to anchor it is written as asked and recorded in the ledger as unanchored (rule 11g).
+
 Before a fix round, **snapshot the draft** to `draft.previous.md` so the reviewer can compare
 versions. Do not edit that snapshot afterwards.
 
@@ -114,8 +122,10 @@ holds any wording it changed — **nothing in that file is approved until the au
 
 ## Step 5 — reviewer
 
-Launch it on the folder. It reads the draft, `notes.md`, the snapshot and every report, and writes
-`review.md` with MAJOR and MINOR issues. It has no Write or Edit tool either.
+Launch it on the folder. It reads the draft, `notes.md`, the snapshot, every report and, for a
+Discussion, `study-ledger.md`, which it checks against the Methods and Results before it checks
+the Discussion against the ledger. It writes `review.md` with MAJOR and MINOR issues. It has no Write
+or Edit tool either.
 
 Read `review.md` from disk.
 

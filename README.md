@@ -35,6 +35,20 @@ The writer still never writes `[@Key]`, BibTeX or a reference list, never lets a
 change your own numbers or claims, and has no shell. A sentence that rests on the literature with no
 marker at all is a MAJOR for the reviewer, because nothing downstream would ever check it.
 
+**A Discussion is built from your Methods and Results, not from the papers it finds.** Before it
+writes one, the writer reads your Methods, your Results and `notes.md` — and **stops and asks if the
+Results are not written yet** — then writes `study-ledger.md` beside the draft: this study's
+design (route, dose, schedule, species, model, n and every assay, each agent separately, each row
+saying where it came from) and every finding, exactly as your Results report it. Every Discussion
+paragraph is anchored to a finding in that ledger and names it in its first sentence; every detail of
+your study comes from the design rows and never from a paper it cites, whose own design is described
+only as that paper's and with any difference from yours said out loud; nothing you did not measure
+gets a paragraph; and the literature comes in only to compare with or explain a finding. **Your brief
+wins on structure**: if you ask for a paragraph that is not anchored to a finding, the writer writes
+it as asked, lists it in the ledger as written to your brief, and says so in its report; it never
+declines your structure. The ledger is yours to read and correct, and the reviewer checks it against
+your Methods and Results before it checks the Discussion against it.
+
 ## Install
 
 Requires Claude Code.

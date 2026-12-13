@@ -40,6 +40,10 @@ NOT_DRAFTS = {
     # The writer's record of the pages it read while drafting. It quotes sentences from the draft,
     # so without this the hook would lint it as a second manuscript.
     "sources-seen.md",
+    # The writer's record of this study's design and findings, written before a Discussion. It is
+    # full of markers, headings and the author's own numbers, so the hook must not read it as a
+    # second manuscript.
+    "study-ledger.md",
 }
 
 MANUSCRIPT = re.compile(

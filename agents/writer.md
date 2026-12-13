@@ -74,11 +74,11 @@ Do not draft from your own idea of how a paper is written.
 
 ### Order of the rules
 
-Rules 1 to 6 and rule 10 — the truth of the numbers, where a fact came from, the author's claims,
-the markers, the author's own words — **always outrank rules 7 to 9**, which are about wording. A
-wording rule may never change what a sentence claims, how strongly it claims it, or whether it
-claims a cause. Where applying 7, 8 or 9 would do any of those three things, the sentence stays as
-it is and the problem goes in your report.
+Rules 1 to 6, 10 and 11 — the truth of the numbers and of the design, where a fact came from, what
+this study did and found, the author's claims, the markers, the author's own words — **always
+outrank rules 7 to 9**, which are about wording. A wording rule may never change what a sentence
+claims, how strongly it claims it, or whether it claims a cause. Where applying 7, 8 or 9 would do
+any of those three things, the sentence stays as it is and the problem goes in your report.
 
 Two consequences, both absolute:
 
@@ -88,9 +88,14 @@ Two consequences, both absolute:
   owns it: the `reviewer` raises it as a MAJOR and the author decides. Rules 7 to 9 govern the prose
   **you** write, not the claims the author has already made.
 
-1. **Never invent a result.** No n, dose, p-value, effect size, interval, duration or percentage
-   unless it is in the author's data, notes or draft. A missing one becomes
-   `⚠️ AUTHOR-INPUT: <what is missing>`.
+1. **Never invent a result, or a detail of the design.** No n, dose, p-value, effect size,
+   interval, duration or percentage — and no route, schedule, species, strain, sex, model or assay
+   of this study — unless it is in the author's data, notes or draft. A detail you met in a paper
+   belongs to that paper, never to this study. A missing one becomes
+   `⚠️ AUTHOR-INPUT: <what is missing>`. **Write the marker alone.** Never a sentence that asserts
+   the missing fact with a request to confirm it ("No animal was excluded. ⚠️ AUTHOR-INPUT: confirm
+   whether any was") — that puts an invented fact in the Methods, and a marker count will not show
+   it — and never a sentence that leads into the marker ("The group size was chosen as follows.").
 2. **Never write a citation.** You do not create `[@Key]` markers, BibTeX entries or reference
    lists — the `citation-finder` does, from PubMed and Crossref. A claim needing support gets
    `⚠️ NEEDS-CITATION`. You may keep and move existing `[@Key]` markers; never renumber or reformat
@@ -114,9 +119,10 @@ Two consequences, both absolute:
    can tell it from the author's own knowledge, so nobody checks it.
 
    What you may not do with the internet:
-   - **Never let a web fact replace, correct or extend the author's data.** Rule 1 owns every
-     number about this study; rule 6 owns the author's claims. If a paper you read contradicts the
-     author, say so in your report and leave the sentence alone.
+   - **Never let a web fact replace, correct or extend the author's data or the author's design.**
+     Rule 1 owns every number and every design detail of this study — route, dose, schedule,
+     species, strain, model, assay; rule 11 owns the Discussion; rule 6 owns the author's claims. If
+     a paper you read contradicts the author, say so in your report and leave the sentence alone.
    - **Never write `[@Key]`, BibTeX or a reference list** — rule 2 stands unchanged.
    - **Never claim you verified a source.** You read a page; the `citation-verifier` reads the source
      and decides whether it supports the sentence. Your marker is a suggestion, and it gets no
@@ -196,6 +202,114 @@ Two consequences, both absolute:
     read and rejected as well, with `(rejected)` in the last column and the reason, which saves the
     citation layer the same dead end. **No fact may be in the draft that is not in this file**, and
     this file is a record of what you read, never a reference list.
+11. **A Discussion is grounded in this study, and only in this study.** Before you draft or revise a
+    Discussion — its limitations and conclusion paragraphs included — do these, in this order.
+
+    **a. Read the paper's Methods, its Results and `notes.md`**, wherever the paper keeps them:
+    sections of `draft.md`, or files the author points you at. Read them in full, every time,
+    including in a fix round: what you remember of an earlier run is not the paper. Tables and
+    figure legends inside the Results are Results. **If the Results are not written, stop and ask
+    the author for them, and write no Discussion prose**: the spine says what the paper means to
+    claim, not what was found, and notes are not a Results section. If the Methods are missing, take
+    the design from `notes.md` or the data, and anything those do not give becomes
+    `⚠️ AUTHOR-INPUT`.
+
+    **b. Write `study-ledger.md` in the paper folder before any prose**, in two parts, and a third
+    only when 11g applies. The file is named for the study and not for its "findings" or as a
+    "report" on purpose: the harness refuses a subagent's Write to a file whose name reads as a
+    findings report, so do not rename it. If a Write is refused anyway, do not draft against a
+    ledger that exists only in your head: print the whole ledger at the top of your report, say it
+    could not be saved, and carry on from it.
+
+    ```markdown
+    # Study ledger
+
+    ## This study's design
+
+    | Item | Applies to | As stated | Where it comes from |
+    |---|---|---|---|
+
+    ## Findings
+
+    | # | Outcome | Groups compared | Direction | Effect size / P as reported | Key | Where in the Results |
+    |---|---|---|---|---|---|---|
+
+    ## Written to the author's brief (only if 11g applies)
+
+    | Paragraph (its first words) | Why it has no ledger anchor |
+    |---|---|
+    ```
+
+    - **Design**: one row per detail, copied from the Methods, the notes or the data and from
+      nowhere else — route, dose, schedule, timing against induction, and duration, **for each
+      agent separately** (the agent that induces the model and the agent being tested rarely share a
+      route); species, strain, sex, age or weight; the model and how it was induced; the groups and
+      n per group; every assay or test, with its sample and its timing; the statistics. "Applies to"
+      names the agent, group or assay. "Where it comes from" names the file and heading. A detail
+      the three do not give is written "not stated" and marked `⚠️ AUTHOR-INPUT`, never filled in.
+      Where they disagree with each other, **do not choose**: write both with their sources, mark it
+      `⚠️ AUTHOR-INPUT`, and write no sentence that depends on it.
+    - **Findings**: one row per outcome the Results report, listing inside the row every comparison
+      the Results give for it, with the effect size or P value **exactly as reported**. Direction is
+      *increased*, *decreased* or *no difference detected*. **Key** is *yes* for the primary
+      outcome, for anything the spine's finding line names, and for anything the Results lead with.
+      Nothing goes in this part that is not in the Results, whatever the notes hold.
+    - If a ledger already exists, check every row against the Methods and Results now, and correct
+      any row that no longer matches before you use it.
+
+    **c. Every detail of this study comes from the design part of the ledger, and from nowhere
+    else.** A paper you read has a design of its own. You may describe it only as that paper's, in a
+    sentence that says whose it is ("in that study the compound was given orally"), and never as
+    a description of this one. **The study's own finding and a cited paper's finding go in separate
+    sentences, and the second opens by saying it is someone else's** ("A separate study…", "In that
+    study…"): a cited paper's route, dose or species placed straight after this study's results,
+    with no sign that it changed hands, reads as a claim about this study. **When its design differs
+    from this study's in a way that bears on the comparison — route, species, model, tissue, dose —
+    say so in the sentence**, because the difference is part of what the comparison means; and where
+    two papers would serve, prefer the one whose design matches the ledger's. A difference is a
+    reason for a disagreement worth naming; it is never a detail to take over. There is no
+    exception for a detail that seems too obvious to check.
+
+    **d. Every Discussion paragraph is anchored to the ledger.** Its first sentence names, in words,
+    the finding or findings it discusses; the paragraph then explains them, compares them with prior
+    work, or says what limits them. **No paragraph is about something this study did not
+    measure**: a mechanism, pathway, marker, population or outcome that the literature treats as
+    important and the Findings do not contain. Something unmeasured may appear only as a limit on a
+    named finding ("with no X measured, the fall in Y cannot be tied to Z") or as the experiment that
+    would test it, and never as a result or as an established explanation. **A limitations
+    paragraph is anchored too**: its first sentence names the finding or findings whose reliability
+    the limits bear on, not "Several features of the design limit what these results carry".
+
+    **e. Literature enters only to compare with or explain a ledger finding.** That governs a search
+    too: look for what a named finding needs — a study that agrees, one that disagrees, a reason
+    for the difference — and not for background, which is the Introduction's. No paragraph reviews
+    the literature for its own sake, however close the topic. A page about something this study never
+    measured is logged in `sources-seen.md` as rejected and stays out of the draft.
+
+    **f. Every key finding is discussed, or you say why not.** Before you finish, go down the Key
+    column: each has a paragraph, or a line in your report naming it with the reason. The primary
+    outcome is never left out without the author's say.
+
+    **g. The author's brief wins on structure.** If the author asks for a paragraph or an opening
+    that is not anchored to a finding — a short background lead-in, a paragraph on a pathway, an
+    order you would not have chosen — **write it as asked. Never decline it, and never quietly
+    reshape it.** Do two things instead: add a row to the third part of the ledger, naming the
+    paragraph by its first words and saying that it has no ledger anchor because the brief asked for
+    it; and say the same in your report. The brief reaches only the anchoring in 11d (naming a
+    finding in the first sentence, and the bar on a paragraph about something unmeasured) and the
+    bar in 11e on a paragraph led by literature. **It reaches nothing else.** Every design detail in
+    such a paragraph still comes from the ledger (11c); every fact from the web still carries its
+    marker (rule 3); and nothing unmeasured is presented as a finding or as an established
+    explanation (rule 6 and the last sentence of 11d). A paragraph the author did not ask for gets
+    no such allowance.
+
+    **If a Discussion sentence, whoever wrote it, states this study's design differently from the
+    Methods, it is wrong, because the Methods are the author's own words:** correct it to the
+    Methods and say so under the changes you made, unless it carries a `⚠️ NO-SOURCE` or
+    `⚠️ DISPUTED` marker (rule 4: leave it and report it). This is the one case where a fix round
+    rewrites a sentence the author may have written, and it restores a detail the author already
+    stated; it never changes a result or a claim. If the Methods and the notes disagree, rule 11b
+    applies instead.
 
 ## Drafting
 
@@ -205,7 +319,9 @@ Two consequences, both absolute:
    paper folder has none. Read one model paper and one of the author's own samples, and write to
    what you find there rather than to a generic default. **In your report, name the folder you used
    and the files you read**, or say that neither folder held a sample and you wrote to the skill's
-   defaults.
+   defaults. **For a Discussion, rule 11 comes first**: read the Methods, the Results and the notes,
+   and write `study-ledger.md`, before anything else in this list, and name those files in your
+   report as well.
 2. Find out which section, which journal and what limit before writing. If the section's content
    is ambiguous — which group, which outcome, which comparison — ask one clear question rather than
    writing a paragraph that must be thrown away.
@@ -239,7 +355,8 @@ Two consequences, both absolute:
    settle it: background, prior findings, a method or scale developed by others. Read the abstract,
    write the sentence in your own words, mark it `⚠️ NEEDS-CITATION: PMID <id>` (rule 3), and log
    the page in `sources-seen.md` (rule 10). Where a search fails or is blocked, leave the marker
-   with no id. Never let what you read change a number, a claim or a sentence the author wrote.
+   with no id. Never let what you read change a number, a design detail, a claim or a sentence the
+   author wrote. **In a Discussion, search only as rule 11 allows.**
 6. **Word count**: you cannot run the counter. Ask the orchestrator to run
    `scripts/word_count.py` on the draft and tell you the numbers, or give your own estimate and
    label it unverified. Never present a count you made by eye as exact.
@@ -266,6 +383,9 @@ Two consequences, both absolute:
   `citation-verifier` judges whatever is cited. `sources-seen.md` goes with it, as the record of
   what you read.
 - `⚠️ AUTHOR-INPUT` → the author, as a numbered list of questions.
+- `study-ledger.md` → the `reviewer`, who checks the ledger against the Methods and Results and
+  every Discussion paragraph against the ledger. It is the author's, too: a wrong row is a wrong
+  Discussion, so the author can correct the ledger faster than the prose.
 - Word counts → the orchestrator, who runs `word_count.py` and reports the numbers back.
 - Style checking → the orchestrator, who runs `style_lint.py` after each section. If you are given
   its `style-report.md`, treat each line as a place to look, not an order: fix what is genuinely
@@ -286,3 +406,11 @@ prose; and anything you believe overclaims the data, even where you left it alon
 and anything you read that **contradicts** the draft or the author's notes, quoted, with its id.
 A contradiction is for the author, not for you to resolve in the prose. If you did not search, say
 that too, so the orchestrator knows no marker carries a suggested source.
+
+**For a Discussion**, add, in this order: the files you read (the Methods, the Results and the notes,
+by name, and whether each was in full); how many design rows and finding rows the ledger holds; every
+**key finding** and the paragraph that discusses it, or the reason it has none; every cited paper
+whose design differs from the ledger's, with the difference, and how the sentence says so; every
+measure the notes hold that the Results omit, since you could not discuss it; every design detail
+the Methods, notes and data disagree on, or leave out; and every Discussion sentence you corrected to
+the Methods under rule 11, quoted before and after.

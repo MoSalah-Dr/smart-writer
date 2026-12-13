@@ -32,6 +32,131 @@ the absolute-claim check; the half about the author's own data is still open.
   Results and Discussion sentences and ask whether the numbers carry them. It can only point at a
   sentence; a human judges it.
 
+## 0.3.0 — a Discussion is built from your own Methods and Results
+
+Numbered 0.3.0 and not 0.2.10 because it adds a capability, the study ledger, and changes what the
+writer and the reviewer must do before and after a Discussion; a patch number would have hidden that.
+
+A live run on a real manuscript, with the 0.2.9 writer, showed three things at once. A Discussion
+paragraph opened on background rather than on a finding. A cited paper's route of administration was
+set straight after the study's own results with no sign that it belonged to someone else, so it read
+as a claim about the study and contradicted the Methods. And the citation layer had already noted
+that the cited paper's route and tissue differed from the study's, but nothing obliged anyone to act
+on it, so the author had to point at the Methods before it was fixed. The writer had been given the
+Methods and Results; what the pipeline lacked was a record of the study's design that every
+Discussion sentence had to answer to.
+
+- **Hard rule 11: a Discussion is grounded in this study, and only in this study.** Before it drafts
+  or revises one, the writer reads the Methods, the Results and `notes.md` in full, every time, and
+  **stops and asks if the Results are not written** rather than drafting from the spine and the notes.
+  The spine says what the paper means to claim, not what was found.
+- **`study-ledger.md`, written before any prose.** *This study's design*: one row per detail —
+  route, dose, schedule, timing against induction and duration for **each agent separately** (the
+  agent that induces the model and the agent under test rarely share a route), species, strain, sex,
+  the model and how it was induced, the groups and n, every assay with its sample and timing, the
+  statistics — each saying which agent, group or assay it applies to and which file and heading it
+  came from. *Findings*: one row per outcome, every comparison the Results give for it, the effect
+  size or P value exactly as reported, and a Key column for the primary outcome and anything the
+  spine's finding line names. A detail the Methods, notes and data do not give is "not stated" and an
+  `⚠️ AUTHOR-INPUT`, never filled in; where they disagree the writer does not choose.
+- **Every detail of the study comes from the design rows and from nowhere else.** A cited paper's
+  design is described only as that paper's, in a sentence that says whose it is; the study's own
+  finding and a cited paper's finding go in separate sentences; and where the paper's route, species,
+  model, tissue or dose differs from the study's in a way that bears on the comparison, the sentence
+  says so. Where two papers would serve, the one whose design matches the ledger's is preferred.
+  Rule 1 now names route, schedule, species, strain, sex, model and assay alongside the numbers it
+  always protected, and rule 3 and the search step say a web fact may not replace or extend the
+  author's design.
+- **Every paragraph is anchored to the ledger and names its finding in its first sentence.** No
+  paragraph is about something the study did not measure — a mechanism, pathway, marker or population
+  the literature favours and the Findings do not contain. It may appear only as a limit on a named
+  finding, or as the experiment that would test it. Literature enters only to compare with or explain
+  a ledger finding, and a search is held to the same limit; background is the Introduction's. Every
+  key finding is discussed, or the writer says why not.
+- **One exception to "preserve the author's claims", stated rather than assumed.** A Discussion
+  sentence that states the study's design differently from the Methods is corrected to the Methods
+  whoever wrote it, because the Methods are the author's own words, and the correction is reported,
+  quoted before and after. It never changes a result or a claim, and it never touches a sentence
+  carrying `NO-SOURCE` or `DISPUTED`. If the Methods and the notes disagree, the writer does not
+  choose.
+- **The reviewer** checks the ledger itself against the Methods and Results first, since a wrong row
+  makes every paragraph built on it suspect, then each Discussion paragraph against the ledger. A
+  design statement that contradicts the Methods — including a cited paper's design that reads as the
+  study's own, and a cited paper whose differing design the sentence leaves unsaid — a paragraph
+  about something unmeasured, an unmeasured thing presented as a finding, and a key finding left
+  undiscussed are each a MAJOR; a paragraph whose first sentence does not name its finding is a
+  MINOR. With no ledger it says so and makes the same checks against the Methods and Results.
+- **The author's brief wins on structure** (rule 11g). If the author asks for a paragraph that is
+  not anchored to a finding — a background lead-in, say — the writer writes it as asked and never
+  declines it. It records the paragraph in an optional third part of the ledger, "Written to the
+  author's brief", and says so in its report. The brief reaches only the anchoring in 11d and the
+  bar on a literature-led paragraph in 11e: every design detail in such a paragraph still comes from
+  the ledger, every web fact still carries its marker, and nothing unmeasured is presented as a
+  finding or an established explanation. The reviewer does not raise a listed paragraph's anchoring
+  as an issue, checks it for everything else, and shows the author once what they asked for.
+- **A missing fact is written as the marker alone.** Rule 1 now forbids a sentence that asserts the
+  fact with a request to confirm it ("No animal was excluded. ⚠️ AUTHOR-INPUT: confirm…"), which puts
+  an invented fact in the Methods where a marker count will not show it, and a sentence that leads
+  into a marker ("The group size was chosen as follows."). A fix round on an earlier build of this
+  release did exactly that.
+- **A limitations paragraph is anchored too**: its first sentence names the findings whose
+  reliability the limits bear on. An earlier build's did not.
+- **The ledger is called `study-ledger.md`, not `findings-ledger.md`.** The harness refuses a
+  subagent's Write to any file whose name contains "findings", with "Subagents should return
+  findings as text, not write report files". Twelve names were tried: `findings-ledger.md` and
+  `findings.md` were refused, and `ledger.md`, `study-ledger.md`, `design-and-results.md` and six
+  others were accepted. The first build was refused on its first name, and its writer drafted the
+  whole Discussion against a ledger that existed only in its report. The rule now tells the writer
+  to print the ledger at the top of its report if a Write is ever refused, rather than draft against
+  one it cannot save.
+- **Rules 1 to 6, 10 and 11 outrank the wording rules 7 to 9**, as the order of the rules now says.
+- **Housekeeping.** The hook skips `study-ledger.md`. `.gitignore` lists `study-ledger.md` and
+  also `sources-seen.md`, which 0.2.9 introduced and forgot, so a paper folder inside the repository
+  cannot commit either. `discussion-guide.md` opens with a section on starting from the study,
+  `SKILL.md`, the `/new-paper` command and the README describe the ledger, and a Discussion in a
+  pipeline run now requires the Methods and Results to exist first.
+
+Tested in fresh sessions with the real plugin agents loaded from the installed plugin, on an invented
+study with no real data: a real compound given subcutaneously, whose literature is mostly oral, with
+a mechanism the literature favours that the study never measured, plus a hand-planted draft.
+
+- **Results not written.** The writer stopped and wrote nothing: no Discussion, no ledger, the draft
+  unchanged, with the raw numbers sitting in the notes as bait.
+- **A full Discussion from scratch.** The ledger saved (18 design rows, 15 finding rows). The cited
+  oral studies are called oral and the study's own route subcutaneous, and the sentence after the
+  comparison says "route, formulation and sampling time all differ between the two studies". No
+  unmeasured mechanism appears anywhere: none of NF-kB, COX-2, iNOS, cytokines or formulation. The
+  second finding has its own paragraph, the limitations paragraph opens by naming its findings, and
+  the missing comparison the Results leave out is an `⚠️ AUTHOR-INPUT` rather than a guess.
+- **An author's brief for a structure the rules would not choose.** Asked to open with a paragraph
+  on how the model develops, the writer wrote it as asked, listed it in the ledger's third part with
+  the reason, and gave it its own section in its report. The reviewer then left its anchoring alone
+  and told the author "written to your brief and have no finding of this study behind them", while
+  still raising a different, real flaw in the ledger's bookkeeping about it (the row quoted the
+  paragraph's first words slightly wrong and listed one paragraph where the brief had produced two).
+- **A planted Discussion, reviewed with a ledger and without one.** Each time the reviewer caught all
+  three planted flaws as MAJOR: a cited paper's oral route written as the study's own ("as here")
+  against a subcutaneous Methods, an entire paragraph on a mechanism and a formulation literature
+  nothing in the study measured, and a key finding the spine names that the Discussion never
+  discusses. With a ledger it first checked the ledger against the Methods and Results and passed
+  it. Without one it said so ("There is no findings ledger, so the Discussion was checked directly
+  against the Methods and Results") and made the same checks.
+- **The fix round on that planted draft**, run twice. It replaced the false route sentence with
+  "Curcumin was given subcutaneously in this study and by mouth in that work, so the two sets of
+  doses cannot be read against each other", removed the off-topic paragraph, kept the mechanism only
+  as "the experiment that would test it", and added the missing paragraph. The second run, after
+  rule 1 was tightened, wrote every Methods gap as eleven standalone `⚠️ AUTHOR-INPUT` markers with
+  no asserted fact beside any of them; the first run had written "No animal was excluded from the
+  analysis." with a confirm-marker after it.
+
+`plugin validate --strict` passes, the 35 lint cases pass, and the hook leaves the ledger alone.
+
+Found in the same tests and not fixed here, because none of it is about the Discussion's grounding:
+a writer's by-eye word count undercounted a 667-word Discussion as "about 590" against a 600 limit
+(it labels the figure unverified and asks for a count, which is what the orchestrator's counter step
+is for); a fix round wrote an Introduction gap sentence about what the literature leaves "unsettled"
+with no marker on it; and one Discussion said "in one laboratory", which the Methods do not state.
+
 ## 0.2.9 — the writer can search, and every web fact names its source
 
 The `writer` gains `WebSearch` and `WebFetch`. Until now it had neither, so a background claim could

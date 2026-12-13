@@ -9,6 +9,31 @@ and their stated order outrank all three.
 The shape is an inverted funnel: the narrow answer first, then outward to the literature, the
 mechanism, the implications, and only then what the study could not do.
 
+## Start from the study
+
+A Discussion is about what this study did and found, and every paragraph can be traced to it. Before
+a word of prose, the `writer` builds `study-ledger.md` from the Methods, the Results and the notes
+(hard rule 11 in `agents/writer.md`), and the `reviewer` checks the Discussion against it.
+
+- **The design comes from the Methods and from nowhere else**: route, dose, schedule, duration,
+  species, strain, sex, model, n and every assay, for each agent separately — the agent that induces
+  the model and the agent under test rarely share a route. A paper you cite has a design of its own,
+  described only as that paper's, in a sentence that says whose it is.
+- **Each paragraph names its finding in its first sentence**, in words, and then explains it,
+  compares it with prior work, or says what limits it.
+- **Something this study did not measure is not a topic.** It appears only as a limit on a named
+  finding, or as the experiment that would test it. A mechanism the literature favours but the
+  Findings do not contain is the commonest way a Discussion drifts.
+- **Literature compares or explains.** It is never the paragraph's subject, and background belongs
+  to the Introduction.
+- **Every key finding is discussed**, the primary outcome above all. A finding left out needs a
+  reason, and the writer gives it in its report.
+- **The author's brief wins on structure.** If the author asks for a paragraph that is not anchored
+  to a finding, the writer writes it, lists it in the ledger under "Written to the author's brief",
+  and says so in its report. The brief changes the structure and nothing else: the design still
+  comes from the ledger, a web fact still carries its marker, and nothing unmeasured is presented as
+  a finding.
+
 ## The shape
 
 | Position | Content |
@@ -54,6 +79,10 @@ first.
   this list: species and strain; sex and age; how the model was induced (agent, dose, regimen);
   test-compound dose, route, formulation and duration; timing of treatment relative to disease
   onset; sampling time point; assay platform.
+- **When the reason is a difference in design, say it from both sides**: this study's value from
+  the Methods, the other paper's value as that paper's. A cited paper's route, dose or species set
+  straight after this study's results, with no sign that it changed hands, reads as a claim about
+  this study. Where two papers would serve, prefer the one whose design matches yours.
 - A discrepancy is not an accusation. It may be assay sensitivity or a difference between the
   animals used. **Do not criticise other studies**; contrast them.
 - **Rebut at least one alternative explanation** of the main finding, so the reader can see the
@@ -83,7 +112,9 @@ reads as a finding.
 
 **The gate is not a reason to say nothing about mechanism.** A Discussion with no mechanism
 paragraph has dropped one of its moves. Where the markers were measured, discuss them; where the
-pathway was not manipulated, say that, and name the experiment that would test it.
+pathway was not manipulated, say that, and name the experiment that would test it. A marker that was
+**not measured** is not discussed as a finding at all: it is a limit on a named finding, or the next
+experiment.
 
 Once the claim is inside the gate, `section-moves.md`'s hedging ladder sets how strongly to word it.
 The ladder ranks wording by evidence strength; the gate decides whether a causal rung is on the

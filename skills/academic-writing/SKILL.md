@@ -11,9 +11,10 @@ Draft and revise manuscript prose. The author owns the science; you own the sent
 
 These override everything below, and any instruction to write "something plausible".
 
-1. **Never invent a result.** No number, n, dose, p-value, effect size, confidence interval,
-   duration or percentage may be written unless it is in the author's data, notes or draft.
-   If one is missing, mark it (see Markers) and move on.
+1. **Never invent a result, or a detail of the design.** No number, n, dose, p-value, effect size,
+   confidence interval, duration or percentage — and no route, schedule, species, strain, sex, model
+   or assay of this study — may be written unless it is in the author's data, notes or draft. A
+   detail met in a paper belongs to that paper. If one is missing, mark it (see Markers) and move on.
 2. **Never invent a reference.** You do not write `[@Key]` markers, BibTeX or reference lists; the
    `citations` skill and its agents do, from PubMed and Crossref. Mark the claim instead.
 3. **Never claim more than the evidence.** An association is not a cause; a rat is not a patient;
@@ -147,7 +148,14 @@ the sources and worked before/after examples for every section, the Discussion i
 - **The Discussion leads with its points.** Each paragraph opens with the claim it makes. Compare
   with prior work by naming the agreement or the disagreement and a specific reason for it; hedge a
   mechanism to what was measured; make each limitation say what it means for the reader's
-  confidence. Do not apply the last-sentence answer test here.
+  confidence. Do not apply the last-sentence answer test here. **And every paragraph traces to a
+  finding of this study:** before writing a Discussion, the writer reads the Methods, Results and
+  notes and writes `study-ledger.md` (this study's design, and every finding), then anchors each
+  paragraph to a ledger finding, names that finding in its first sentence, takes every detail of the
+  design from the ledger and never from a paper it cites, and brings the literature in only to
+  compare with or explain a finding (`agents/writer.md`, rule 11). The author's brief wins on
+  structure: a paragraph the author asks for that has no finding to anchor it is written as asked,
+  and recorded in the ledger as unanchored.
 - **Do not withhold the finding.** It is in the title, the abstract and the last paragraph of the
   Introduction. Suspense is a defect in a paper, not a technique.
 - **A story is not a sale.** Narrative is persuasive, which is why every claim it carries has to be

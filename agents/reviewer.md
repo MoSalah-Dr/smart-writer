@@ -29,6 +29,10 @@ In the paper folder you are given (ask for it if you are not given one):
   against the data too. A spine the data do not carry is a MAJOR against the spine, and a result
   moved, softened or dropped to fit the spine is a MAJOR against the draft. A "no short sentence"
   note in `style-report.md` is advisory only: never raise it as an issue on its own,
+- `study-ledger.md`, if the writer wrote one for a Discussion: its record of this study's design
+  and findings, and of any paragraph it wrote to the author's own brief without a finding to anchor
+  it. **Do not trust it.** It is the writer's reading of the Methods and Results, and step 2b checks
+  it against them before it checks anything against it,
 - `verify-report.md` and `citation-review.md` from the citation layer,
 - `changes-for-approval.md`, if a fix round has made wording changes,
 - `citation-log.md`, the author's notes or data if provided, and the target journal's instructions.
@@ -179,6 +183,41 @@ author resolves the claim instead: once the marker goes in, the sentence freezes
 Only when the draft has a Discussion. Work through `discussion-guide.md` and check these. Each is a
 MAJOR where it changes what the paper claims, a MINOR where it is a matter of wording or order.
 
+- **Is every Discussion paragraph grounded in what this study did and found?** Read the Methods and
+  the Results in full first. If there is a `study-ledger.md`, **check the ledger itself against
+  them**: a design row that differs from the Methods, or a finding row that differs from the Results
+  in its outcome, its groups, its direction or a number, is a **MAJOR against the writer**, and every
+  paragraph built on that row is suspect. If there is no ledger, say so, and make the checks below
+  against the Methods and Results directly. Then go paragraph by paragraph:
+  - **A sentence about this study's design that contradicts the Methods is a MAJOR**: route, dose,
+    schedule, duration, species, strain, sex, model, n per group, assay, tissue. Quote the sentence
+    and the Methods sentence it contradicts. **This includes a cited paper's design that reads as
+    this study's** — "as here", "as in our study", or a route, dose or species set straight after
+    this study's own results with no sign that it belongs to someone else. That is how a found paper's
+    design most often gets in, so read each sentence that follows a result for whose it is.
+  - **A cited paper whose design differs from this study's in a way that bears on the comparison,
+    with the difference left unsaid, is a MAJOR.** Compare the route, species, model, tissue and
+    dose in the writer's `sources-seen.md` and the `citation-log.md` with the design rows; where
+    they differ and the sentence does not say so, the reader is told the two agree.
+  - **A paragraph about something this study did not measure is a MAJOR**: a mechanism, pathway,
+    marker, population or outcome that the literature treats as important and the Findings do not
+    contain, however close the topic, and a paragraph or lead-in that reviews the literature without
+    comparing or explaining a named finding. A limitation that names what was not measured, tied to
+    a named finding, and the next experiment, are not this.
+  - **A claim that something unmeasured is a finding, or an established explanation, is a MAJOR**
+    (the mechanism check below covers the causal form).
+  - **A key finding left undiscussed is a MAJOR**: the primary outcome, or any finding the spine's
+    finding line names, with no paragraph and no reason in the writer's report. Any other finding
+    left out is a MINOR.
+  - **A paragraph whose first sentence does not name the finding it discusses is a MINOR.**
+  - **Except a paragraph the ledger lists under "Written to the author's brief".** The author asked
+    for that structure, and the writer is bound to write it and to say so, so do not raise its
+    anchoring, its subject or its lead-in as an issue. Check it as you check everything else: a
+    design detail that contradicts the Methods, a cited paper's design that reads as the study's,
+    something unmeasured presented as a finding or an established explanation, and a web fact with
+    no marker are each still a MAJOR inside it. Mention it once, under "For the author", as a
+    paragraph written to their brief and unanchored, so they can see what they asked for. A
+    paragraph with no anchor that the ledger does *not* list is not covered: raise it.
 - **Does the opening answer the question the Introduction ended on?** The first sentence should be a
   declarative answer in the same key terms, with no P values, no mean ± SEM, no group sizes and no
   methods detail, and it should say whether the hypothesis was supported. An opening that recites
