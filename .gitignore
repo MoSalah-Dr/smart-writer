@@ -31,13 +31,16 @@ study-ledger.md
 *.bib
 
 # --- the author's own papers and writing samples ----------------------------
-# A style-examples/ folder holds published papers the author does not own and the
-# author's own unpublished writing. Samples belong outside the plugin, in
-# ~/Documents/Smart Writer/style-examples/ or a paper folder's style-examples/, but
-# any such folder created inside this repo by mistake stays out of a commit, at any
-# depth. Only the plugin's own README, which points users elsewhere, is tracked.
+# "papers examples/", "My Papers Style/", and legacy "style-examples/" folders hold
+# published papers the author does not own and unpublished personal writing. Samples
+# belong outside the plugin, in ~/Documents/Smart Writer/papers examples/ and
+# ~/Documents/Smart Writer/My Papers Style/ (or per-paper equivalents), so any such
+# folder created inside this repo by mistake stays out of a commit, at any depth.
+# Only the plugin's own README is tracked.
+**/papers examples/*
+!skills/academic-writing/references/papers examples/README.md
+**/My Papers Style/*
 **/style-examples/*
-!skills/academic-writing/references/style-examples/README.md
 
 # --- scratch and local notes ------------------------------------------------
 scratch/

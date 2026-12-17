@@ -119,16 +119,22 @@ That runs the pipeline in order, reads every report from the file on disk rather
 agent said, works out which issues are the writer's and which are yours, and stops after three
 rounds. You can also run any single step by asking for it by name.
 
-Fill `~/Documents/Smart Writer/style-examples/` once, not per paper (on Windows,
-`C:\Users\<you>\Documents\Smart Writer\style-examples\`): a few papers from your field whose prose
-you admire, named `model-…`, and two or three things you wrote yourself, named `mine-…`. The writer
-reads them for rhythm, structure and voice, and never copies wording. Until you do, it writes to the
-plugin's defaults. For a paper aimed at a different journal, a `style-examples/` folder inside that
-paper's folder takes over for that paper alone.
+On first session start, the plugin automatically creates two folders under `~/Documents/Smart Writer/`
+(on Windows, `C:\Users\<you>\Documents\Smart Writer\`), once — not per paper:
 
-That folder is outside the plugin on purpose: every plugin update installs a fresh copy, so anything
-put inside the plugin's own `style-examples/` folder stops being read at the next update. Before
-0.2.8 this README said to put them there. If you did, move them.
+- **`papers examples/`** — three to five published Q1 papers from your field whose prose and journal
+  style you admire.
+- **`My Papers Style/`** — two or three samples of your own past writing (papers, thesis chapters,
+  grants) so the writer matches your personal voice.
+
+The writer reads one from each for rhythm, structure and voice, and never copies wording. Until you
+add files, it writes to the plugin's defaults. For a paper aimed at a different journal, a
+`papers examples/` or `My Papers Style/` folder inside that paper's folder takes over for that paper
+alone. (Legacy `style-examples/` folders are still read as a fallback.)
+
+Those folders sit outside the plugin on purpose: every plugin update installs a fresh copy, so
+anything put inside the plugin's own `papers examples/` folder stops being read at the next update.
+Before 0.2.8 this README said to put them there. If you did, move them.
 
 Before it drafts, the writer writes `story-spine.md` in the paper folder: the punchline in words, the
 question the reader came for, at most three take-home messages in the order they will be told, and

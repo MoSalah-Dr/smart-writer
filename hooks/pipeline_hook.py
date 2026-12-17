@@ -1,7 +1,13 @@
 #!/usr/bin/env python3
 """Hook script for the smart-writer plugin. Reads a hook event on stdin, prints at most one note.
 
-Two events, both wired in hooks.json:
+Three events, all wired in hooks.json:
+
+  SessionStart
+      Ensures the author's two personal style folders exist outside the plugin:
+        - ~/Documents/Smart Writer/papers examples/   (Q1 journal model papers)
+        - ~/Documents/Smart Writer/My Papers Style/   (the author's own past writing)
+      Each receives a starter README.md guide if none exists. Never overwrites existing files.
 
   PostToolUse (Edit / Write / MultiEdit)
       When Claude has just edited something that looks like a manuscript draft, run style_lint.py
@@ -132,6 +138,58 @@ def looks_like_a_draft(path):
         return None
 
 
+PAPERS_EXAMPLES_README = """# Smart Writer — Papers Examples (Journal Models)
+
+Place 3 to 5 published Q1 papers from your field here whose prose, structure, and journal style
+you admire. The `writer` agent reads them for rhythm, section moves, and field conventions —
+**patterns only, never copying wording**.
+
+Tips:
+- Markdown (`.md`) or plain text (`.txt`) works best (paste Introduction, Methods, and Discussion
+  sections if you only have PDFs).
+- Put **your own** past papers and writing samples in the sibling `My Papers Style/` folder.
+- This folder lives outside the plugin, so plugin updates never delete your files.
+- To override journal models for one specific manuscript, place a `papers examples/` folder
+  inside that paper's folder instead.
+"""
+
+MY_PAPERS_STYLE_README = """# Smart Writer — My Papers Style (Your Personal Voice)
+
+Place 2 to 3 samples of **your own writing** here (past papers, thesis chapters, grant sections)
+so the `writer` agent matches your personal scientific voice — sentence length, hedging strength,
+active vs. passive preferences, UK/US spelling, and terminology habits (**patterns only, never
+copying wording**).
+
+Tips:
+- Markdown (`.md`) or plain text (`.txt`) works best.
+- If a sample was co-authored, note that at the top of the file so the writer knows which style
+  habits are yours.
+- Put published Q1 journal model papers by other authors in the sibling `papers examples/` folder.
+- This folder lives outside the plugin, so plugin updates never delete your files.
+- To override personal style samples for one specific manuscript, place a `My Papers Style/`
+  folder inside that paper's folder instead.
+"""
+
+
+def on_session_start(event):
+    base = os.environ.get("SMART_WRITER_BASE_DIR") or os.path.join(
+        os.path.expanduser("~"), "Documents", "Smart Writer"
+    )
+    for folder_name, readme_text in (
+        ("papers examples", PAPERS_EXAMPLES_README),
+        ("My Papers Style", MY_PAPERS_STYLE_README),
+    ):
+        target = os.path.join(base, folder_name)
+        try:
+            os.makedirs(target, exist_ok=True)
+            readme_path = os.path.join(target, "README.md")
+            if not os.path.exists(readme_path):
+                with open(readme_path, "w", encoding="utf-8") as handle:
+                    handle.write(readme_text)
+        except Exception as exc:
+            grumble("could not initialize %s folder" % folder_name, exc)
+
+
 def on_edit(event):
     path = (event.get("tool_input") or {}).get("file_path")
     if looks_like_a_draft(path) is None or not os.path.isfile(LINTER):
@@ -198,7 +256,9 @@ def main():
     event = read_event()
     name = event.get("hook_event_name") or event.get("hook_event") or ""
     try:
-        if name == "PostToolUse":
+        if name == "SessionStart":
+            on_session_start(event)
+        elif name == "PostToolUse":
             on_edit(event)
         elif name == "Stop":
             on_stop(event)

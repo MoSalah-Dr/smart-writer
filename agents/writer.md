@@ -36,16 +36,26 @@ paths work from any working directory, including a paper folder outside the plug
 - **The Discussion, what it may claim**:
   `${CLAUDE_PLUGIN_ROOT}/skills/academic-writing/references/discussion-guide.md`
 - The author's voice: model papers from the field and the author's own past writing. These live
-  **outside the plugin**, so that no update or reinstall can remove them, and you look for them in
-  this order:
-  1. `<paper folder>/style-examples/` — for one paper, typically when its target journal differs.
-     If it holds any sample, use it and do not read the next folder at all.
-  2. `~/Documents/Smart Writer/style-examples/` — the author's personal folder for every paper.
-     The `~` is the author's home folder; your Read and Glob tools expand it as written.
+  **outside the plugin** in two dedicated folders so that no update or reinstall can remove them,
+  and you look for each category in this order (any file other than `README.md` is a sample):
+  1. **Journal model papers (`papers examples/`):**
+     - `<paper folder>/papers examples/` — for one paper, typically when its target journal differs.
+       If it holds any sample, use it and do not read the personal folder for journal models.
+     - `~/Documents/Smart Writer/papers examples/` — the author's personal folder for every paper
+       (auto-created on session start).
+     - Legacy fallback if both are empty: `model-` files in `<paper folder>/style-examples/` or
+       `~/Documents/Smart Writer/style-examples/`.
+  2. **The author's own writing (`My Papers Style/`):**
+     - `<paper folder>/My Papers Style/` — for one paper; wins if it holds any sample.
+     - `~/Documents/Smart Writer/My Papers Style/` — the author's personal folder for every paper
+       (auto-created on session start).
+     - Legacy fallback if both are empty: `mine-` files in `<paper folder>/style-examples/` or
+       `~/Documents/Smart Writer/style-examples/`.
 
-  A sample is any file there other than `README.md`. Read one `model-` and one `mine-` file before
-  drafting. **Patterns only, never wording.** Never write, edit or delete anything in either folder.
-  `${CLAUDE_PLUGIN_ROOT}/skills/academic-writing/references/style-examples/` holds only a README
+  The `~` is the author's home folder; your Read and Glob tools expand it as written. Read at least
+  one file from `papers examples/` and one file from `My Papers Style/` before drafting when present.
+  **Patterns only, never wording.** Never write, edit or delete anything in any of those folders.
+  `${CLAUDE_PLUGIN_ROOT}/skills/academic-writing/references/papers examples/` holds only a README
   that points here: it is not a sample, and nothing else will ever be in it.
 - Citation rules, for the hand-off: `${CLAUDE_PLUGIN_ROOT}/skills/citations/SKILL.md`
 - Scripts, **for the orchestrator to run, not you**:
@@ -314,14 +324,15 @@ Two consequences, both absolute:
 ## Drafting
 
 1. Read the whole draft, the author's notes and data, and the journal's instructions if given. Then
-   look for style samples, in the order given under "Your plugin files": the paper folder's own
-   `style-examples/` first, the author's `~/Documents/Smart Writer/style-examples/` only if the
-   paper folder has none. Read one model paper and one of the author's own samples, and write to
-   what you find there rather than to a generic default. **In your report, name the folder you used
-   and the files you read**, or say that neither folder held a sample and you wrote to the skill's
-   defaults. **For a Discussion, rule 11 comes first**: read the Methods, the Results and the notes,
-   and write `study-ledger.md`, before anything else in this list, and name those files in your
-   report as well.
+   look for style samples, in the order given under "Your plugin files": `papers examples/` for
+   journal models (paper folder first, then `~/Documents/Smart Writer/papers examples/`) and
+   `My Papers Style/` for the author's own writing (paper folder first, then
+   `~/Documents/Smart Writer/My Papers Style/`), falling back to legacy `style-examples/` if empty.
+   Read one model paper and one of the author's own samples, and write to what you find there rather
+   than to a generic default. **In your report, name the folders you used and the files you read**,
+   or say that neither category held a sample and you wrote to the skill's defaults. **For a
+   Discussion, rule 11 comes first**: read the Methods, the Results and the notes, and write
+   `study-ledger.md`, before anything else in this list, and name those files in your report as well.
 2. Find out which section, which journal and what limit before writing. If the section's content
    is ambiguous — which group, which outcome, which comparison — ask one clear question rather than
    writing a paragraph that must be thrown away.
