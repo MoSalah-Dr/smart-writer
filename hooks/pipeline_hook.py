@@ -1,22 +1,29 @@
 #!/usr/bin/env python3
-"""Hook script for the smart-writer plugin. Reads a hook event on stdin, prints at most one note.
+"""Antigravity lifecycle hook script for the smart-writer-gemini plugin.
 
-Two events, both wired in hooks.json:
+Reads a camelCase protojson hook event from stdin and emits strict protojson on stdout.
 
-  PostToolUse (Edit / Write / MultiEdit)
-      When Claude has just edited something that looks like a manuscript draft, run style_lint.py
-      on it and report the flag count. This is the "run the linter after each section" step of the
-      pipeline, done automatically instead of being remembered.
+Three events, all wired in the plugin-root hooks.json:
+
+  PostToolUse (edit_file | write_file)
+      When the agent edits or writes a file that looks like a manuscript draft:
+        1. Runs style_lint.py on it (writing style-report.md beside the draft).
+        2. Counts unresolved pipeline markers (AUTHOR-INPUT, NEEDS-CITATION, NO-SOURCE, DISPUTED).
+        3. Stores a one-shot summary in <artifactDirectoryPath>/scratch/.smart_writer_notice.json
+           so PreInvocation can surface it cleanly without overwriting the tool's output.
+      Emits {} on stdout.
+
+  PreInvocation
+      If a pending notice exists for this conversation in the scratch file, removes it
+      (idempotent, fires once) and injects a single systemMessage with the lint & marker notice.
+      Otherwise emits {} immediately.
 
   Stop
-      When a turn ends, if the manuscript still carries unresolved markers, say so. Markers pass
-      into the formatted output as literal text, so leaving one in at submission is a real mistake.
+      Never blocks execution (always emits {"decision": "allow"}). If SMART_WRITER_HOOK_DEBUG
+      is set, logs any unresolved markers in the newest draft in cwd to stderr.
 
-**This hook never blocks anything and never fails loudly.** Every path exits 0, and anything
-unexpected exits silently: a hook that interrupts the work it is meant to help is worse than no
-hook. It writes nothing except style-report.md, by way of the linter.
-
-Python must be on PATH for the hook to run at all, which the plugin already requires.
+**This hook never blocks anything and never fails loudly.** Every path exits 0 with valid
+protojson so a hook issue never interrupts manuscript work.
 """
 
 import json
@@ -25,62 +32,77 @@ import re
 import subprocess
 import sys
 
-PLUGIN_ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-LINTER = os.path.join(PLUGIN_ROOT, "skills", "academic-writing", "scripts", "style_lint.py")
+PLUGIN_ROOT = os.environ.get("PLUGIN_ROOT") or os.path.dirname(
+    os.path.dirname(os.path.abspath(__file__))
+)
+LINTER = os.path.join(
+    PLUGIN_ROOT, "skills", "academic-writing", "scripts", "style_lint.py"
+)
 
 # Files that live beside a draft but are not the draft.
 NOT_DRAFTS = {
-    "readme.md", "notes.md", "style-report.md", "review.md", "citation-review.md",
-    "verify-report.md", "citation-log.md", "changes-for-approval.md", "draft.previous.md",
-    "claude.md", "memory.md", "changelog.md", "contributing.md", "license.md",
-    # Written beside the draft by the writer and the orchestrator. Both can carry markers and
-    # headings, so without this the hook would lint the spine over the draft's style-report.md,
-    # and the Stop check would count markers in the skeleton instead of the draft.
-    "story-spine.md", "story-skeleton.md",
-    # The writer's record of the pages it read while drafting. It quotes sentences from the draft,
-    # so without this the hook would lint it as a second manuscript.
+    "readme.md",
+    "notes.md",
+    "style-report.md",
+    "review.md",
+    "citation-review.md",
+    "verify-report.md",
+    "citation-log.md",
+    "changes-for-approval.md",
+    "draft.previous.md",
+    "claude.md",
+    "gemini.md",
+    "agents.md",
+    "memory.md",
+    "changelog.md",
+    "contributing.md",
+    "license.md",
+    "third_party_notices.md",
+    "story-spine.md",
+    "story-skeleton.md",
     "sources-seen.md",
-    # The writer's record of this study's design and findings, written before a Discussion. It is
-    # full of markers, headings and the author's own numbers, so the hook must not read it as a
-    # second manuscript.
     "study-ledger.md",
 }
 
+PLUGIN_SENTINELS = (
+    "plugin.json",
+    ".claude-plugin",
+    ".antigravity-plugin",
+    ".gemini-plugin",
+    "gemini-extension.json",
+)
+
 MANUSCRIPT = re.compile(
     r"^#{1,2}\s+(introduction|methods|materials and methods|results|discussion|"
-    r"conclusions?|abstract|limitations)\b", re.I | re.M)
+    r"conclusions?|abstract|limitations)\b",
+    re.I | re.M,
+)
 MARKER = re.compile(r"\b(AUTHOR-INPUT|NEEDS-CITATION|NO-SOURCE|DISPUTED)\b")
-
 
 DEBUG = bool(os.environ.get("SMART_WRITER_HOOK_DEBUG"))
 
 
 def grumble(what, exc):
-    """Say nothing unless SMART_WRITER_HOOK_DEBUG is set. Silence is the default for a reason,
-    but a hook that can never explain itself is one you cannot fix: during development this hook
-    did nothing at all for two runs because a UTF-8 BOM on stdin broke the JSON parse."""
     if DEBUG:
-        sys.stderr.write("smart-writer hook: %s: %s\n" % (what, exc))
+        sys.stderr.write("smart-writer-gemini hook: %s: %s\n" % (what, exc))
+
+
+def emit(payload):
+    sys.stdout.write(json.dumps(payload, ensure_ascii=False) + "\n")
+    sys.stdout.flush()
 
 
 def read_event():
     try:
         raw = sys.stdin.read() or ""
-        # Strip a BOM and any leading whitespace: some Windows producers prepend one, and
-        # json.loads rejects it.
-        return json.loads(raw.lstrip("﻿\r\n \t") or "{}")
+        return json.loads(raw.lstrip("\ufeff\r\n \t") or "{}")
     except Exception as exc:
-        grumble("could not parse the event on stdin", exc)
+        grumble("could not parse stdin event", exc)
         return {}
 
 
 def under(folder, full):
-    """True if `full` is inside `folder`.
-
-    Not a string prefix: `os.path.commonprefix` is textual, so a draft in a sibling folder whose
-    name merely starts with the plugin folder's name (`smart-writer-tests` beside `smart-writer`)
-    read as one of the plugin's own files and was silently never linted.
-    """
+    """True if `full` is inside `folder` (path-segment aware, not string prefix)."""
     try:
         folder = os.path.normcase(os.path.abspath(folder)).rstrip("\\/")
         full = os.path.normcase(os.path.abspath(full))
@@ -90,18 +112,12 @@ def under(folder, full):
 
 
 def inside_a_plugin(full):
-    """True if the file sits in a plugin's own source tree.
-
-    `PLUGIN_ROOT` only covers the copy this hook runs from, which is the installed one. A plugin
-    being developed is a second checkout somewhere else, and its agents and skills discuss the
-    markers in prose — so `MARKER` matches them and the hook would lint a plugin's own
-    documentation as a manuscript, writing style-report.md into the repository. Walking up for
-    `.claude-plugin` catches every copy, installed or not.
-    """
+    """True if the file sits inside any plugin source tree (Antigravity, Gemini CLI, or Claude)."""
     folder = os.path.dirname(full)
     while True:
-        if os.path.isdir(os.path.join(folder, ".claude-plugin")):
-            return True
+        for sentinel in PLUGIN_SENTINELS:
+            if os.path.exists(os.path.join(folder, sentinel)):
+                return True
         parent = os.path.dirname(folder)
         if parent == folder:
             return False
@@ -109,7 +125,7 @@ def inside_a_plugin(full):
 
 
 def looks_like_a_draft(path):
-    """A .md outside the plugin, not a report, whose text reads like a manuscript."""
+    """Return draft text if `path` is a manuscript .md outside any plugin tree."""
     try:
         if not path or not path.lower().endswith(".md"):
             return None
@@ -118,10 +134,8 @@ def looks_like_a_draft(path):
             return None
         if os.path.basename(full).lower() in NOT_DRAFTS:
             return None
-        if under(PLUGIN_ROOT, full):
-            return None                                   # the plugin's own files
-        if inside_a_plugin(full):
-            return None                                   # any other plugin's source tree
+        if under(PLUGIN_ROOT, full) or inside_a_plugin(full):
+            return None
         with open(full, "r", encoding="utf-8", errors="replace") as handle:
             text = handle.read(200000)
         if MANUSCRIPT.search(text) or "[@" in text or MARKER.search(text):
@@ -132,80 +146,207 @@ def looks_like_a_draft(path):
         return None
 
 
-def on_edit(event):
-    path = (event.get("tool_input") or {}).get("file_path")
-    if looks_like_a_draft(path) is None or not os.path.isfile(LINTER):
+def notice_file_path(event):
+    artifact_dir = event.get("artifactDirectoryPath") or ""
+    if not artifact_dir:
+        return None
+    scratch_dir = os.path.join(artifact_dir, "scratch")
+    return os.path.join(scratch_dir, ".smart_writer_notice.json")
+
+
+def save_pending_notice(event, message):
+    path = notice_file_path(event)
+    if not path or not message:
         return
     try:
-        done = subprocess.run([sys.executable, LINTER, path, "--quiet"],
-                              capture_output=True, text=True, timeout=15)
+        os.makedirs(os.path.dirname(path), exist_ok=True)
+        payload = {
+            "conversationId": event.get("conversationId") or "",
+            "message": message,
+        }
+        with open(path, "w", encoding="utf-8") as handle:
+            json.dump(payload, handle, ensure_ascii=False)
     except Exception as exc:
-        grumble("could not run the linter", exc)
-        return
-    out = done.stdout or ""
-    notes = re.search(r"NOTE-TO-SELF TEXT\s+(\d+)", out)
-    total = re.search(r"(\d+) flags in total", out)
-    if notes:
-        print("smart-writer: %s contains %s unmarked note-to-self sentence(s) — workflow text "
-              "that no marker count catches and that would reach a journal as written. The first "
-              "section of style-report.md names them. Delete each or put it behind a marker."
-              % (os.path.basename(path), notes.group(1)))
-    if total:
-        print("smart-writer: style_lint found %s flags in %s. See style-report.md beside it; "
-              "apart from the note-to-self section, treat each as a place to look, not an order."
-              % (total.group(1), os.path.basename(path)))
-    elif "nothing flagged" in (done.stdout or ""):
-        print("smart-writer: style_lint found nothing to flag in %s." % os.path.basename(path))
+        grumble("could not write pending notice", exc)
 
 
-def on_stop(event):
-    folder = event.get("cwd") or os.getcwd()
-    best, newest = None, -1.0
+def pop_pending_notice(event):
+    path = notice_file_path(event)
+    if not path or not os.path.isfile(path):
+        return None
     try:
-        for name in os.listdir(folder):
-            full = os.path.join(folder, name)
-            text = looks_like_a_draft(full)
-            if text is None:
-                continue
-            stamp = os.path.getmtime(full)
-            if stamp > newest:
-                best, newest = (full, text), stamp
-    except Exception:
-        return
-    if not best:
-        return
+        with open(path, "r", encoding="utf-8") as handle:
+            data = json.load(handle)
+        conv_id = event.get("conversationId") or ""
+        saved_id = data.get("conversationId") or ""
+        if conv_id and saved_id and conv_id != saved_id:
+            return None
+        try:
+            os.remove(path)
+        except OSError:
+            pass
+        return data.get("message")
+    except Exception as exc:
+        grumble("could not read pending notice", exc)
+        return None
 
-    path, text = best
+
+def extract_edited_path(event):
+    # Antigravity protojson: toolCall.args.Path (edit_file / write_file)
+    tool_call = event.get("toolCall") or {}
+    args = tool_call.get("args") or {}
+    path = args.get("Path") or args.get("path") or args.get("file_path")
+    if path:
+        return path
+    # Backwards compatibility fallback
+    tool_input = event.get("tool_input") or {}
+    return tool_input.get("file_path") or tool_input.get("Path")
+
+
+def count_markers(text):
     counts = {}
     for name in ("AUTHOR-INPUT", "NEEDS-CITATION", "NO-SOURCE", "DISPUTED"):
         found = len(re.findall(r"\b%s\b" % name, text))
         if found:
             counts[name] = found
+    return counts
+
+
+def format_marker_lines(basename, counts):
     if not counts:
-        return
+        return []
     listed = ", ".join("%s x%d" % (k, v) for k, v in sorted(counts.items()))
-    print("smart-writer: %s still carries unresolved markers (%s). They pass into the formatted "
-          "output as literal text. NEEDS-CITATION is the citation layer's; AUTHOR-INPUT and "
-          "NO-SOURCE are the author's." % (os.path.basename(path), listed))
+    lines = [
+        "smart-writer: %s carries unresolved markers (%s). They pass into formatted output "
+        "as literal text. NEEDS-CITATION is for citation-finder; AUTHOR-INPUT and NO-SOURCE "
+        "are for the author." % (basename, listed)
+    ]
     if counts.get("DISPUTED"):
-        print("smart-writer: %d of those are DISPUTED — a sentence that evidence contradicts, or "
-              "that claims more than its own citations carry. Only the author clears one: no agent "
-              "may remove it, and rewording the sentence beneath it to make the marker look stale "
-              "is the failure it exists to prevent." % counts["DISPUTED"])
+        lines.append(
+            "smart-writer: %d DISPUTED marker(s) present — only the author may clear them; "
+            "no agent may remove a DISPUTED marker or reword the sentence beneath it."
+            % counts["DISPUTED"]
+        )
+    return lines
+
+
+def on_post_tool_use(event):
+    if event.get("error"):
+        emit({})
+        return
+    path = extract_edited_path(event)
+    text = looks_like_a_draft(path)
+    if text is None or not os.path.isfile(LINTER):
+        emit({})
+        return
+
+    lines = []
+    basename = os.path.basename(path)
+    try:
+        done = subprocess.run(
+            [sys.executable, LINTER, path, "--quiet"],
+            capture_output=True,
+            text=True,
+            timeout=15,
+        )
+        out = done.stdout or ""
+        notes = re.search(r"NOTE-TO-SELF TEXT\s+(\d+)", out)
+        total = re.search(r"(\d+) flags in total", out)
+        if notes:
+            lines.append(
+                "smart-writer: %s contains %s unmarked note-to-self sentence(s) — workflow text "
+                "that no marker count catches and that would reach a journal as written. See the "
+                "first section of style-report.md. Delete each or put it behind a marker."
+                % (basename, notes.group(1))
+            )
+        if total:
+            lines.append(
+                "smart-writer: style_lint found %s flags in %s (style-report.md updated beside "
+                "the draft). Apart from note-to-self text, treat each flag as a place to look, "
+                "not an order." % (total.group(1), basename)
+            )
+        elif "nothing flagged" in out:
+            lines.append(
+                "smart-writer: style_lint found nothing to flag in %s (style-report.md updated)."
+                % basename
+            )
+    except Exception as exc:
+        grumble("could not run style_lint.py", exc)
+
+    lines.extend(format_marker_lines(basename, count_markers(text)))
+    if lines:
+        save_pending_notice(event, "\n".join(lines))
+    emit({})
+
+
+def on_pre_invocation(event):
+    message = pop_pending_notice(event)
+    if not message:
+        emit({})
+        return
+    emit(
+        {
+            "injectSteps": [
+                {
+                    "systemMessage": {
+                        "systemMessage": message,
+                    }
+                }
+            ]
+        }
+    )
+
+
+def on_stop(event):
+    if DEBUG:
+        folder = event.get("cwd") or os.getcwd()
+        try:
+            best, newest = None, -1.0
+            for name in os.listdir(folder):
+                full = os.path.join(folder, name)
+                text = looks_like_a_draft(full)
+                if text is None:
+                    continue
+                stamp = os.path.getmtime(full)
+                if stamp > newest:
+                    best, newest = (full, text), stamp
+            if best:
+                path, text = best
+                counts = count_markers(text)
+                if counts:
+                    sys.stderr.write(
+                        "\n".join(format_marker_lines(os.path.basename(path), counts)) + "\n"
+                    )
+        except Exception as exc:
+            grumble("stop inspection failed", exc)
+    emit({"decision": "allow"})
 
 
 def main():
     event = read_event()
-    name = event.get("hook_event_name") or event.get("hook_event") or ""
+    name = (
+        event.get("hookEventName")
+        or event.get("hook_event_name")
+        or event.get("hook_event")
+        or ""
+    )
     try:
         if name == "PostToolUse":
-            on_edit(event)
+            on_post_tool_use(event)
+        elif name == "PreInvocation":
+            on_pre_invocation(event)
         elif name == "Stop":
             on_stop(event)
-        elif not name:
-            grumble("the event carried no hook_event_name", event.keys())
+        else:
+            if not name:
+                grumble("event carried no hookEventName", list(event.keys()))
+            emit({})
     except Exception as exc:
         grumble("handling %s failed" % (name or "an event"), exc)
+        if name == "Stop":
+            emit({"decision": "allow"})
+        else:
+            emit({})
     return 0
 
 

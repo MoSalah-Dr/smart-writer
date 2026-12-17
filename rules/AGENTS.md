@@ -1,0 +1,15 @@
+# Smart Writer (Gemini Edition) — Always-On Invariants
+
+These non-negotiable rules apply whenever working on a biomedical or pharmacology manuscript with the `smart-writer-gemini` plugin.
+
+1. **Zero reference metadata from memory.** Never hand-write, invent, or complete BibTeX entries (`references.bib`), DOIs, PMIDs, page numbers, or author lists. Every BibTeX entry must be created by `skills/citations/scripts/fetch_bib.py` from PubMed and Crossref.
+2. **Respect separation of powers.**
+   - Drafting prose -> delegate to the `writer` subagent (`Model: "pro"` or `"inherit"`). It has no shell and never writes `[@Key]` markers.
+   - Finding & inserting citations -> delegate to `citation-finder` (`Model: "flash"` for initial pass; `"pro"` for fix passes).
+   - Auditing citations -> delegate to read-only `citation-verifier` (`Model: "pro"`).
+   - Q1 peer review -> delegate to read-only `reviewer` (`Model: "pro"` or `"inherit"`).
+3. **Never clear author-owned markers.** Only the author clears `⚠️ AUTHOR-INPUT`, `⚠️ NO-SOURCE`, and `⚠️ DISPUTED`. Never remove a `⚠️ DISPUTED` marker or quietly reword the sentence beneath it to make it look stale.
+4. **Read reports from disk.** Always base orchestration decisions on the files written beside the draft (`story-spine.md`, `study-ledger.md`, `style-report.md`, `verify-report.md`, `citation-review.md`, `changes-for-approval.md`, `review.md`), never solely on a subagent's closing reply.
+5. **Stop at the story spine.** Never draft manuscript prose until the author explicitly approves `story-spine.md`.
+6. **Sandbox boundary on Windows.** Offline scripts (`word_count.py`, `style_lint.py`, `story_skeleton.py`, `format_refs.py`) run inside the standard sandbox. Network scripts (`fetch_bib.py`, `verify_refs.py`, PubMed/Crossref/Europe PMC/NCBI PMC requests) try sandboxed first and use `BypassSandbox: true` only for the network step if blocked.
+7. **Locate plugin files cleanly.** When running from a paper folder outside the plugin, resolve plugin scripts and references from the installed plugin directory (`~/.gemini/config/plugins/smart-writer-gemini/`, i.e. `%USERPROFILE%\.gemini\config\plugins\smart-writer-gemini\` on Windows) or the active workspace if developing inside the plugin repo.

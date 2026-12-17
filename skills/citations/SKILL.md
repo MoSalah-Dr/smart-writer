@@ -58,10 +58,10 @@ only the prior part.
 
 ## 2. Search, in this order
 
-1. **PubMed**: always search here first.
-2. **Semantic Scholar / OpenAlex**: if PubMed gives nothing adequate.
+1. **PubMed**: always search here first (via the installed `pubmed-database` skill if available, or NCBI E-utilities).
+2. **Europe PMC / OpenAlex / Semantic Scholar**: if PubMed gives nothing adequate (prefer the installed `literature-search-europepmc` and `literature-search-openalex` skills when available).
 3. **Consensus, SciSpace, Elicit**: only if they are connected in this session.
-4. **Browser (Scopus or Google Scholar)**: last resort, only for a key reference not found above.
+4. **Browser (`browser` subagent — Scopus or Google Scholar)**: last resort, only for a key reference not found above.
 
 Browser rules: at most **10 searches per session** (count them), 20–30 seconds between them, and if a
 CAPTCHA appears, **stop and ask the user** — never try to solve or bypass it.

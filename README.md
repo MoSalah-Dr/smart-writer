@@ -1,229 +1,74 @@
-# Smart Writer
+# Smart Writer (Gemini & Antigravity Edition)
 
-A Claude Code plugin for writing biomedical and pharmacology papers, built around one rule: **no
-reference metadata is ever written from memory.**
+> **Branch note:** This `gemini-antigravity` branch is the native **Antigravity + Gemini models** edition of Smart Writer (`smart-writer-gemini`). The untouched original Claude Code plugin remains on the `main` branch.
 
-Every BibTeX entry is fetched from PubMed and Crossref by a script. Every reference is then checked
-against those APIs for existence, metadata agreement and retraction. Every citation is then read by
-a separate agent that judges whether the source actually supports the sentence citing it. The agent
-that finds a problem is never the agent that can paper over it: the auditing agents have no Write or
-Edit tool at all.
+An Antigravity plugin tuned for **Gemini models** for drafting, citing, verifying, and peer-reviewing biomedical and pharmacology manuscripts — built around one non-negotiable rule: **no reference metadata is ever written from memory.**
 
-Drafting, formatting and review sit on top of that. Prose stays in Markdown with `[@Key]` markers
-until Pandoc turns it into a Word file in the journal's style.
+Every BibTeX entry is fetched from PubMed and Crossref by script (`fetch_bib.py`). Every reference is checked against those APIs for existence, metadata agreement, and retraction (`verify_refs.py`). Every citation is then audited by an independent read-only agent that reads the primary source and judges whether it actually supports the sentence citing it. The agent that finds a problem never has `edit_file` or `write_file` to paper over it.
 
-## What it does
+## Architecture & Gemini Model Routing
 
-| Step | Who | What you get |
-|---|---|---|
-| Draft or revise a section | `writer` — no shell | the story spine, then prose, a marker at every gap, and `sources-seen.md` |
-| Count and lint | `word_count.py`, `style_lint.py` | the journal's word count; `style-report.md` |
-| Source the claims | `citation-finder` | `[@Key]` markers, `references.bib`, `citation-log.md` |
-| Audit the references | `citation-verifier` — cannot edit | `verify-report.md`, `citation-review.md` |
-| Review the paper | `reviewer` — cannot edit | `review.md`, MAJOR and MINOR, each with an action |
-| Format | `format_refs.py` + Pandoc | a `.docx` in Vancouver, APA, AMA or Elsevier Harvard |
+| Step | Subagent / Script | Gemini Model Tier | Permissions | Deliverable |
+|---|---|---|---|---|
+| Orchestrate pipeline | `new-paper` skill | `inherit` (main agent) | Orchestrator + offline scripts | Spine gate, snapshots, `⚠️ DISPUTED` insertion |
+| Draft or revise prose | `writer` | `pro` / `inherit` | No shell (`run_command`) | `story-spine.md`, `study-ledger.md`, draft prose, `sources-seen.md` |
+| Count, lint & skeleton | `word_count.py`, `style_lint.py`, `story_skeleton.py` | Local Python (sandboxed) | Offline | Word count, `style-report.md`, `story-skeleton.md` |
+| Source claims | `citation-finder` | `flash` (initial) / `pro` (fix rounds) | Shell + `fetch_bib.py` | `[@Key]` markers, `references.bib`, `citation-log.md`, `changes-for-approval.md` |
+| Audit references | `citation-verifier` | `pro` | **Read-only** (no `edit_file`/`write_file`) | `verify-report.md`, `citation-review.md` |
+| Q1 peer review | `reviewer` | `pro` / `inherit` | **Read-only** (no `edit_file`/`write_file`) | `review.md` (MAJOR / MINOR + DISPUTED nominations) |
+| Format `.docx` | `format_refs.py` + Pandoc | Local Python (sandboxed) | Offline | `.docx` in Vancouver, APA, AMA, or Elsevier Harvard |
 
-The writer can search the literature, and every fact it takes from the web enters your draft inside
-a marker naming the source — `⚠️ NEEDS-CITATION: PMID 14000216` — with every page it read logged in
-`sources-seen.md` beside the draft. That marker is a **suggestion**, not a citation: the
-`citation-finder` searches the sentence itself and may cite something else, and the
-`citation-verifier` reads whatever was cited and decides whether it supports the sentence. A source
-the writer suggested gets no shortcut, so a page it misread is caught in the same place as any other
-bad citation.
+## What changed for Gemini & Antigravity
 
-The writer still never writes `[@Key]`, BibTeX or a reference list, never lets a paper it read
-change your own numbers or claims, and has no shell. A sentence that rests on the literature with no
-marker at all is a MAJOR for the reviewer, because nothing downstream would ever check it.
+- **Native Antigravity manifest & layout:** root `plugin.json`, root `hooks.json`, always-on guardrails in `rules/AGENTS.md`, and `commands/new-paper.md` converted into the `skills/new-paper/SKILL.md` orchestrator skill.
+- **Native Antigravity lifecycle hooks (`hooks.json` + `hooks/pipeline_hook.py`):**
+  - `PostToolUse` (`edit_file|write_file`) automatically runs `style_lint.py` on manuscript drafts (skipping plugin trees and report files) and counts unresolved markers, emitting strict protojson (`{}`).
+  - `PreInvocation` relays the one-shot lint and marker summary via `injectSteps` (`systemMessage`) cleanly without clobbering tool results or looping.
+  - `Stop` always fails open (`{"decision": "allow"}`) so it never blocks a session.
+- **Gemini-tuned subagent prompts (`agents/*.md`):** structured XML sections (`<priority_hierarchy>`, `<hard_rules>`, `<workflow>`, `<calibration>`, `<output_contract>`) with Antigravity native tool grants (`read_file`, `edit_file`, `write_file`, `run_command`, `manage_task`, `search_web`) and zero `${CLAUDE_PLUGIN_ROOT}` placeholders.
+- **Scientific Literature plugin synergy:** `citation-finder` and `citation-verifier` integrate smoothly with Antigravity's `scientific-literature` plugin (`pubmed-database`, `literature-search-europepmc`, `literature-search-openalex`, and optional `citation-check-viewer` sidecar visualization) while keeping `fetch_bib.py` and `verify_refs.py` as the sole authority for `references.bib`.
+- **Windows sandbox split:** offline scripts run inside the standard Antigravity sandbox; network API steps (`fetch_bib.py`, `verify_refs.py`, NCBI/Europe PMC fetches) request unsandboxed execution only for the network step.
 
-**A Discussion is built from your Methods and Results, not from the papers it finds.** Before it
-writes one, the writer reads your Methods, your Results and `notes.md` — and **stops and asks if the
-Results are not written yet** — then writes `study-ledger.md` beside the draft: this study's
-design (route, dose, schedule, species, model, n and every assay, each agent separately, each row
-saying where it came from) and every finding, exactly as your Results report it. Every Discussion
-paragraph is anchored to a finding in that ledger and names it in its first sentence; every detail of
-your study comes from the design rows and never from a paper it cites, whose own design is described
-only as that paper's and with any difference from yours said out loud; nothing you did not measure
-gets a paragraph; and the literature comes in only to compare with or explain a finding. **Your brief
-wins on structure**: if you ask for a paragraph that is not anchored to a finding, the writer writes
-it as asked, lists it in the ledger as written to your brief, and says so in its report; it never
-declines your structure. The ledger is yours to read and correct, and the reviewer checks it against
-your Methods and Results before it checks the Discussion against it.
+## Install in Antigravity
 
-## Install
+Copy this branch's contents into your Antigravity plugins directory:
 
-Requires Claude Code.
+- **Windows:** `%USERPROFILE%\.gemini\config\plugins\smart-writer-gemini\`
+- **macOS / Linux:** `~/.gemini/config/plugins/smart-writer-gemini/`
 
-```
-claude plugin install smart-writer --marketplace MoSalah-Dr/smart-writer
-```
-
-Or in two steps, which also lets you browse what the marketplace offers:
-
-```
-claude plugin marketplace add MoSalah-Dr/smart-writer
-claude plugin install smart-writer@smart-writer
-```
-
-Inside a session, the same thing as slash commands:
-
-```
-/plugin marketplace add MoSalah-Dr/smart-writer
-/plugin install smart-writer@smart-writer
-```
-
-Confirm it loaded with `claude plugin list`. To remove it: `claude plugin uninstall smart-writer`.
-
-Every version is a git tag and a [release](https://github.com/MoSalah-Dr/smart-writer/releases), and
-`CHANGELOG.md` says what changed in each. To install one particular version rather than the latest,
-add the marketplace at that tag — the tag fixes the plugin's code too, because this repository is
-its own marketplace. A marketplace name can only be registered once, so the current one goes first;
-removing it uninstalls the plugin and touches nothing in your paper folders.
-
-```
-claude plugin marketplace remove smart-writer
-claude plugin install smart-writer --marketplace MoSalah-Dr/smart-writer#v0.2.1
-```
-
-Restart Claude Code afterwards: a running session keeps the version it started with.
+Antigravity discovers the plugin automatically on the next turn. You can inspect or toggle it from **Customizations → Plugins**.
 
 ## Requirements
 
-- **Claude Code.** The one-step `--marketplace` install needs v2.1.292 or later; the two-step form
-  works on older builds.
-- **Python 3** on `PATH`. Every script uses the standard library only and needs no API key.
-- **Pandoc 3**, for `format_refs.py` only. Everything else works without it. The script finds Pandoc
-  on `PATH` or in the usual Windows install folder; `--pandoc` overrides.
-- **Network access** to `eutils.ncbi.nlm.nih.gov`, `api.crossref.org` and `doi.org`.
-
-Optionally set `SMART_WRITER_EMAIL` to a contact address. NCBI and Crossref use it to warn you
-before rate-limiting an IP. Nothing is sent unless you set it, and no address is stored in the
-plugin.
+- **Antigravity** (with Gemini models such as Gemini Pro / Flash / Neon).
+- **Python 3** on `PATH` (standard library only; zero `pip` packages and no API keys required).
+- **Pandoc 3**, for `format_refs.py` `.docx` export only.
+- **Network access** to `eutils.ncbi.nlm.nih.gov`, `api.crossref.org`, `doi.org`, `www.ebi.ac.uk`, and `api.openalex.org`.
+- Optional: set `SMART_WRITER_EMAIL` to a contact email for NCBI/Crossref polite-pool headers.
 
 ## Quick start
 
-Make a folder for the paper and put two files in it:
+Create a paper folder containing:
+- **`notes.md`** — your raw study notes, doses, routes, sample sizes, and results (the sole source of study facts for `writer`).
+- **`draft.md`** — your manuscript with `# Introduction`, `# Methods`, `# Results`, `# Discussion`, and `# References` headings.
 
-- **`notes.md`** — your rough notes and data: doses, routes, buffers, group sizes, what was actually
-  done. It does not need to be tidy, and a line like "ask the lab for the cage numbers" is useful
-  rather than a problem. **This is the only place the writer may take facts from.**
-- **`draft.md`** — the manuscript, with `# Introduction`, `# Methods`, `# Results`, `# Discussion`
-  and `# References` headings.
+Then ask Antigravity:
+> Run the Smart Writer `new-paper` pipeline on `path/to/paper-folder` to draft the Introduction for *British Journal of Pharmacology* (limit 4500 words).
 
-Then:
-
-```
-/smart-writer:new-paper path/to/paper-folder
-```
-
-That runs the pipeline in order, reads every report from the file on disk rather than from what an
-agent said, works out which issues are the writer's and which are yours, and stops after three
-rounds. You can also run any single step by asking for it by name.
-
-Fill `~/Documents/Smart Writer/style-examples/` once, not per paper (on Windows,
-`C:\Users\<you>\Documents\Smart Writer\style-examples\`): a few papers from your field whose prose
-you admire, named `model-…`, and two or three things you wrote yourself, named `mine-…`. The writer
-reads them for rhythm, structure and voice, and never copies wording. Until you do, it writes to the
-plugin's defaults. For a paper aimed at a different journal, a `style-examples/` folder inside that
-paper's folder takes over for that paper alone.
-
-That folder is outside the plugin on purpose: every plugin update installs a fresh copy, so anything
-put inside the plugin's own `style-examples/` folder stops being read at the next update. Before
-0.2.8 this README said to put them there. If you did, move them.
-
-Before it drafts, the writer writes `story-spine.md` in the paper folder: the punchline in words, the
-question the reader came for, at most three take-home messages in the order they will be told, and
-the turn. Then it stops: `/new-paper` shows you the spine and drafts nothing until you approve it.
-Argue with those five lines before the prose exists, because rewriting five lines is cheap and
-rewriting an Introduction is not. `skills/academic-writing/references/narrative-craft.md`
-explains the story structure the writer works to, and cites where each rule comes from.
+Place personal style models (`model-*.md` and `mine-*.md`) in `~/Documents/Smart Writer/style-examples/` (Windows: `C:\Users\<you>\Documents\Smart Writer\style-examples\`), or in `<paper-folder>/style-examples/` to override per paper.
 
 ## The markers
 
-Four markers, and the pipeline will not clear the last three for you.
-
-| Marker | Means | Who clears it |
+| Marker | Meaning | Who clears it |
 |---|---|---|
-| `⚠️ NEEDS-CITATION` | a claim that needs a source | the citation layer |
-| `⚠️ NEEDS-CITATION: PMID …` | the same, with the source the writer found — a suggestion, not a citation | the citation layer |
-| `⚠️ NO-SOURCE` | searched, nothing adequate found | **you** |
-| `⚠️ AUTHOR-INPUT: …` | a fact only you have | **you** |
-| `⚠️ DISPUTED: …` | evidence contradicts it, or its own citations do not carry it | **you, and only you** |
+| `⚠️ NEEDS-CITATION` | Claim needing a citation | `citation-finder` |
+| `⚠️ NEEDS-CITATION: PMID …` | Writer-suggested lead (never a shortcut) | `citation-finder` |
+| `⚠️ NO-SOURCE` | Searched, nothing adequate found | **Author** |
+| `⚠️ AUTHOR-INPUT: …` | Fact only the author knows | **Author** |
+| `⚠️ DISPUTED: …` | Contradicted by evidence or unsupported by its citations | **Author only** |
 
-Markers pass into the formatted output as literal text, so they cannot be submitted by accident.
-Clear them before submission. No agent may satisfy a marker by inventing something, and rewording
-the sentence under a `DISPUTED` marker to make it look stale is the failure that marker exists to
-prevent.
-
-## Limitations
-
-Read these before trusting any output.
-
-- **Most sources are checked from the abstract.** Full text is read when it is openly available
-  through Europe PMC or PMC; paywalled papers are not read at all. A claim that turns on a number in
-  a results table may be checked against an abstract that does not contain it, and the reports say
-  so when that happens.
-- **Searches are not exhaustive.** A literature search reports how many hits it returned and how
-  many it actually read. "I found none" is not proof that nothing exists, and the plugin is built to
-  say which of the two it means.
-- **A wrong field in the source record is reproduced faithfully.** Everything comes from PubMed or
-  Crossref and nothing is typed by hand, so an author name misspelled in the indexed record appears
-  misspelled in your `.bib`. Refetching will not fix it; you decide whether to match the record or
-  override it.
-- **`verify_refs.py` compares the first author only**, and matches titles fuzzily. A transposition
-  further down an author list will pass.
-- **The writer can search, but it cannot verify.** It reads abstracts and suggests a source in the
-  marker; whether that source supports the sentence is settled later, by the `citation-verifier`. So
-  a draft fresh from the writer may carry a suggested id that turns out to be wrong, and you see
-  that in `citation-review.md` rather than in the draft. A claim of absence — "this has never been
-  tested" — is still not citable by anyone: no search proves a negative, and the citation layer will
-  tell you what it looked for rather than confirm it.
-- **Biomedical and pharmacology, in English.** The search order, the reference priorities and the
-  reporting checklists assume that field. Nothing stops you using it elsewhere, but the defaults
-  will not fit.
-- **It does not make or read figures.** It writes and checks legends; the images are yours.
-- **Journal styles come from CSL files.** Four are bundled. Any other style means adding its `.csl`.
-- **It is not a substitute for reading your sources.** It is a way of catching the citations that do
-  not say what the sentence claims — not a reason to stop checking.
-
-## Your responsibility
-
-**You are the author. Verify everything before submission.** Specifically:
-
-- Read every source the pipeline cites, at least once, before the paper goes out. The verification
-  layer narrows what you must check; it does not remove the obligation.
-- Resolve every marker. A draft with markers left in it is not finished, and they are deliberately
-  impossible to miss.
-- **Disclose your use of AI according to your target journal's policy**, and to your institution's.
-  Policies differ and they change: most publishers now require a statement, many forbid listing an
-  AI tool as an author, and some restrict AI-assisted writing in particular sections. Check the
-  journal's current instructions for authors rather than assuming.
-- The science, the claims and the decisions are yours. This plugin is built to hand decisions back
-  to you rather than resolve them, and if it ever appears to have decided one for you, that is a bug
-  worth reporting.
-
-## Research
-
-`docs/research/` holds the background research behind some of the writing rules, kept so you can see
-where a rule came from and judge it yourself. The agents never read these files: they are provenance,
-not instructions.
-
-- `pharmacology-discussion-guide.md` — the report behind
-  `skills/academic-writing/references/discussion-guide.md`, with its sources, its verification
-  labels, and the items it could not confirm. Its quotes came from fetched pages and have not been
-  checked against the original PDFs, so check any of them at the source before putting one in a
-  manuscript.
+Markers pass literally into formatted `.docx` output so unfinished claims cannot slip into submission.
 
 ## License and credits
 
-Smart Writer is MIT-licensed — see `LICENSE`.
-
-Two things in here are other people's work, and `THIRD_PARTY_NOTICES.md` records them properly:
-
-- **The four CSL citation styles** under `skills/citations/references/csl/` come from the Citation
-  Style Language project and are **CC BY-SA 3.0**, not MIT. They are share-alike: a modified style
-  file you distribute has to stay under that licence, with its attribution intact.
-- **The ARRIVE 2.0 checklist** follows the item numbering and names of the published guidelines
-  (Percie du Sert et al., *PLoS Biology* 2020;18(7):e3000410), which are in the public domain under
-  CC0. The explanatory wording in that file is this project's own, not the guidelines' text.
-
-Neither affects your manuscripts or anything the plugin writes for you.
+Smart Writer is MIT-licensed — see [LICENSE](LICENSE). Third-party CSL styles (CC BY-SA 3.0) and ARRIVE 2.0 attribution are documented in [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).

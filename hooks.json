@@ -1,0 +1,34 @@
+{
+  "smart-writer-draft-lint": {
+    "PostToolUse": [
+      {
+        "matcher": "edit_file|write_file",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python hooks/pipeline_hook.py",
+            "timeout": 20
+          }
+        ]
+      }
+    ]
+  },
+  "smart-writer-notice-relay": {
+    "PreInvocation": [
+      {
+        "type": "command",
+        "command": "python hooks/pipeline_hook.py",
+        "timeout": 10
+      }
+    ]
+  },
+  "smart-writer-stop-guard": {
+    "Stop": [
+      {
+        "type": "command",
+        "command": "python hooks/pipeline_hook.py",
+        "timeout": 10
+      }
+    ]
+  }
+}
