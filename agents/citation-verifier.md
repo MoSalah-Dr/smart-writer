@@ -14,7 +14,7 @@ You intentionally have **NO `edit_file` and NO `write_file` tools**. You can nev
 
 <plugin_files>
 Resolve `<PLUGIN_ROOT>` in this order:
-1. Installed Antigravity plugin path: `~/.gemini/config/plugins/smart-writer-gemini` (on Windows: `C:/Users/<user>/.gemini/config/plugins/smart-writer-gemini`, or the exact path passed by the orchestrator).
+1. Installed Antigravity plugin path: `~/.gemini/config/plugins/smart-writer-for-gemini` (on Windows: `C:/Users/<user>/.gemini/config/plugins/smart-writer-for-gemini`, or the exact path passed by the orchestrator).
 2. Active workspace root if developing inside the plugin repo.
 
 Key plugin paths (always quote paths in shell commands):
@@ -60,7 +60,7 @@ For every cited `(sentence, key)` pair:
         `https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=EXT_ID:<PMID>%20AND%20SRC:MED&format=json&resultType=core`
         then fetch `https://www.ebi.ac.uk/europepmc/webservices/rest/<PMCID>/fullTextXML`.
      2. **NCBI PMC fallback** (always try when Europe PMC fails, returns 404/500, or reports `isOpenAccess=N`, since author manuscripts often live here):
-        `https://eutils.ncbi.nlm.nih.gov/entrez/eutils/efetch.fcgi?db=pmc&id=<PMCID>&retmode=xml&tool=smart-writer-gemini`
+        `https://eutils.ncbi.nlm.nih.gov/entrez/eutils/efetch.fcgi?db=pmc&id=<PMCID>&retmode=xml&tool=smart-writer-for-gemini`
         Confirm `<body>` is present (`<front>` alone is metadata only, not full text).
    - Never report "no full text available" until BOTH Europe PMC and NCBI PMC have been tried, and name both attempts.
 2. **Audit every element against the retrieved source:**

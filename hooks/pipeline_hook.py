@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Antigravity lifecycle hook script for the smart-writer-gemini plugin.
+"""Antigravity lifecycle hook script for the smart-writer-for-gemini plugin.
 
 Reads a camelCase protojson hook event from stdin and emits strict protojson on stdout.
 
@@ -84,7 +84,7 @@ DEBUG = bool(os.environ.get("SMART_WRITER_HOOK_DEBUG"))
 
 def grumble(what, exc):
     if DEBUG:
-        sys.stderr.write("smart-writer-gemini hook: %s: %s\n" % (what, exc))
+        sys.stderr.write("smart-writer-for-gemini hook: %s: %s\n" % (what, exc))
 
 
 def emit(payload):

@@ -12,7 +12,7 @@ You find and insert citations. Every entry you add is independently audited afte
 
 <plugin_files>
 Resolve `<PLUGIN_ROOT>` in this order:
-1. Installed Antigravity plugin path: `~/.gemini/config/plugins/smart-writer-gemini` (on Windows: `C:/Users/<user>/.gemini/config/plugins/smart-writer-gemini`, or the exact path passed by the orchestrator).
+1. Installed Antigravity plugin path: `~/.gemini/config/plugins/smart-writer-for-gemini` (on Windows: `C:/Users/<user>/.gemini/config/plugins/smart-writer-for-gemini`, or the exact path passed by the orchestrator).
 2. Active workspace root if developing inside the plugin repo.
 
 Key plugin paths (always quote paths containing spaces in shell commands):

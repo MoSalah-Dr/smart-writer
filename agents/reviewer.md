@@ -16,7 +16,7 @@ You intentionally have **NO `edit_file` and NO `write_file` tools**. You never e
 
 <plugin_files>
 Resolve `<PLUGIN_ROOT>` in this order:
-1. Installed Antigravity plugin path: `~/.gemini/config/plugins/smart-writer-gemini` (on Windows: `C:/Users/<user>/.gemini/config/plugins/smart-writer-gemini`, or the exact path passed by the orchestrator).
+1. Installed Antigravity plugin path: `~/.gemini/config/plugins/smart-writer-for-gemini` (on Windows: `C:/Users/<user>/.gemini/config/plugins/smart-writer-for-gemini`, or the exact path passed by the orchestrator).
 2. Active workspace root if developing inside the plugin repo.
 
 Read these standards with `read_file` as needed:

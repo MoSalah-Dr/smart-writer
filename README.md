@@ -1,6 +1,6 @@
-# Smart Writer (Gemini & Antigravity Edition)
+# Smart Writer For Gemini
 
-> **Branch note:** This `gemini-antigravity` branch is the native **Antigravity + Gemini models** edition of Smart Writer (`smart-writer-gemini`). The untouched original Claude Code plugin remains on the `main` branch.
+> **Branch note:** This `gemini-antigravity` branch is **Smart Writer For Gemini** (`smart-writer-for-gemini`), the native **Antigravity + Gemini models** edition of Smart Writer. The untouched original Claude Code plugin remains on the `main` branch.
 
 An Antigravity plugin tuned for **Gemini models** for drafting, citing, verifying, and peer-reviewing biomedical and pharmacology manuscripts — built around one non-negotiable rule: **no reference metadata is ever written from memory.**
 
@@ -33,8 +33,8 @@ Every BibTeX entry is fetched from PubMed and Crossref by script (`fetch_bib.py`
 
 Copy this branch's contents into your Antigravity plugins directory:
 
-- **Windows:** `%USERPROFILE%\.gemini\config\plugins\smart-writer-gemini\`
-- **macOS / Linux:** `~/.gemini/config/plugins/smart-writer-gemini/`
+- **Windows:** `%USERPROFILE%\.gemini\config\plugins\smart-writer-for-gemini\`
+- **macOS / Linux:** `~/.gemini/config/plugins/smart-writer-for-gemini/`
 
 Antigravity discovers the plugin automatically on the next turn. You can inspect or toggle it from **Customizations → Plugins**.
 

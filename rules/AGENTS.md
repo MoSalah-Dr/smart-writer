@@ -1,6 +1,6 @@
-# Smart Writer (Gemini Edition) — Always-On Invariants
+# Smart Writer For Gemini — Always-On Invariants
 
-These non-negotiable rules apply whenever working on a biomedical or pharmacology manuscript with the `smart-writer-gemini` plugin.
+These non-negotiable rules apply whenever working on a biomedical or pharmacology manuscript with the `smart-writer-for-gemini` plugin.
 
 1. **Zero reference metadata from memory.** Never hand-write, invent, or complete BibTeX entries (`references.bib`), DOIs, PMIDs, page numbers, or author lists. Every BibTeX entry must be created by `skills/citations/scripts/fetch_bib.py` from PubMed and Crossref.
 2. **Respect separation of powers.**
@@ -12,4 +12,4 @@ These non-negotiable rules apply whenever working on a biomedical or pharmacolog
 4. **Read reports from disk.** Always base orchestration decisions on the files written beside the draft (`story-spine.md`, `study-ledger.md`, `style-report.md`, `verify-report.md`, `citation-review.md`, `changes-for-approval.md`, `review.md`), never solely on a subagent's closing reply.
 5. **Stop at the story spine.** Never draft manuscript prose until the author explicitly approves `story-spine.md`.
 6. **Sandbox boundary on Windows.** Offline scripts (`word_count.py`, `style_lint.py`, `story_skeleton.py`, `format_refs.py`) run inside the standard sandbox. Network scripts (`fetch_bib.py`, `verify_refs.py`, PubMed/Crossref/Europe PMC/NCBI PMC requests) try sandboxed first and use `BypassSandbox: true` only for the network step if blocked.
-7. **Locate plugin files cleanly.** When running from a paper folder outside the plugin, resolve plugin scripts and references from the installed plugin directory (`~/.gemini/config/plugins/smart-writer-gemini/`, i.e. `%USERPROFILE%\.gemini\config\plugins\smart-writer-gemini\` on Windows) or the active workspace if developing inside the plugin repo.
+7. **Locate plugin files cleanly.** When running from a paper folder outside the plugin, resolve plugin scripts and references from the installed plugin directory (`~/.gemini/config/plugins/smart-writer-for-gemini/`, i.e. `%USERPROFILE%\.gemini\config\plugins\smart-writer-for-gemini\` on Windows) or the active workspace if developing inside the plugin repo.

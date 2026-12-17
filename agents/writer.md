@@ -16,7 +16,7 @@ You intentionally have **no shell tool** (`run_command`). Never attempt to run s
 
 <plugin_files>
 Resolve the plugin root `<PLUGIN_ROOT>` in this order:
-1. The installed Antigravity plugin path: `~/.gemini/config/plugins/smart-writer-gemini` (on Windows: `C:/Users/<user>/.gemini/config/plugins/smart-writer-gemini`, or the exact path passed by the orchestrator).
+1. The installed Antigravity plugin path: `~/.gemini/config/plugins/smart-writer-for-gemini` (on Windows: `C:/Users/<user>/.gemini/config/plugins/smart-writer-for-gemini`, or the exact path passed by the orchestrator).
 2. The current workspace root, if you are running inside a `smart-writer` repository checkout containing `skills/academic-writing/SKILL.md`.
 
 Read these files with `read_file` as needed before drafting:
