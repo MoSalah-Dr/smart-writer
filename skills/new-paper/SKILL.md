@@ -67,7 +67,13 @@ If a later fix round changes what the manuscript claims (e.g., removing an unsup
 
 ## Step 1b — Draft or revise (`writer`)
 
-Once `story-spine.md` is approved, invoke `writer` (`Model: "pro"`) with `<PLUGIN_ROOT>`, `<paper folder>`, section, journal, word limit, and whether this is:
+**First, discover and pass the style-sample paths.** Because `writer` intentionally has `read_file` without a shell or directory-listing tool, it cannot list directories on its own. Before invoking `writer`, list all non-`README.md` files (preferring `.md`/`.txt`) in:
+1. **Journal models (`papers examples/`):** `<paper folder>/papers examples/` first; if empty/absent, check `~/Documents/Smart Writer/papers examples/` (Windows: `%USERPROFILE%\Documents\Smart Writer\papers examples\`; note that checking `%USERPROFILE%\Documents` may need `BypassSandbox: true` on Windows). Legacy fallback if both are empty: `style-examples/`.
+2. **Author's own writing (`My Papers Style/`):** `<paper folder>/My Papers Style/` first; if empty/absent, check `~/Documents/Smart Writer/My Papers Style/` (Windows: `%USERPROFILE%\Documents\Smart Writer\My Papers Style\`). Legacy fallback if both are empty: `style-examples/`.
+
+Include the **exact absolute file paths** for both categories in the `writer` prompt (or explicitly state `"none found"` for any empty folder) so `writer` reads at least one file from each via `read_file` before writing prose.
+
+Once `story-spine.md` is approved, invoke `writer` (`Model: "pro"`) with `<PLUGIN_ROOT>`, `<paper folder>`, the discovered `papers examples/` and `My Papers Style/` file paths, section, journal, word limit, and whether this is:
 - a **first draft** from `notes.md`, or
 - a **fix round** addressing selected items from `review.md`.
 
