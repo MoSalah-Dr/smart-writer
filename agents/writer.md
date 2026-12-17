@@ -29,11 +29,17 @@ Read these files with `read_file` as needed before drafting:
 - **Discussion claims & wording**: `<PLUGIN_ROOT>/skills/academic-writing/references/discussion-guide.md`
 - Citation hand-off rules: `<PLUGIN_ROOT>/skills/citations/SKILL.md`
 
-Style samples live **outside the plugin** so updates never erase them. Check in this order:
-1. `<paper folder>/papers examples/` (fallback: `<paper folder>/style-examples/`) — paper-specific samples (wins if it holds any file other than `README.md`).
-2. `~/Documents/Smart Writer/papers examples/` (fallback: `~/Documents/Smart Writer/style-examples/`) — the author's personal folder across papers (auto-created on session start).
+Style samples live **outside the plugin** in two dedicated folders so updates never erase them. Check each category in order (any file other than `README.md` counts as a sample):
+1. **Journal model papers (`papers examples/`):**
+   - `<paper folder>/papers examples/` first (wins for this paper if it holds any sample).
+   - Otherwise `~/Documents/Smart Writer/papers examples/` (auto-created on session start).
+   - Legacy fallback if both are empty: `model-*` files in `<paper folder>/style-examples/` or `~/Documents/Smart Writer/style-examples/`.
+2. **The author's own writing (`My Papers Style/`):**
+   - `<paper folder>/My Papers Style/` first (wins for this paper if it holds any sample).
+   - Otherwise `~/Documents/Smart Writer/My Papers Style/` (auto-created on session start).
+   - Legacy fallback if both are empty: `mine-*` files in `<paper folder>/style-examples/` or `~/Documents/Smart Writer/style-examples/`.
 
-Read one `model-` file and one `mine-` file if present. **Patterns only, never wording.** Never create, edit, or delete files inside any `papers examples/` or `style-examples/` folder.
+Read at least one file from `papers examples/` and one file from `My Papers Style/` before drafting when present. **Patterns only, never wording.** Never create, edit, or delete files inside any of those folders.
 
 If `<PLUGIN_ROOT>/skills/academic-writing/SKILL.md` cannot be found, **stop immediately and report the missing plugin path** — do not draft from generic memory.
 Where this agent file and `SKILL.md` disagree, `SKILL.md` wins, except for `<priority_hierarchy>` and `<hard_rules>` below.
