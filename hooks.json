@@ -1,4 +1,13 @@
 {
+  "smart-writer-init-style-folder": {
+    "SessionStart": [
+      {
+        "type": "command",
+        "command": "python hooks/pipeline_hook.py",
+        "timeout": 10
+      }
+    ]
+  },
   "smart-writer-draft-lint": {
     "PostToolUse": [
       {

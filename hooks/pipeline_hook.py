@@ -3,7 +3,13 @@
 
 Reads a camelCase protojson hook event from stdin and emits strict protojson on stdout.
 
-Three events, all wired in the plugin-root hooks.json:
+Four events, all wired in the plugin-root hooks.json:
+
+  SessionStart
+      Ensures the user's personal style-examples folder exists outside the plugin
+      (~/Documents/Smart Writer/style-examples/) with a short README.md guide so every
+      user gets a ready-to-use folder for model papers and personal writing samples.
+      Never overwrites existing files. Emits {} on stdout.
 
   PostToolUse (edit_file | write_file)
       When the agent edits or writes a file that looks like a manuscript draft:
@@ -230,6 +236,38 @@ def format_marker_lines(basename, counts):
     return lines
 
 
+STYLE_README = """# Smart Writer — Style Examples
+
+Place your style reference papers here so the `writer` agent learns your field's journal style
+and your personal scientific voice (patterns only — never copying wording):
+
+- `model-<journal>-<year>-<topic>.md` — 3 to 5 Q1 papers from your field whose prose you admire.
+- `mine-<year>-<topic>.md` — 2 to 3 samples of your own past writing (papers, thesis chapters, grants).
+
+Tips:
+- Markdown (`.md`) or plain text (`.txt`) works best (paste Introduction, Methods, and Discussion
+  sections if you only have PDFs).
+- This folder lives outside the plugin, so plugin updates never delete your files.
+- To override style examples for a single paper targeting a different journal, place a
+  `style-examples/` folder inside that paper's folder instead.
+"""
+
+
+def on_session_start(event):
+    target = os.environ.get("SMART_WRITER_STYLE_DIR") or os.path.join(
+        os.path.expanduser("~"), "Documents", "Smart Writer", "style-examples"
+    )
+    try:
+        os.makedirs(target, exist_ok=True)
+        readme_path = os.path.join(target, "README.md")
+        if not os.path.exists(readme_path):
+            with open(readme_path, "w", encoding="utf-8") as handle:
+                handle.write(STYLE_README)
+    except Exception as exc:
+        grumble("could not initialize style-examples folder", exc)
+    emit({})
+
+
 def on_post_tool_use(event):
     if event.get("error"):
         emit({})
@@ -331,7 +369,9 @@ def main():
         or ""
     )
     try:
-        if name == "PostToolUse":
+        if name == "SessionStart":
+            on_session_start(event)
+        elif name == "PostToolUse":
             on_post_tool_use(event)
         elif name == "PreInvocation":
             on_pre_invocation(event)

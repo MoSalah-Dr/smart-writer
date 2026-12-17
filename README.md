@@ -22,6 +22,7 @@ Every BibTeX entry is fetched from PubMed and Crossref by script (`fetch_bib.py`
 
 - **Native Antigravity manifest & layout:** root `plugin.json`, root `hooks.json`, always-on guardrails in `rules/AGENTS.md`, and `commands/new-paper.md` converted into the `skills/new-paper/SKILL.md` orchestrator skill.
 - **Native Antigravity lifecycle hooks (`hooks.json` + `hooks/pipeline_hook.py`):**
+  - `SessionStart` automatically creates `~/Documents/Smart Writer/style-examples/` (with a starter `README.md`) on the user's machine if it does not exist yet, so every user has a ready folder for journal model papers and personal writing samples.
   - `PostToolUse` (`edit_file|write_file`) automatically runs `style_lint.py` on manuscript drafts (skipping plugin trees and report files) and counts unresolved markers, emitting strict protojson (`{}`).
   - `PreInvocation` relays the one-shot lint and marker summary via `injectSteps` (`systemMessage`) cleanly without clobbering tool results or looping.
   - `Stop` always fails open (`{"decision": "allow"}`) so it never blocks a session.
@@ -55,7 +56,7 @@ Create a paper folder containing:
 Then ask Antigravity:
 > Run the Smart Writer `new-paper` pipeline on `path/to/paper-folder` to draft the Introduction for *British Journal of Pharmacology* (limit 4500 words).
 
-Place personal style models (`model-*.md` and `mine-*.md`) in `~/Documents/Smart Writer/style-examples/` (Windows: `C:\Users\<you>\Documents\Smart Writer\style-examples\`), or in `<paper-folder>/style-examples/` to override per paper.
+On first session start, the plugin automatically creates `~/Documents/Smart Writer/style-examples/` (Windows: `C:\Users\<you>\Documents\Smart Writer\style-examples\`) with a starter guide. Drop journal model papers (`model-*.md`) and your own past writing (`mine-*.md`) there, or place a `style-examples/` folder inside `<paper-folder>/` to override for one specific journal.
 
 ## The markers
 

@@ -49,6 +49,7 @@ Inspect `<paper folder>`:
 - Create the folder if it does not exist.
 - If no draft exists, create `draft.md` with YAML `title` front-matter and empty `# Introduction`, `# Methods`, `# Results`, `# Discussion`, and `# References` headings.
 - If no `notes.md` exists, create it and ask the author to place their rough notes and data there (the `writer` takes facts exclusively from `notes.md`, data, and the existing draft).
+- Optionally note to the author that personal style samples belong in `~/Documents/Smart Writer/style-examples/` (auto-created on session start) or `<paper folder>/style-examples/` for journal-specific overrides.
 - **Never overwrite an existing file.**
 
 Ask the author **once** for any missing run parameters (and nothing more): which section to draft/revise, target journal, and word limit. Then stop asking and run Step 1.
