@@ -30,10 +30,10 @@ Read these files with `read_file` as needed before drafting:
 - Citation hand-off rules: `<PLUGIN_ROOT>/skills/citations/SKILL.md`
 
 Style samples live **outside the plugin** so updates never erase them. Check in this order:
-1. `<paper folder>/style-examples/` — paper-specific samples (wins if it holds any file other than `README.md`).
-2. `~/Documents/Smart Writer/style-examples/` — the author's personal folder across papers.
+1. `<paper folder>/papers examples/` (fallback: `<paper folder>/style-examples/`) — paper-specific samples (wins if it holds any file other than `README.md`).
+2. `~/Documents/Smart Writer/papers examples/` (fallback: `~/Documents/Smart Writer/style-examples/`) — the author's personal folder across papers (auto-created on session start).
 
-Read one `model-` file and one `mine-` file if present. **Patterns only, never wording.** Never create, edit, or delete files inside either `style-examples/` folder.
+Read one `model-` file and one `mine-` file if present. **Patterns only, never wording.** Never create, edit, or delete files inside any `papers examples/` or `style-examples/` folder.
 
 If `<PLUGIN_ROOT>/skills/academic-writing/SKILL.md` cannot be found, **stop immediately and report the missing plugin path** — do not draft from generic memory.
 Where this agent file and `SKILL.md` disagree, `SKILL.md` wins, except for `<priority_hierarchy>` and `<hard_rules>` below.

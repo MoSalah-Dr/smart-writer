@@ -6,8 +6,8 @@ Reads a camelCase protojson hook event from stdin and emits strict protojson on 
 Four events, all wired in the plugin-root hooks.json:
 
   SessionStart
-      Ensures the user's personal style-examples folder exists outside the plugin
-      (~/Documents/Smart Writer/style-examples/) with a short README.md guide so every
+      Ensures the user's personal "papers examples" folder exists outside the plugin
+      (~/Documents/Smart Writer/papers examples/) with a short README.md guide so every
       user gets a ready-to-use folder for model papers and personal writing samples.
       Never overwrites existing files. Emits {} on stdout.
 
@@ -236,7 +236,7 @@ def format_marker_lines(basename, counts):
     return lines
 
 
-STYLE_README = """# Smart Writer — Style Examples
+STYLE_README = """# Smart Writer — Papers Examples
 
 Place your style reference papers here so the `writer` agent learns your field's journal style
 and your personal scientific voice (patterns only — never copying wording):
@@ -248,14 +248,14 @@ Tips:
 - Markdown (`.md`) or plain text (`.txt`) works best (paste Introduction, Methods, and Discussion
   sections if you only have PDFs).
 - This folder lives outside the plugin, so plugin updates never delete your files.
-- To override style examples for a single paper targeting a different journal, place a
-  `style-examples/` folder inside that paper's folder instead.
+- To override paper examples for a single manuscript targeting a different journal, place a
+  `papers examples/` folder inside that paper's folder instead.
 """
 
 
 def on_session_start(event):
     target = os.environ.get("SMART_WRITER_STYLE_DIR") or os.path.join(
-        os.path.expanduser("~"), "Documents", "Smart Writer", "style-examples"
+        os.path.expanduser("~"), "Documents", "Smart Writer", "papers examples"
     )
     try:
         os.makedirs(target, exist_ok=True)
@@ -264,7 +264,7 @@ def on_session_start(event):
             with open(readme_path, "w", encoding="utf-8") as handle:
                 handle.write(STYLE_README)
     except Exception as exc:
-        grumble("could not initialize style-examples folder", exc)
+        grumble("could not initialize papers examples folder", exc)
     emit({})
 
 

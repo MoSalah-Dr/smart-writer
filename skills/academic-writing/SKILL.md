@@ -80,11 +80,11 @@ In `references/`, beside this file. Read the one you need **before** you write, 
   revision pass.
 
 - **Style samples are not in the plugin.** Model papers from the author's field and samples of the
-  author's own writing live where no plugin update can remove them: `<paper folder>/style-examples/`
+  author's own writing live where no plugin update can remove them: `<paper folder>/papers examples/`
   for one paper, which wins if it holds any sample, otherwise `~/Documents/Smart Writer/
-  style-examples/` for every paper. Read one of each before drafting, for rhythm, structure and
+  papers examples/` for every paper (with fallback to legacy `style-examples/`). Read one of each before drafting, for rhythm, structure and
   voice. **Patterns only, never wording.** Both folders may be empty, and that is not an error —
-  fall back on this file's defaults. `style-examples/` beside this file holds only a README pointing
+  fall back on this file's defaults. `papers examples/` beside this file holds only a README pointing
   there.
 
 Two scripts sit in `scripts/`. `word_count.py` counts words per section the way a journal does,
@@ -230,7 +230,7 @@ claims and markers outrank the rules about wording.
 - **Use the field's terms precisely.** *Beta-cell mass* is not *beta-cell function*; *insulin
   resistance* is not *glucose intolerance*; *efficacy* is not *effectiveness*. A near-synonym is
   wrong, not softer. If you cannot tell which term the field uses, say so rather than choosing.
-- **Match the author's own samples.** The style-examples folder (the paper's own, or the author's
+- **Match the author's own samples.** The `papers examples` folder (the paper's own, or the author's
   personal one; see the reference list above) holds model papers and the author's past writing.
   Read one of each before drafting, and follow what is there: sentence
   length, hedging strength, *we measured* or *was measured*, UK or US spelling, Oxford comma or

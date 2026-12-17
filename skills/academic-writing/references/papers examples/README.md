@@ -1,21 +1,21 @@
-# Style examples
+# Papers examples
 
 **Do not put your files in this folder.** It is inside the installed plugin, and every plugin
 update installs a fresh copy that holds only this README. Anything you add here stops being read at
-the next update, and the old copy is deleted 14 days later. Before 0.2.8 this README said the
-opposite: if you put papers here, move them.
+the next update.
 
 Put model papers and samples of your own writing in one of these instead, and the `writer` reads
 them to learn how your field and you actually sound — then writes in that voice, in its own words:
 
 | Folder | Used for |
 |---|---|
-| `~/Documents/Smart Writer/style-examples/` | **Every paper.** Your personal folder. On Windows that is `C:\Users\<you>\Documents\Smart Writer\style-examples\` |
-| `<paper folder>/style-examples/` | **One paper**, typically when its target journal differs. If it holds any sample, the writer uses it and skips your personal folder for that paper |
+| `~/Documents/Smart Writer/papers examples/` | **Every paper.** Your personal folder (auto-created on session start). On Windows that is `C:\Users\<you>\Documents\Smart Writer\papers examples\` |
+| `<paper folder>/papers examples/` | **One paper**, typically when its target journal differs. If it holds any sample, the writer uses it and skips your personal folder for that paper |
 
 Neither folder is part of the plugin. No update, reinstall or uninstall touches them. If your
 Documents folder is redirected (to OneDrive, for example), the writer still looks in
-`Documents` under your home folder, so create `Smart Writer/style-examples/` there.
+`Documents` under your home folder, so use `Smart Writer/papers examples/` there. (For backwards
+compatibility, legacy `style-examples/` folders are still checked as a fallback.)
 
 The rest of this file is about what to put in those folders.
 
@@ -75,7 +75,7 @@ reuse, but say so explicitly in the brief. The writer will not lift it on its ow
 
 These are other people's papers and your unpublished work, and nothing in them is yours to
 redistribute. The personal folder in Documents sits outside any repository. A paper folder's
-`style-examples/` may not: if your paper folder is inside a git repository, add
-`style-examples/` to that repository's `.gitignore`. This plugin's own `.gitignore` already excludes
-any `style-examples/` folder at any depth, and this README is the only file in that path that the
+`papers examples/` may not: if your paper folder is inside a git repository, add
+`papers examples/` to that repository's `.gitignore`. This plugin's own `.gitignore` already excludes
+any `papers examples/` folder at any depth, and this README is the only file in that path that the
 plugin ships.
