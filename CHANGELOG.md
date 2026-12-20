@@ -32,11 +32,11 @@ the absolute-claim check; the half about the author's own data is still open.
   Results and Discussion sentences and ask whether the numbers carry them. It can only point at a
   sentence; a human judges it.
 
-## 0.3.1 — a humanizer skill
+## 0.4.0 — a humanizer skill
 
-Adds `skills/humanizer/`, a standalone skill that rewrites stiff or AI-sounding text so it reads as
-a careful person wrote it, without changing what it claims. It is numbered 0.3.1 at the author's
-request; by the rule above, a new skill would usually be a MINOR release.
+Adds `skills/humanizer/`, a skill that rewrites stiff or AI-sounding text so it reads as a careful
+person wrote it, without changing what it claims, and has the `writer` run it as its last drafting
+step. Numbered 0.4.0 and not 0.3.1 because it adds a capability.
 
 - **What it does.** It works through 26 patterns in six groups (staging instead of stating, rhythm
   by rule, inflation and borrowed authority, formatting by rule, leftovers from chat and drafting,
@@ -69,7 +69,7 @@ request; by the rule above, a new skill would usually be a MINOR release.
   humanize a passage.
 - Its pattern list and several examples are adapted from blader/humanizer v5.0.2 (MIT);
   `THIRD_PARTY_NOTICES.md` records the licence and its copyright notice.
-- The plugin version and the scripts' user agent are now 0.3.1.
+- The plugin version and the scripts' user agent are now 0.4.0.
 
 ## 0.3.0 — a Discussion is built from your own Methods and Results
 
