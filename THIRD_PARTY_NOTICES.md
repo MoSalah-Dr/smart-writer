@@ -98,3 +98,15 @@ nothing is sent unless you set it.
 
 `assets/icon.png` is supplied by this repository's author as part of the project and is covered by
 the MIT licence in `LICENSE`.
+
+---
+
+## 5. Humanizer skill — MIT
+
+`skills/humanizer/SKILL.md` on the `gemini-antigravity` branch bundles **Humanizer** v5.0.2 by
+Siqi Chen (<https://github.com/blader/humanizer>), with a short Smart Writer biomedical precedence
+guardrail added at the top so manuscript hard rules always outrank prose-style edits.
+
+Licence: **MIT License** — Copyright (c) 2025 Siqi Chen. Permission is granted under the standard
+MIT terms (use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies, retaining
+the copyright and permission notice).

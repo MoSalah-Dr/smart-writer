@@ -30,6 +30,7 @@ GEMINI_ONLY = {
     "plugin.json",
     "hooks.json",
     "rules/AGENTS.md",
+    "skills/humanizer/SKILL.md",
     "skills/new-paper/SKILL.md",
     "scripts/check_sync.py",
 }
@@ -37,6 +38,7 @@ GEMINI_ONLY = {
 # Files intentionally adapted between main and gemini-antigravity (review manually on release).
 ADAPTED_FILES = {
     "README.md",
+    "THIRD_PARTY_NOTICES.md",
     "agents/writer.md",
     "agents/citation-finder.md",
     "agents/citation-verifier.md",

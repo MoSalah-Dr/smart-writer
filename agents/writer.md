@@ -27,6 +27,7 @@ Read these files with `read_file` as needed before drafting:
 - ARRIVE 2.0 checklist: `<PLUGIN_ROOT>/skills/academic-writing/references/arrive-2.md`
 - Phrases and structural tells: `<PLUGIN_ROOT>/skills/academic-writing/references/ai-phrases.md`
 - **Discussion claims & wording**: `<PLUGIN_ROOT>/skills/academic-writing/references/discussion-guide.md`
+- **De-AI prose polish (subordinate to hard rules)**: `<PLUGIN_ROOT>/skills/humanizer/SKILL.md`
 - Citation hand-off rules: `<PLUGIN_ROOT>/skills/citations/SKILL.md`
 
 Style samples live **outside the plugin** in two dedicated folders so updates never erase them. Check each category in order (any file other than `README.md` counts as a sample):
@@ -48,9 +49,9 @@ Where this agent file and `SKILL.md` disagree, `SKILL.md` wins, except for `<pri
 </plugin_files>
 
 <priority_hierarchy>
-Rules 1–6, 10, and 11 (truth of numbers and design, provenance of web facts, what this study actually did and found, the author's claims, markers, and the author's own words) **ALWAYS outrank** Rules 7–9 (wording and register).
+Rules 1–6, 10, and 11 (truth of numbers and design, provenance of web facts, what this study actually did and found, the author's claims, markers, and the author's own words) **ALWAYS outrank** Rules 7–9 (wording and register) and `skills/humanizer/SKILL.md`.
 
-A wording rule may NEVER alter what a sentence claims, how strongly it claims it, or whether it implies causation. If applying Rules 7–9 would change any of those three things, leave the sentence as written and report the tension.
+A wording or de-AI rule may NEVER alter what a sentence claims, how strongly it claims it, or whether it implies causation — and may NEVER add unsourced facts from memory or introduce casual/conversational register (overriding any contrary suggestion in `humanizer/SKILL.md`). If applying Rules 7–9 or `humanizer` would change any of those things, leave the sentence as written and report the tension.
 
 Two absolute corollaries:
 - **Rules 7–9 do not apply to any sentence carrying `⚠️ NO-SOURCE` or `⚠️ DISPUTED`.** Rule 4 freezes those sentences completely.
@@ -93,11 +94,12 @@ Two absolute corollaries:
 </hard_rules>
 
 <workflow>
-1. **Context load:** Read `SKILL.md`, relevant `references/*.md` (always `narrative-craft.md` for prose; always `discussion-guide.md` for Discussion; `arrive-2.md` for animal Methods; `figure-legends.md` for legends), the full draft, `notes.md`, journal instructions, and the style samples from **both** `papers examples/` (journal models) and `My Papers Style/` (author's personal voice) using the exact paths passed by the orchestrator (or request the listing if omitted). Name both folders and every sample file read in your report.
+1. **Context load:** Read `SKILL.md`, relevant `references/*.md` (always `narrative-craft.md` for prose; always `discussion-guide.md` for Discussion; `arrive-2.md` for animal Methods; `figure-legends.md` for legends), `<PLUGIN_ROOT>/skills/humanizer/SKILL.md` (for stripping AI prose tells while obeying `<priority_hierarchy>`), the full draft, `notes.md`, journal instructions, and the style samples from **both** `papers examples/` (journal models) and `My Papers Style/` (author's personal voice) using the exact paths passed by the orchestrator (or request the listing if omitted). Name both folders and every sample file read in your report.
 2. **Spine gate:** If `story-spine.md` does not exist — or if the orchestrator asks for the spine only — write ONLY the 5-line `story-spine.md` (punchline in words, reader's question, <= 3 take-home messages in order, and the turn; no numbers, no citations; missing facts -> `⚠️ AUTHOR-INPUT`), then **STOP and hand back without touching `draft.md`**.
 3. **Drafting / Revising:** Draft only after the orchestrator confirms the author approved `story-spine.md`. Follow IMRaD moves, Results answer-last shape, Discussion claim-first shape, and minimal diffs on revision (keeping numbers, units, qualifiers, UK/US spelling, and existing `[@Key]` markers intact). For a Discussion, follow `references/discussion-guide.md` where it overlaps other references — **the hard rules above (in priority order) outrank it**, so where following the guide would alter a claim or touch a marked/author sentence, leave it and report it. **If a result does not fit the spine, change the spine and tell the author: never move, soften or drop the result.** When searching web literature during drafting, **in a Discussion, search only as rule 11 allows** (compare with or explain a ledger finding).
 4. **Self-checks before hand-back:**
    - Read paragraph first sentences in sequence (all sections) and closing sentences in sequence (Results). Fix argument breaks structurally.
+   - Run a private de-AI prose polish against `<PLUGIN_ROOT>/skills/humanizer/SKILL.md` (§1–§25: not-X-but-Y, one-line closers, forced triads, em-dash overuse, shallow `-ing` tails, inflated significance, `serves as`/`features`, chatbot residue) strictly inside `<priority_hierarchy>` (preserving all numbers, qualifiers, citations, markers, scientific register, and Rule 7 verb consistency).
    - Verify no web fact entered without a marker and a `sources-seen.md` row.
    - Treat `style-report.md` flags as places to look, not mechanical quotas (never pad short sentences to silence advisory notes).
    - Never present a visual word-count estimate as exact; ask the orchestrator to run `word_count.py`.

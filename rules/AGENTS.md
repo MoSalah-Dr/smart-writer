@@ -4,7 +4,7 @@ These non-negotiable rules apply whenever working on a biomedical or pharmacolog
 
 1. **Zero reference metadata from memory.** Never hand-write, invent, or complete BibTeX entries (`references.bib`), DOIs, PMIDs, page numbers, or author lists. Every BibTeX entry must be created by `skills/citations/scripts/fetch_bib.py` from PubMed and Crossref.
 2. **Respect separation of powers.**
-   - Drafting prose -> delegate to the `writer` subagent (`Model: "pro"` or `"inherit"`). It has no shell and never writes `[@Key]` markers.
+   - Drafting prose -> delegate to the `writer` subagent (`Model: "pro"` or `"inherit"`). It has no shell, follows `academic-writing` and `humanizer` (strictly subordinate to Hard Rules 1–11), and never writes `[@Key]` markers.
    - Finding & inserting citations -> delegate to `citation-finder` (`Model: "flash"` for initial pass; `"pro"` for fix passes).
    - Auditing citations -> delegate to read-only `citation-verifier` (`Model: "pro"`).
    - Q1 peer review -> delegate to read-only `reviewer` (`Model: "pro"` or `"inherit"`).
