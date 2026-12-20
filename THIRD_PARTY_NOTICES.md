@@ -75,7 +75,44 @@ attribution for reuse.
 
 ---
 
-## 3. Services used at run time, not bundled
+## 3. The humanizer skill's pattern list — MIT
+
+`skills/humanizer/SKILL.md` adapts its list of AI-writing patterns and several of its Before/After
+examples from **blader/humanizer v5.0.2**, <https://github.com/blader/humanizer>, and says so in
+its own header and its Sources section. The rules on protecting numbers, citations and quotations,
+the scientific-writing changes and the output modes are this project's own.
+
+That repository's `LICENSE` file, read from the repository itself, is the MIT licence with this
+notice:
+
+> MIT License
+>
+> Copyright (c) 2025 Siqi Chen
+>
+> Permission is hereby granted, free of charge, to any person obtaining a copy
+> of this software and associated documentation files (the "Software"), to deal
+> in the Software without restriction, including without limitation the rights
+> to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+> copies of the Software, and to permit persons to whom the Software is
+> furnished to do so, subject to the following conditions:
+>
+> The above copyright notice and this permission notice shall be included in all
+> copies or substantial portions of the Software.
+>
+> THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+> IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+> FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+> AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+> LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+> OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+> SOFTWARE.
+
+blader/humanizer in turn names Wikipedia's "Signs of AI writing" page as its source. The skill
+links to that page; no text from it is copied here.
+
+---
+
+## 4. Services used at run time, not bundled
 
 The scripts call these APIs. Nothing from them is redistributed here, and no API key is used, but
 each has its own terms and rate limits that you are responsible for respecting:
@@ -85,7 +122,7 @@ each has its own terms and rate limits that you are responsible for respecting:
 - **Europe PMC REST** — <https://europepmc.org/>
 - **doi.org** resolution
 
-The scripts identify themselves as `smart-writer-plugin/0.3.0` and pace their requests. Setting
+The scripts identify themselves as `smart-writer-plugin/0.3.1` and pace their requests. Setting
 `SMART_WRITER_EMAIL` adds a contact address so NCBI and Crossref can warn you before rate-limiting;
 nothing is sent unless you set it.
 
@@ -94,7 +131,7 @@ nothing is sent unless you set it.
 
 ---
 
-## 4. The icon
+## 5. The icon
 
 `assets/icon.png` is supplied by this repository's author as part of the project and is covered by
 the MIT licence in `LICENSE`.

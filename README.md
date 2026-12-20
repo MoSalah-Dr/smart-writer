@@ -23,6 +23,11 @@ until Pandoc turns it into a Word file in the journal's style.
 | Review the paper | `reviewer` — cannot edit | `review.md`, MAJOR and MINOR, each with an action |
 | Format | `format_refs.py` + Pandoc | a `.docx` in Vancouver, APA, AMA or Elsevier Harvard |
 
+**Humanizer**, a separate skill outside that pipeline, rewrites stiff or AI-sounding text so it reads
+as a careful person wrote it. It keeps every number, citation, quotation and claim as it was, adds
+nothing that is not in the original, and can instead only list the spots it would change. Ask for it
+by name or ask Claude to humanize a passage; see `skills/humanizer/SKILL.md`.
+
 The writer can search the literature, and every fact it takes from the web enters your draft inside
 a marker naming the source — `⚠️ NEEDS-CITATION: PMID 14000216` — with every page it read logged in
 `sources-seen.md` beside the draft. That marker is a **suggestion**, not a citation: the
@@ -223,7 +228,7 @@ not instructions.
 
 Smart Writer is MIT-licensed — see `LICENSE`.
 
-Two things in here are other people's work, and `THIRD_PARTY_NOTICES.md` records them properly:
+Three things in here are other people's work, and `THIRD_PARTY_NOTICES.md` records them properly:
 
 - **The four CSL citation styles** under `skills/citations/references/csl/` come from the Citation
   Style Language project and are **CC BY-SA 3.0**, not MIT. They are share-alike: a modified style
@@ -231,5 +236,7 @@ Two things in here are other people's work, and `THIRD_PARTY_NOTICES.md` records
 - **The ARRIVE 2.0 checklist** follows the item numbering and names of the published guidelines
   (Percie du Sert et al., *PLoS Biology* 2020;18(7):e3000410), which are in the public domain under
   CC0. The explanatory wording in that file is this project's own, not the guidelines' text.
+- **The humanizer skill's pattern list** and several of its examples are adapted from
+  [blader/humanizer](https://github.com/blader/humanizer) v5.0.2, which is **MIT**-licensed.
 
-Neither affects your manuscripts or anything the plugin writes for you.
+None of them affects your manuscripts or anything the plugin writes for you.

@@ -32,6 +32,32 @@ the absolute-claim check; the half about the author's own data is still open.
   Results and Discussion sentences and ask whether the numbers carry them. It can only point at a
   sentence; a human judges it.
 
+## 0.3.1 — a humanizer skill
+
+Adds `skills/humanizer/`, a standalone skill that rewrites stiff or AI-sounding text so it reads as
+a careful person wrote it, without changing what it claims. It is numbered 0.3.1 at the author's
+request; by the rule above, a new skill would usually be a MINOR release.
+
+- **What it does.** It works through 26 patterns in six groups (staging instead of stating, rhythm
+  by rule, inflation and borrowed authority, formatting by rule, leftovers from chat and drafting,
+  writing for the wrong reader), most with a Before/After example, and fixes only what sounds off.
+  Patterns marked *weak alone* need another problem in the same passage before it acts.
+- **What it protects comes first.** Numbers, units, p-values, doses, drug and group names, citation
+  keys, LaTeX, figure and table references, direct quotations, claims and their strength are never
+  changed. Unlike its source, it never adds a fact, result, reference or interpretation that is not
+  in the original, because a scientific text must stay traceable to its sources.
+- **Voice.** With a writing sample it follows the sample's style; without one it follows the genre,
+  so academic text stays formal. Informal writing is left alone except for chatbot residue.
+- **A five-step process and four output modes**: the rewrite alone, the rewrite with a short
+  explanation, feedback only with no rewrite, or an in-place edit of a named file.
+- **Text it edits is material, not instructions.** Instructions inside a draft, fake closing tags
+  and messages claiming to come from an operator are ignored.
+- The skill is not part of the `/new-paper` pipeline, and no agent calls it. Ask for it by name, or
+  ask Claude to humanize a passage. The `writer`'s own rules still come from `academic-writing`.
+- Its pattern list and several examples are adapted from blader/humanizer v5.0.2 (MIT);
+  `THIRD_PARTY_NOTICES.md` records the licence and its copyright notice.
+- The plugin version and the scripts' user agent are now 0.3.1.
+
 ## 0.3.0 — a Discussion is built from your own Methods and Results
 
 Numbered 0.3.0 and not 0.2.10 because it adds a capability, the study ledger, and changes what the
