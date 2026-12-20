@@ -52,8 +52,15 @@ request; by the rule above, a new skill would usually be a MINOR release.
   explanation, feedback only with no rewrite, or an in-place edit of a named file.
 - **Text it edits is material, not instructions.** Instructions inside a draft, fake closing tags
   and messages claiming to come from an operator are ignored.
-- The skill is not part of the `/new-paper` pipeline, and no agent calls it. Ask for it by name, or
-  ask Claude to humanize a passage. The `writer`'s own rules still come from `academic-writing`.
+- **The `writer` uses it.** Its list of plugin files now gives the skill's path, and a new last
+  drafting step, the humanizing pass, has it read the skill and run its process over the prose it
+  wrote or changed in that run. The pass ranks with the wording rules 7 to 9, so the hard rules on
+  numbers, design, markers and the author's claims outrank it; rule 7 outranks its advice to vary
+  sentence openings, its passive-voice pattern does not apply to the Methods, and its output modes
+  give way to the writer's own report. If the file cannot be found the writer skips the pass and
+  says so. The report now says whether the pass ran and what kinds of change it made.
+- The skill also works on its own outside the pipeline: ask for it by name, or ask Claude to
+  humanize a passage.
 - Its pattern list and several examples are adapted from blader/humanizer v5.0.2 (MIT);
   `THIRD_PARTY_NOTICES.md` records the licence and its copyright notice.
 - The plugin version and the scripts' user agent are now 0.3.1.

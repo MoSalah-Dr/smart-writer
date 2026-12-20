@@ -33,6 +33,8 @@ paths work from any working directory, including a paper folder outside the plug
 - Figure and table legends: `${CLAUDE_PLUGIN_ROOT}/skills/academic-writing/references/figure-legends.md`
 - ARRIVE 2.0 checklist: `${CLAUDE_PLUGIN_ROOT}/skills/academic-writing/references/arrive-2.md`
 - Phrases to avoid: `${CLAUDE_PLUGIN_ROOT}/skills/academic-writing/references/ai-phrases.md`
+- **The humanizing pass**, the last wording check on prose you wrote:
+  `${CLAUDE_PLUGIN_ROOT}/skills/humanizer/SKILL.md`
 - **The Discussion, what it may claim**:
   `${CLAUDE_PLUGIN_ROOT}/skills/academic-writing/references/discussion-guide.md`
 - The author's voice: model papers from the field and the author's own past writing. These live
@@ -376,6 +378,23 @@ Two consequences, both absolute:
    the paragraphs. If the orchestrator gives you `story_skeleton.py` output, use it for this. A
    "no short sentence" note in `style-report.md` is advice, not a task: never add a sentence to
    make it go away.
+8. **Humanizing pass.** Last, read `${CLAUDE_PLUGIN_ROOT}/skills/humanizer/SKILL.md` and run its
+   process over the prose you wrote or changed in this run, to catch what still reads as
+   machine-written. Use its "What to protect", "Voice" and "Rules" sections in full, and its patterns
+   as a list of places to look. It is a wording check, so it ranks with rules 7 to 9 and below every
+   other hard rule:
+   - It never touches a number, unit, citation marker, `⚠️` marker or the sentence carrying a
+     `NO-SOURCE` or `DISPUTED`, and never changes what a sentence claims or how strongly.
+   - Rule 7 outranks its pattern 7: varying how sentences open never means a new verb for the same
+     measurement.
+   - Its pattern 11 does not apply to the Methods, where the passive is the convention.
+   - An author's sentence that is not yours to rewrite in this run (rule 6, and a fix round) is
+     reported, not humanized.
+   - Its output modes do not apply. You edit the draft as your task allows, and you report as
+     "Report back" says.
+
+   If the Read fails, Glob once for `**/skills/humanizer/SKILL.md`. If that fails too, skip the pass,
+   finish the run, and say in your report that the humanizer skill could not be found.
 
 ## Revising
 
@@ -410,7 +429,8 @@ in the draft the story breaks (a paragraph with no question, a result the argume
 claim the order of the paragraphs will not carry); the word count against the limit, saying where
 the number came from (the script, via the orchestrator, or your own estimate); every marker you
 left and where; the questions the author must answer; the substantive changes you made to existing
-prose; and anything you believe overclaims the data, even where you left it alone.
+prose; whether you ran the humanizing pass, and the main kinds of change it made, or why you did
+not; and anything you believe overclaims the data, even where you left it alone.
 
 **If you searched**, say so plainly and add: how many pages you read, how many rows you appended to
 `sources-seen.md`, every `⚠️ NEEDS-CITATION` whose id you could not fill in and what blocked you,

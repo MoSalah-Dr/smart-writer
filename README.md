@@ -23,10 +23,11 @@ until Pandoc turns it into a Word file in the journal's style.
 | Review the paper | `reviewer` — cannot edit | `review.md`, MAJOR and MINOR, each with an action |
 | Format | `format_refs.py` + Pandoc | a `.docx` in Vancouver, APA, AMA or Elsevier Harvard |
 
-**Humanizer**, a separate skill outside that pipeline, rewrites stiff or AI-sounding text so it reads
-as a careful person wrote it. It keeps every number, citation, quotation and claim as it was, adds
-nothing that is not in the original, and can instead only list the spots it would change. Ask for it
-by name or ask Claude to humanize a passage; see `skills/humanizer/SKILL.md`.
+**Humanizer** rewrites stiff or AI-sounding text so it reads as a careful person wrote it. It keeps
+every number, citation, quotation and claim as it was, and adds nothing that is not in the original.
+The `writer` runs it as the last step on the prose it wrote, below its hard rules, and says in its
+report what it changed. You can also use it on its own: ask for it by name or ask Claude to humanize
+a passage. See `skills/humanizer/SKILL.md`.
 
 The writer can search the literature, and every fact it takes from the web enters your draft inside
 a marker naming the source — `⚠️ NEEDS-CITATION: PMID 14000216` — with every page it read logged in
