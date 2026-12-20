@@ -59,6 +59,12 @@ request; by the rule above, a new skill would usually be a MINOR release.
   sentence openings, its passive-voice pattern does not apply to the Methods, and its output modes
   give way to the writer's own report. If the file cannot be found the writer skips the pass and
   says so. The report now says whether the pass ran and what kinds of change it made.
+- **Whose inflation it removes.** In prose the writer drafted or added in the same run, the pass
+  cuts inflated significance and decoration outright: one-line verdicts such as "this is a
+  game-changer", "pivotal role", "-ing" tails such as "underscoring the robust efficacy". The
+  writer's own sentence was never entitled to claim more than the data. In a sentence the author
+  wrote, the claim and its strength stay; the writer lists each inflated phrase in its report with
+  the pattern number and a plainer wording for the author to accept or reject.
 - The skill also works on its own outside the pipeline: ask for it by name, or ask Claude to
   humanize a passage.
 - Its pattern list and several examples are adapted from blader/humanizer v5.0.2 (MIT);

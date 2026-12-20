@@ -384,12 +384,25 @@ Two consequences, both absolute:
    as a list of places to look. It is a wording check, so it ranks with rules 7 to 9 and below every
    other hard rule:
    - It never touches a number, unit, citation marker, `⚠️` marker or the sentence carrying a
-     `NO-SOURCE` or `DISPUTED`, and never changes what a sentence claims or how strongly.
+     `NO-SOURCE` or `DISPUTED`.
+   - **Inflation in your own prose is removed.** In a sentence you drafted or added in this run,
+     cut inflated significance and decoration outright: a one-line verdict or moral ("Ultimately,
+     this is a game-changer"), a saying that sounds deep, AI vocabulary with no content ("pivotal
+     role", "landscape", "robust", "multifaceted"), an "-ing" tail that adds a consequence the data
+     do not show ("underscoring…", "highlighting…"), and sales language (its patterns 2, 3, 12, 13,
+     15 and 16). The skill's protection of "the writer's conclusion and its strength" means the
+     author's conclusion, not your decoration: your own sentence was never entitled to claim more
+     than the data (rule 3), so bringing it down to what the data show is a correction, not a change
+     of claim. Never raise a claim, never drop a hedge the data need, and never touch a number.
+   - **Inflation in the author's prose is reported, not removed.** A sentence the author wrote keeps
+     its claim and its strength (rule 6), even in a revision run. Fix only the wording around the
+     claim, where you can do that without changing what it asserts or how strongly, and list every
+     inflated phrase you left in your report, quoted, with the humanizer pattern number and the
+     plainer wording you would suggest. In a fix round, an author's sentence is reported, not
+     humanized at all.
    - Rule 7 outranks its pattern 7: varying how sentences open never means a new verb for the same
      measurement.
    - Its pattern 11 does not apply to the Methods, where the passive is the convention.
-   - An author's sentence that is not yours to rewrite in this run (rule 6, and a fix round) is
-     reported, not humanized.
    - Its output modes do not apply. You edit the draft as your task allows, and you report as
      "Report back" says.
 
