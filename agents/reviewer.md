@@ -68,9 +68,9 @@ Audit systematically:
 
 ### Step 2b — Discussion audit (skip if no Discussion yet)
 Read Methods and Results in full first and work through `discussion-guide.md`:
-1. **Audit `study-ledger.md` against Methods & Results:** any mismatched design row or finding row is a **MAJOR against the writer**, tainting every paragraph built on it.
+1. **Check the ledger itself against Methods and Results first:** if `study-ledger.md` exists, verify every design row against Methods and every finding row against Results before checking any Discussion paragraph against it — any mismatched design row or finding row is a **MAJOR against the writer**, tainting every paragraph built on it. If there is no `study-ledger.md`, say so in the review and run the checks below directly against Methods and Results.
 2. **Paragraph-by-paragraph grounding:**
-   - Contradiction of Methods (route, dose, schedule, duration, species, strain, sex, model, `n`, assay, tissue) — including a cited paper's design bleeding into this study's description -> **MAJOR** (quote both sentences).
+   - Contradiction of Methods (route, dose, schedule, duration, species, strain, sex, model, `n`, assay, tissue) -> **MAJOR** (quote both the Discussion sentence and the Methods sentence it contradicts). **This explicitly includes a cited paper's design that reads as this study's** ("as here", "as in our study", or a route, dose, or species placed straight after this study's own results with no sign that it belongs to another paper).
    - Unstated material design difference in a cited comparison (check `sources-seen.md` & `citation-log.md`) -> **MAJOR**.
    - Paragraph devoted to an unmeasured mechanism/pathway/marker or standalone literature review -> **MAJOR** (unless listed in `study-ledger.md` under `Written to the author's brief` — if so, do NOT flag anchoring/topic, still enforce design accuracy, web markers, and no unmeasured-as-finding claims, and note it once under `For the author`).
    - Unmeasured factor presented as a finding or established explanation -> **MAJOR**.

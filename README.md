@@ -74,6 +74,40 @@ To override either category for one specific manuscript targeting a different jo
 
 Markers pass literally into formatted `.docx` output so unfinished claims cannot slip into submission.
 
+## Keeping `gemini-antigravity` in sync with `main`
+
+This branch shares all writing rules, reference guides, CSL files, and Python scripts with `main`
+and adapts only the Antigravity/Gemini wrapper layer. When you release a new version on `main`:
+
+1. **Merge `main` into `gemini-antigravity` without auto-committing:**
+   ```bash
+   git checkout gemini-antigravity
+   git merge --no-commit --no-ff main
+   ```
+   All shared files (`skills/academic-writing/SKILL.md`, `references/*`, `scripts/*`,
+   `skills/citations/scripts/*`, `csl/*`, `CHANGELOG.md`, `docs/*`) merge automatically.
+
+2. **Handle the platform-specific files only when `main` changed them:**
+   - **Keep deleted (`git rm`):** `.claude-plugin/*`, `commands/new-paper.md`, `hooks/hooks.json`.
+   - **Port rule changes manually (preserving Antigravity frontmatter/tools/XML):**
+     - `agents/*.md` ← port any new hard rules or checklist items from `main:agents/*.md`
+     - `skills/new-paper/SKILL.md` ← port orchestrator changes from `main:commands/new-paper.md`
+     - `hooks/pipeline_hook.py` & `hooks.json` ← port hook behavior while keeping camelCase stdin and strict protojson stdout
+     - `plugin.json` ← bump `"version"` to `"<main-version>-gemini.1"`
+     - `skills/citations/SKILL.md` & `README.md` ← keep the Gemini/Antigravity additions
+
+3. **Verify parity and reinstall locally:**
+   ```bash
+   python scripts/check_sync.py
+   git commit -m "Sync Smart Writer For Gemini with main v<version>"
+   git push origin gemini-antigravity
+   python scripts/check_sync.py --install
+   ```
+   `scripts/check_sync.py` checks that all commits on `main` are merged, every shared file is
+   identical to `main`, `plugin.json` matches `main`'s base version with only allowed Antigravity
+   keys, `hooks.json` and Python scripts are valid, and zero `${CLAUDE_PLUGIN_ROOT}` placeholders
+   remain.
+
 ## License and credits
 
 Smart Writer is MIT-licensed — see [LICENSE](LICENSE). Third-party CSL styles (CC BY-SA 3.0) and ARRIVE 2.0 attribution are documented in [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).

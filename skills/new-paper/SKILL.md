@@ -78,7 +78,7 @@ Once `story-spine.md` is approved, invoke `writer` (`Model: "pro"`) with `<PLUGI
 - a **fix round** addressing selected items from `review.md`.
 
 Key Discussion rules to pass along:
-- A Discussion requires written Methods and Results; `writer` builds `study-ledger.md` before any prose and **stops to ask if Results are missing**. Pass its question to the author and wait.
+- A Discussion requires written Methods and Results; `writer` builds `study-ledger.md` before any prose and **stops to ask if Results are missing**. Pass its question to the author and wait — never ask it to draft a Discussion from the spine and notes alone. If Methods and Results sit in a different file from the Discussion, pass their exact paths explicitly.
 - Pass the author's exact structural instructions verbatim (the author's brief wins on structure under writer Rule 11g).
 - **Before any fix round**, snapshot the current draft to `draft.previous.md` and never edit that snapshot afterwards (both `citation-verifier` and `reviewer` diff against it to detect meaning drift).
 

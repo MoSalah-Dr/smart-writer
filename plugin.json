@@ -1,7 +1,7 @@
 {
   "name": "smart-writer-for-gemini",
   "displayName": "Smart Writer For Gemini",
-  "version": "0.3.0-gemini.1",
+  "version": "0.3.0-gemini.2",
   "description": "Draft, cite, verify, and review biomedical and pharmacology manuscripts on Gemini models in Antigravity. No reference metadata is ever written from memory: scripts fetch it from PubMed and Crossref, and read-only auditing agents verify every citation and claim.",
   "logo": "assets/icon.png",
   "author": {
