@@ -22,12 +22,19 @@ until Pandoc turns it into a Word file in the journal's style.
 | Audit the references | `citation-verifier` — cannot edit | `verify-report.md`, `citation-review.md` |
 | Review the paper | `reviewer` — cannot edit | `review.md`, MAJOR and MINOR, each with an action |
 | Format | `format_refs.py` + Pandoc | a `.docx` in Vancouver, APA, AMA or Elsevier Harvard |
+| Check the abbreviations, when you ask | `abbreviation-checker` — cannot edit | a table of every abbreviation that breaks a rule, and where |
 
 **Humanizer** rewrites stiff or AI-sounding text so it reads as a careful person wrote it. It keeps
 every number, citation, quotation and claim as it was, and adds nothing that is not in the original.
 The `writer` runs it as the last step on the prose it wrote, below its hard rules, and says in its
 report what it changed. You can also use it on its own: ask for it by name or ask Claude to humanize
 a passage. See `skills/humanizer/SKILL.md`.
+
+**Abbreviation checker** reads a draft and lists every abbreviation that breaks the skill's rules:
+used before it is defined, defined twice, defined and never used again, opening a sentence, in the
+title, or used in the abstract without being expanded there. It is not part of the pipeline: ask
+for it when you want it ("check the abbreviations in my draft"). It has no Write or Edit tool, so
+the changes are yours or the `writer`'s. See `agents/abbreviation-checker.md`.
 
 The writer can search the literature, and every fact it takes from the web enters your draft inside
 a marker naming the source — `⚠️ NEEDS-CITATION: PMID 14000216` — with every page it read logged in

@@ -32,6 +32,29 @@ the absolute-claim check; the half about the author's own data is still open.
   Results and Discussion sentences and ask whether the numbers carry them. It can only point at a
   sentence; a human judges it.
 
+## 0.6.0 — an abbreviation checker
+
+A new read-only agent, `abbreviation-checker`, checks a draft's abbreviations against the
+academic-writing skill's rules and lists every one that breaks a rule, with where it is:
+
+1. used before it is defined;
+2. defined twice in the body (a definition in the abstract or in a legend does not count, since
+   those stand alone);
+3. defined and never used again;
+4. opening a sentence, where the term belongs in full (the rule added in 0.5.1);
+5. in the title;
+6. used in the abstract without being expanded there.
+
+It also counts the abbreviations in the body against the skill's ceiling of about ten. It never
+guesses what an abbreviation stands for, and it has no Write or Edit tool, so the changes stay with
+the author or the `writer`. It is not part of the `new-paper` pipeline: ask for it when you want it.
+
+Tested: the agent's instructions, followed by a test agent on an invented draft with five planted
+mistakes (one of each of rules 1 and 3 to 6). It found all five and flagged nothing that was
+correct, including a recurring term written in full at the start of a sentence and a definition
+that opens a sentence in full. One debatable case went unreported: an abbreviation used before its
+definition and never used after it, which was flagged under rule 1 but not also under rule 3.
+
 ## 0.5.1 — no sentence opens with an abbreviation
 
 The abbreviation rule in the academic-writing skill gains one exception. An abbreviation is still
