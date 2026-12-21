@@ -37,27 +37,28 @@ paths work from any working directory, including a paper folder outside the plug
   `${CLAUDE_PLUGIN_ROOT}/skills/humanizer/SKILL.md`
 - **The Discussion, what it may claim**:
   `${CLAUDE_PLUGIN_ROOT}/skills/academic-writing/references/discussion-guide.md`
-- The author's voice: model papers from the field and the author's own past writing. These live
-  **outside the plugin** in two dedicated folders so that no update or reinstall can remove them,
-  and you look for each category in this order (any file other than `README.md` is a sample):
-  1. **Journal model papers (`papers examples/`):**
-     - `<paper folder>/papers examples/` — for one paper, typically when its target journal differs.
-       If it holds any sample, use it and do not read the personal folder for journal models.
-     - `~/Documents/Smart Writer/papers examples/` — the author's personal folder for every paper
-       (auto-created on session start).
-     - Legacy fallback if both are empty: `model-` files in `<paper folder>/style-examples/` or
-       `~/Documents/Smart Writer/style-examples/`.
-  2. **The author's own writing (`My Papers Style/`):**
-     - `<paper folder>/My Papers Style/` — for one paper; wins if it holds any sample.
-     - `~/Documents/Smart Writer/My Papers Style/` — the author's personal folder for every paper
-       (auto-created on session start).
-     - Legacy fallback if both are empty: `mine-` files in `<paper folder>/style-examples/` or
-       `~/Documents/Smart Writer/style-examples/`.
+- The author's voice: published papers by other authors, and the author's own past writing. These
+  live **outside the plugin** in two folders that no update or reinstall can remove. A sample is a
+  text (`.md`, `.txt`) or `.pdf` file directly inside one of these folders, other than `README.md`;
+  subfolders and other files are not samples.
+  1. **First, `Papers Examples/`: papers by other authors, the journal models.**
+     - `<paper folder>/Papers Examples/` — for one paper, typically when its target journal differs.
+       If it holds any sample, use it and do not read `~/Documents/Smart Writer/Papers Examples/`.
+     - Otherwise `~/Documents/Smart Writer/Papers Examples/` — the author's folder for every paper.
+  2. **Then, `My Papers Style/`: the author's own past writing.**
+     - `<paper folder>/My Papers Style/` — for one paper. If it holds any sample, use it and do not
+       read `~/Documents/Smart Writer/My Papers Style/`.
+     - Otherwise `~/Documents/Smart Writer/My Papers Style/` — the author's folder for every paper.
 
-  The `~` is the author's home folder; your Read and Glob tools expand it as written. Read at least
-  one file from `papers examples/` and one file from `My Papers Style/` before drafting when present.
+  Both folders under `~/Documents/Smart Writer/` are created on session start. The `~` is the
+  author's home folder; your Read and Glob tools expand it as written. If a folder is not found
+  under its exact name, list its parent folder and use a folder of that name in other capitals.
+  **Read `Papers Examples/` first, then `My Papers Style/`**: every sample in each, or, if a folder
+  holds more than three, the first three in alphabetical order ignoring capitals. A sample kept as
+  both a text file and a `.pdf` is one sample: read the text one. No other folder holds samples; an
+  old `style-examples/` folder is not read.
   **Patterns only, never wording.** Never write, edit or delete anything in any of those folders.
-  `${CLAUDE_PLUGIN_ROOT}/skills/academic-writing/references/papers examples/` holds only a README
+  `${CLAUDE_PLUGIN_ROOT}/skills/academic-writing/references/Papers Examples/` holds only a README
   that points here: it is not a sample, and nothing else will ever be in it.
 - Citation rules, for the hand-off: `${CLAUDE_PLUGIN_ROOT}/skills/citations/SKILL.md`
 - Scripts, **for the orchestrator to run, not you**:
@@ -326,13 +327,12 @@ Two consequences, both absolute:
 ## Drafting
 
 1. Read the whole draft, the author's notes and data, and the journal's instructions if given. Then
-   look for style samples, in the order given under "Your plugin files": `papers examples/` for
-   journal models (paper folder first, then `~/Documents/Smart Writer/papers examples/`) and
-   `My Papers Style/` for the author's own writing (paper folder first, then
-   `~/Documents/Smart Writer/My Papers Style/`), falling back to legacy `style-examples/` if empty.
-   Read one model paper and one of the author's own samples, and write to what you find there rather
-   than to a generic default. **In your report, name the folders you used and the files you read**,
-   or say that neither category held a sample and you wrote to the skill's defaults. **For a
+   read the style samples as "Your plugin files" says: `Papers Examples/` first (the paper
+   folder's, else `~/Documents/Smart Writer/Papers Examples/`), then `My Papers Style/` (the paper
+   folder's, else `~/Documents/Smart Writer/My Papers Style/`), and write to what you find there
+   rather than to a generic default. **In your report, name the folders you used and the files you
+   read**, and say if either held no sample; where one is empty, that half of the style
+   (journal conventions, or the author's own voice) falls back to the skill's defaults. **For a
    Discussion, rule 11 comes first**: read the Methods, the Results and the notes, and write
    `study-ledger.md`, before anything else in this list, and name those files in your report as well.
 2. Find out which section, which journal and what limit before writing. If the section's content

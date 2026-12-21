@@ -32,6 +32,43 @@ the absolute-claim check; the half about the author's own data is still open.
   Results and Discussion sentences and ask whether the numbers carry them. It can only point at a
   sentence; a human judges it.
 
+## 0.5.0 — two style folders, read in order
+
+The writer's style samples now live in exactly two folders under `~/Documents/Smart Writer/`, and
+it reads them in a fixed order:
+
+1. **`Papers Examples/`** — published papers by other authors, the journal models. Read first.
+2. **`My Papers Style/`** — the author's own past writing. Read second.
+
+Numbered 0.5.0 and not 0.4.1 because it changes where samples are read from: anything left in an
+old `style-examples/` folder stops being read.
+
+What changed:
+
+- **The writer read too little.** Before, it read one file from each folder. It now reads every
+  sample in each folder, or the first three alphabetically if a folder holds more. A paper kept as
+  both a text file and a PDF counts once, and the text version is read.
+- **`papers examples/` is now `Papers Examples/`.** The session-start hook renames an existing
+  folder in place, files and all, and replaces the starter README it wrote earlier. A README the
+  author edited is left alone.
+- **`style-examples/` is no longer read at all.** Its fallback read only files named `model-…` or
+  `mine-…`, so samples saved there under any other name were silently skipped, and the writer
+  drafted with no samples. If that folder still holds anything but its README, the hook now says so
+  at each session start, naming the two folders to move the files into.
+- The plugin's own pointer folder is renamed to match, and `.gitignore` keeps both folders out of a
+  commit whatever their capitals, plus the old names.
+
+Tested: the hook on a copy of a real folder (renamed, README replaced, reminder shown), on an
+edited README (kept), on a fresh machine (both folders created) and on an old folder holding only
+its README (no reminder). The writer's new instructions, followed by a test agent on an invented
+study with two journal models in `Papers Examples/` and an empty `My Papers Style/`: it checked the
+paper folder, then read both models in full from `Papers Examples/`, then checked
+`My Papers Style/` and reported it empty.
+The installed 0.4.0 writer also reached the folders, which confirms they can be read from outside
+the paper folder. The tester's notes on unclear wording (which folder "the personal folder" meant,
+the sort order for "first three", what counts as a sample, and what to report when one folder is
+empty) are fixed in the same release.
+
 ## 0.4.0 — a humanizer skill
 
 Adds `skills/humanizer/`, a skill that rewrites stiff or AI-sounding text so it reads as a careful

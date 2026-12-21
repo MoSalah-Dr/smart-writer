@@ -128,18 +128,23 @@ rounds. You can also run any single step by asking for it by name.
 On first session start, the plugin automatically creates two folders under `~/Documents/Smart Writer/`
 (on Windows, `C:\Users\<you>\Documents\Smart Writer\`), once — not per paper:
 
-- **`papers examples/`** — three to five published Q1 papers from your field whose prose and journal
-  style you admire.
+- **`Papers Examples/`** — three to five published papers by other authors, Q1 papers from your
+  field whose prose and journal style you admire.
 - **`My Papers Style/`** — two or three samples of your own past writing (papers, thesis chapters,
   grants) so the writer matches your personal voice.
 
-The writer reads one from each for rhythm, structure and voice, and never copies wording. Until you
-add files, it writes to the plugin's defaults. For a paper aimed at a different journal, a
-`papers examples/` or `My Papers Style/` folder inside that paper's folder takes over for that paper
-alone. (Legacy `style-examples/` folders are still read as a fallback.)
+The writer reads `Papers Examples/` first, then `My Papers Style/`, for rhythm, structure and voice,
+and never copies wording. Until you add files, it writes to the plugin's defaults. For a paper aimed
+at a different journal, a `Papers Examples/` or `My Papers Style/` folder inside that paper's folder
+takes over for that paper alone.
+
+No other folder is read. Before 0.5.0 the first folder was called `papers examples/`; the plugin
+renames it for you at the next session start. An old `style-examples/` folder is no longer read at
+all: move papers by other authors into `Papers Examples/` and your own writing into
+`My Papers Style/`. Until you do, the plugin reminds you at each session start.
 
 Those folders sit outside the plugin on purpose: every plugin update installs a fresh copy, so
-anything put inside the plugin's own `papers examples/` folder stops being read at the next update.
+anything put inside the plugin's own `Papers Examples/` folder stops being read at the next update.
 Before 0.2.8 this README said to put them there. If you did, move them.
 
 Before it drafts, the writer writes `story-spine.md` in the paper folder: the punchline in words, the

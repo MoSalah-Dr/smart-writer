@@ -5,9 +5,12 @@ Three events, all wired in hooks.json:
 
   SessionStart
       Ensures the author's two personal style folders exist outside the plugin:
-        - ~/Documents/Smart Writer/papers examples/   (Q1 journal model papers)
-        - ~/Documents/Smart Writer/My Papers Style/   (the author's own past writing)
-      Each receives a starter README.md guide if none exists. Never overwrites existing files.
+        - ~/Documents/Smart Writer/Papers Examples/   (papers by other authors; read first)
+        - ~/Documents/Smart Writer/My Papers Style/   (the author's own past writing; read second)
+      Each receives a starter README.md guide if none exists. A README this hook wrote in an
+      earlier version is brought up to date; any other file is never touched. A folder an earlier
+      version created as "papers examples" is renamed to "Papers Examples". If an old
+      "style-examples" folder still holds samples, which the writer no longer reads, says so.
 
   PostToolUse (Edit / Write / MultiEdit)
       When Claude has just edited something that looks like a manuscript draft, run style_lint.py
@@ -138,7 +141,46 @@ def looks_like_a_draft(path):
         return None
 
 
-PAPERS_EXAMPLES_README = """# Smart Writer — Papers Examples (Journal Models)
+PAPERS_EXAMPLES = "Papers Examples"
+MY_PAPERS_STYLE = "My Papers Style"
+
+PAPERS_EXAMPLES_README = """# Smart Writer — Papers Examples (journal models)
+
+Place 3 to 5 published papers by **other authors** here: Q1 papers from your field whose prose,
+structure and journal style you admire. The `writer` agent reads this folder first, before
+`My Papers Style/`, for rhythm, section moves and field conventions — **patterns only, never
+copying wording**.
+
+Tips:
+- Markdown (`.md`) or plain text (`.txt`) works best. PDFs convert badly: if you have both
+  versions of a paper, the writer reads the text one.
+- Put **your own** past papers and writing samples in the sibling `My Papers Style/` folder.
+- This folder lives outside the plugin, so plugin updates never delete your files.
+- To override journal models for one specific manuscript, place a `Papers Examples/` folder
+  inside that paper's folder instead.
+"""
+
+MY_PAPERS_STYLE_README = """# Smart Writer — My Papers Style (your own voice)
+
+Place 2 to 3 samples of **your own writing** here (past papers, thesis chapters, grant sections)
+so the `writer` agent matches your personal scientific voice — sentence length, hedging strength,
+active vs. passive preferences, UK/US spelling, and terminology habits (**patterns only, never
+copying wording**). The writer reads this folder after `Papers Examples/`.
+
+Tips:
+- Markdown (`.md`) or plain text (`.txt`) works best.
+- If a sample was co-authored, note that at the top of the file so the writer knows which style
+  habits are yours.
+- Put published papers by other authors in the sibling `Papers Examples/` folder.
+- This folder lives outside the plugin, so plugin updates never delete your files.
+- To override personal style samples for one specific manuscript, place a `My Papers Style/`
+  folder inside that paper's folder instead.
+"""
+
+# The READMEs this hook wrote before 0.5.0, kept only to recognise them: a README that still
+# matches one of these word for word was never edited by the author, so it may be replaced.
+OLD_READMES = {
+    PAPERS_EXAMPLES: ("""# Smart Writer — Papers Examples (Journal Models)
 
 Place 3 to 5 published Q1 papers from your field here whose prose, structure, and journal style
 you admire. The `writer` agent reads them for rhythm, section moves, and field conventions —
@@ -151,9 +193,8 @@ Tips:
 - This folder lives outside the plugin, so plugin updates never delete your files.
 - To override journal models for one specific manuscript, place a `papers examples/` folder
   inside that paper's folder instead.
-"""
-
-MY_PAPERS_STYLE_README = """# Smart Writer — My Papers Style (Your Personal Voice)
+""",),
+    MY_PAPERS_STYLE: ("""# Smart Writer — My Papers Style (Your Personal Voice)
 
 Place 2 to 3 samples of **your own writing** here (past papers, thesis chapters, grant sections)
 so the `writer` agent matches your personal scientific voice — sentence length, hedging strength,
@@ -168,26 +209,59 @@ Tips:
 - This folder lives outside the plugin, so plugin updates never delete your files.
 - To override personal style samples for one specific manuscript, place a `My Papers Style/`
   folder inside that paper's folder instead.
-"""
+""",),
+}
+
+
+def read_text(path):
+    try:
+        with open(path, "r", encoding="utf-8", newline="") as handle:
+            return handle.read().replace("\r\n", "\n")
+    except Exception:
+        return None
 
 
 def on_session_start(event):
     base = os.environ.get("SMART_WRITER_BASE_DIR") or os.path.join(
         os.path.expanduser("~"), "Documents", "Smart Writer"
     )
+
+    # Before 0.5.0 the first folder was "papers examples". Give it its new capitals, files and
+    # all. Compare exact names: on Windows and macOS os.path.isdir ignores case, so it would say
+    # the new folder already exists. If both names exist (a case-sensitive disk), leave both.
+    try:
+        names = os.listdir(base) if os.path.isdir(base) else []
+        if PAPERS_EXAMPLES not in names and "papers examples" in names:
+            os.rename(os.path.join(base, "papers examples"), os.path.join(base, PAPERS_EXAMPLES))
+    except Exception as exc:
+        grumble("could not rename the papers examples folder", exc)
+
     for folder_name, readme_text in (
-        ("papers examples", PAPERS_EXAMPLES_README),
-        ("My Papers Style", MY_PAPERS_STYLE_README),
+        (PAPERS_EXAMPLES, PAPERS_EXAMPLES_README),
+        (MY_PAPERS_STYLE, MY_PAPERS_STYLE_README),
     ):
         target = os.path.join(base, folder_name)
         try:
             os.makedirs(target, exist_ok=True)
             readme_path = os.path.join(target, "README.md")
-            if not os.path.exists(readme_path):
+            if not os.path.exists(readme_path) or \
+                    read_text(readme_path) in OLD_READMES[folder_name]:
                 with open(readme_path, "w", encoding="utf-8") as handle:
                     handle.write(readme_text)
         except Exception as exc:
             grumble("could not initialize %s folder" % folder_name, exc)
+
+    # The writer stopped reading "style-examples" in 0.5.0. Samples left there would be silently
+    # ignored, so say so at each session start until they are moved.
+    legacy = os.path.join(base, "style-examples")
+    try:
+        if os.path.isdir(legacy) and any(
+                name.lower() != "readme.md" for name in os.listdir(legacy)):
+            print("smart-writer: %s still holds style samples, but the writer no longer reads that "
+                  "folder. Move papers by other authors into %s and the author's own writing into "
+                  "%s, beside it." % (legacy, PAPERS_EXAMPLES + os.sep, MY_PAPERS_STYLE + os.sep))
+    except Exception as exc:
+        grumble("could not check the style-examples folder", exc)
 
 
 def on_edit(event):
