@@ -54,6 +54,27 @@ debatable case under a second rule: an abbreviation used before its definition a
 after it, which the Claude Code version flagged under the first rule only. Both readings fit the
 rules.
 
+The whole `new-paper` pipeline was also run live in Antigravity on this version, from an invented
+study's notes and an approved spine, asking for an Introduction and a Results section. The author
+approved each command the agent asked to run. It took about 55 minutes and two rounds:
+
+- Round 1: the `writer` drafted both sections and left markers for what the notes lacked; the
+  scripts ran; `citation-finder` searched PubMed and built eight references with `fetch_bib.py`;
+  `citation-verifier` got no FAIL from `verify_refs.py`, read every cited source in full text, rated
+  five citations as only partly supporting their sentence and nominated one sentence for
+  `DISPUTED`; the `reviewer` sent each issue to the writer, the citation layer or the author.
+- Round 2: the orchestrator saved `draft.previous.md` and put the `DISPUTED` marker under the
+  sentence without rewording it; the `writer` fixed only its own items; `citation-finder` replaced
+  the weakest sources; the verifier read a correction published for one of the new ones. The
+  `reviewer` then judged that every remaining issue was the author's and handed back without a
+  third round.
+
+Checked by hand afterwards: the draft was not changed after the citation step, so the verifier and
+reviewer did not edit it; every citation key had a `.bib` entry; no sentence opened with an
+abbreviation; the reviewer recomputed a p-value from the means and SDs and flagged one that did not
+fit them, which was right, since the test numbers were invented. Not covered by this run: a
+Discussion, and the `.docx` export.
+
 ## 0.3.0-gemini.4 — two style folders, read in order, and no sentence opens with an abbreviation
 
 The Gemini edition gets two changes from the Claude Code edition, the style folders of Smart Writer
