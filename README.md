@@ -22,7 +22,7 @@ Every BibTeX entry is fetched from PubMed and Crossref by script (`fetch_bib.py`
 
 - **Native Antigravity manifest & layout:** root `plugin.json`, root `hooks.json`, always-on guardrails in `rules/AGENTS.md`, and `commands/new-paper.md` converted into the `skills/new-paper/SKILL.md` orchestrator skill.
 - **Native Antigravity lifecycle hooks (`hooks.json` + `hooks/pipeline_hook.py`):**
-  - `SessionStart` automatically creates `~/Documents/Smart Writer/papers examples/` (for Q1 journal model papers) and `~/Documents/Smart Writer/My Papers Style/` (for your own past writing), each with a starter `README.md`, if they do not exist yet.
+  - `SessionStart` automatically creates `~/Documents/Smart Writer/Papers Examples/` (for papers by other authors, the journal models) and `~/Documents/Smart Writer/My Papers Style/` (for your own past writing), each with a starter `README.md`, if they do not exist yet. It renames a `papers examples/` folder from an earlier version to `Papers Examples/`, files and all.
   - `PostToolUse` (`edit_file|write_file`) automatically runs `style_lint.py` on manuscript drafts (skipping plugin trees and report files) and counts unresolved markers, emitting strict protojson (`{}`).
   - `PreInvocation` relays the one-shot lint and marker summary via `injectSteps` (`systemMessage`) cleanly without clobbering tool results or looping.
   - `Stop` always fails open (`{"decision": "allow"}`) so it never blocks a session.
@@ -57,10 +57,10 @@ Then ask Antigravity:
 > Run the Smart Writer `new-paper` pipeline on `path/to/paper-folder` to draft the Introduction for *British Journal of Pharmacology* (limit 4500 words).
 
 On first session start, the plugin automatically creates two folders under `~/Documents/Smart Writer/` (Windows: `C:\Users\<you>\Documents\Smart Writer\`), each with a starter guide:
-- **`papers examples/`** — drop 3–5 published Q1 journal papers from your field whose prose and structure you admire.
+- **`Papers Examples/`** — drop 3–5 published Q1 papers by other authors, from your field, whose prose and structure you admire.
 - **`My Papers Style/`** — drop 2–3 samples of your own past writing (papers, thesis chapters, grants) so `writer` learns your personal voice.
 
-To override either category for one specific manuscript targeting a different journal, place a `papers examples/` or `My Papers Style/` folder inside `<paper-folder>/`.
+The orchestrator passes the `writer` the samples in `Papers Examples/` first, then those in `My Papers Style/`. To override either category for one specific manuscript targeting a different journal, place a `Papers Examples/` or `My Papers Style/` folder inside `<paper-folder>/`. No other folder is read: an old `style-examples/` folder is ignored, so move its files into these two.
 
 ## The markers
 

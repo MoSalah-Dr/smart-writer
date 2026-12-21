@@ -23,7 +23,7 @@ metadata:
 > - **Keep scientific verb consistency (Rule 7):** do not rotate verbs for the same measurement in
 >   Results, and never weaken or strengthen causal claims, doses, routes, species, or control gaps.
 > - **Stay in biomedical journal register:** skip casual/personal voice tips (slang, jokes, rants,
->   first-person chat tone) and match the author's `papers examples/` and `My Papers Style/` samples.
+>   first-person chat tone) and match the author's `Papers Examples/` and `My Papers Style/` samples.
 
 Rewrite English prose so it sounds like the person who wrote it without changing what they mean. Judge each edit by what it does for the reader. Don't aim for a target word count unless the user or format sets a length limit.
 

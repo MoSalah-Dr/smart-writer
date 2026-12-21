@@ -32,6 +32,48 @@ the absolute-claim check; the half about the author's own data is still open.
   Results and Discussion sentences and ask whether the numbers carry them. It can only point at a
   sentence; a human judges it.
 
+## 0.3.0-gemini.4 — two style folders, read in order, and no sentence opens with an abbreviation
+
+The Gemini edition gets two changes from the Claude Code edition, the style folders of Smart Writer
+0.5.0 and the abbreviation rule of 0.5.1, and nothing else from main: its base stays 0.3.0.
+
+**No sentence opens with an abbreviation.** An abbreviation is still defined at first use and then
+used on its own, but at the start of a sentence the term is written in full (*Alanine
+aminotransferase rose…*, not *ALT rose…*). The skill file is the same as main's, so the rule was
+tested there: the Claude Code `writer` drafted a Results section from invented notes with six
+abbreviations, and no sentence opened with one; each sentence that began with a recurring term
+wrote it in full.
+
+**Two style folders.**
+
+Style samples now live in exactly two folders under `~/Documents/Smart Writer/`, read in a fixed
+order:
+
+1. **`Papers Examples/`** — published papers by other authors, the journal models. Read first.
+2. **`My Papers Style/`** — the author's own past writing. Read second.
+
+- **The orchestrator passes the samples in that order.** The `writer` has `read_file` and no way to
+  list a folder, so `new-paper` and `rules/AGENTS.md` list each folder and pass the exact paths,
+  `Papers Examples/` first: every sample, or the first three alphabetically, and only the text
+  version of a paper kept as both text and PDF. Before, the writer was asked to read one file from
+  each folder.
+- **`papers examples/` is now `Papers Examples/`.** The session-start hook renames an existing
+  folder in place, files and all, and replaces the starter README it wrote earlier. A README the
+  author edited is left alone.
+- **`style-examples/` is no longer read at all.** Its fallback read only `model-…` and `mine-…`
+  files, so samples saved there under any other name were silently skipped. If that folder still
+  holds anything but its README, the hook queues a notice that `PreInvocation` relays once, and the
+  orchestrator tells the author where to move the files.
+- The `writer` now says so when a passed path cannot be read, instead of treating the folder as
+  empty.
+- The plugin's own pointer folder is renamed to match, `scripts/check_sync.py` lists it under its
+  new name, and `.gitignore` matches main.
+
+Tested: the hook on a folder made by the previous version (renamed, both READMEs replaced, output
+still `{}`, the `style-examples` notice relayed by `PreInvocation` once and then not again) and on
+a fresh machine (both folders created). Not yet tested: a live run in Antigravity, so it is not
+confirmed that the Gemini `writer` reads the samples it is passed.
+
 ## 0.3.0 — a Discussion is built from your own Methods and Results
 
 Numbered 0.3.0 and not 0.2.10 because it adds a capability, the study ledger, and changes what the

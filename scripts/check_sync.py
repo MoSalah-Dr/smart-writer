@@ -45,7 +45,7 @@ ADAPTED_FILES = {
     "agents/reviewer.md",
     "hooks/pipeline_hook.py",
     "skills/citations/SKILL.md",
-    "skills/academic-writing/references/papers examples/README.md",
+    "skills/academic-writing/references/Papers Examples/README.md",
 }
 
 # Allowed top-level fields in Antigravity plugin.json.

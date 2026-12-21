@@ -49,7 +49,7 @@ Inspect `<paper folder>`:
 - Create the folder if it does not exist.
 - If no draft exists, create `draft.md` with YAML `title` front-matter and empty `# Introduction`, `# Methods`, `# Results`, `# Discussion`, and `# References` headings.
 - If no `notes.md` exists, create it and ask the author to place their rough notes and data there (the `writer` takes facts exclusively from `notes.md`, data, and the existing draft).
-- Optionally note to the author that journal model papers belong in `~/Documents/Smart Writer/papers examples/` and their own writing samples belong in `~/Documents/Smart Writer/My Papers Style/` (both auto-created on session start; per-paper overrides go in `<paper folder>/papers examples/` and `<paper folder>/My Papers Style/`).
+- Optionally note to the author that papers by other authors (journal models) belong in `~/Documents/Smart Writer/Papers Examples/` and their own writing samples belong in `~/Documents/Smart Writer/My Papers Style/` (both auto-created on session start; per-paper overrides go in `<paper folder>/Papers Examples/` and `<paper folder>/My Papers Style/`).
 - **Never overwrite an existing file.**
 
 Ask the author **once** for any missing run parameters (and nothing more): which section to draft/revise, target journal, and word limit. Then stop asking and run Step 1.
@@ -67,13 +67,15 @@ If a later fix round changes what the manuscript claims (e.g., removing an unsup
 
 ## Step 1b — Draft or revise (`writer`)
 
-**First, discover and pass the style-sample paths.** Because `writer` intentionally has `read_file` without a shell or directory-listing tool, it cannot list directories on its own. Before invoking `writer`, list all non-`README.md` files (preferring `.md`/`.txt`) in:
-1. **Journal models (`papers examples/`):** `<paper folder>/papers examples/` first; if empty/absent, check `~/Documents/Smart Writer/papers examples/` (Windows: `%USERPROFILE%\Documents\Smart Writer\papers examples\`; note that checking `%USERPROFILE%\Documents` may need `BypassSandbox: true` on Windows). Legacy fallback if both are empty: `style-examples/`.
-2. **Author's own writing (`My Papers Style/`):** `<paper folder>/My Papers Style/` first; if empty/absent, check `~/Documents/Smart Writer/My Papers Style/` (Windows: `%USERPROFILE%\Documents\Smart Writer\My Papers Style\`). Legacy fallback if both are empty: `style-examples/`.
+**First, discover and pass the style-sample paths, `Papers Examples/` first.** Because `writer` intentionally has `read_file` without a shell or directory-listing tool, it cannot list directories on its own. Before invoking `writer`, list the sample files (`.md`, `.txt` or `.pdf` directly in the folder, not `README.md`; where a paper has both a text and a `.pdf` version, pass only the text one) in this order:
+1. **Journal models (`Papers Examples/`), papers by other authors:** `<paper folder>/Papers Examples/` if it holds any sample; otherwise `~/Documents/Smart Writer/Papers Examples/` (Windows: `%USERPROFILE%\Documents\Smart Writer\Papers Examples\`; note that checking `%USERPROFILE%\Documents` may need `BypassSandbox: true` on Windows).
+2. **Author's own writing (`My Papers Style/`):** `<paper folder>/My Papers Style/` if it holds any sample; otherwise `~/Documents/Smart Writer/My Papers Style/` (Windows: `%USERPROFILE%\Documents\Smart Writer\My Papers Style\`).
 
-Include the **exact absolute file paths** for both categories in the `writer` prompt (or explicitly state `"none found"` for any empty folder) so `writer` reads at least one file from each via `read_file` before writing prose.
+If a folder is not found under its exact name, look for the same name in other capitals (an older version created `papers examples`). No other folder holds samples: if `~/Documents/Smart Writer/style-examples/` still holds files, tell the author it is no longer read and that papers by other authors go in `Papers Examples/` and their own writing in `My Papers Style/`, and do not pass those files.
 
-Once `story-spine.md` is approved, invoke `writer` (`Model: "pro"`) with `<PLUGIN_ROOT>`, `<paper folder>`, the discovered `papers examples/` and `My Papers Style/` file paths, section, journal, word limit, and whether this is:
+Include the **exact absolute file paths** in the `writer` prompt, `Papers Examples/` first and `My Papers Style/` second, at most three per folder (the first three alphabetically, ignoring capitals), or explicitly state `"none found"` for an empty folder, so `writer` reads them via `read_file` before writing prose.
+
+Once `story-spine.md` is approved, invoke `writer` (`Model: "pro"`) with `<PLUGIN_ROOT>`, `<paper folder>`, the discovered `Papers Examples/` and `My Papers Style/` file paths, section, journal, word limit, and whether this is:
 - a **first draft** from `notes.md`, or
 - a **fix round** addressing selected items from `review.md`.
 
