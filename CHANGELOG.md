@@ -45,7 +45,14 @@ opening a sentence, in the title, or used in the abstract without being expanded
 
 Tested: the Claude Code version, which has the same rules, on an invented draft with five planted
 mistakes (all five found, nothing correct flagged) and on a draft the `writer` produced (no problem
-reported, which matched a check by hand). Not yet tested: a live run in Antigravity.
+reported, which matched a check by hand).
+
+Tested live in Antigravity after release, on the same draft with five planted mistakes: asked in
+plain words to check the abbreviations, the main agent delegated to `abbreviation-checker` on its
+own, which found all five, flagged nothing correct, and changed no file. It also flagged the
+debatable case under a second rule: an abbreviation used before its definition and never used
+after it, which the Claude Code version flagged under the first rule only. Both readings fit the
+rules.
 
 ## 0.3.0-gemini.4 — two style folders, read in order, and no sentence opens with an abbreviation
 
