@@ -72,8 +72,30 @@ approved each command the agent asked to run. It took about 55 minutes and two r
 Checked by hand afterwards: the draft was not changed after the citation step, so the verifier and
 reviewer did not edit it; every citation key had a `.bib` entry; no sentence opened with an
 abbreviation; the reviewer recomputed a p-value from the means and SDs and flagged one that did not
-fit them, which was right, since the test numbers were invented. Not covered by this run: a
-Discussion, and the `.docx` export.
+fit them, which was right, since the test numbers were invented.
+
+A second live run then asked for a Methods and a Discussion, starting from a copy of the folder the
+first run left. It took about 90 minutes and stopped at the three-round cap. The `writer` drafted
+the Methods first and built `study-ledger.md` before any Discussion prose, as the rules require; the
+ledger lists every design detail with where it came from and marks what the notes never stated. The
+Discussion ran to 51 sentences and 23 references, all built by `fetch_bib.py`. Every comparison
+named a real study and said how it differed from this one in species, dose, route, sex or timing.
+Rule 8 held throughout: the wording stayed partial, and nothing was said to have returned to
+control. The limitations covered what the markers alone cannot show without histology, and what
+missing randomisation and blinding do to an effect estimate.
+
+The clearest sign the audit works: `citation-verifier` put five `DISPUTED` markers on Discussion
+sentences whose source did not say quite what the sentence said, including one on a sentence about
+blinding whose own cited paper had found no overall effect of blinding.
+
+Two things worth knowing from that run. In round 3 the verifier could not re-read its sources,
+because an approval prompt for the network step timed out after 60 seconds; it reported all 25
+citations as unverified for that round and refused to carry its earlier ratings over, which is the
+right behaviour, and left round 2's audit as the current one. And to fetch sources it wrote itself a
+script in its own scratch folder rather than using one of the plugin's three; not wrong, but not
+foreseen either. Checked by hand: 23 keys cited and 23 entries in the `.bib`, no sentence opening
+with an abbreviation, and no edit to the draft after the citation step. Still not covered: the
+`.docx` export.
 
 ## 0.3.0-gemini.4 — two style folders, read in order, and no sentence opens with an abbreviation
 
