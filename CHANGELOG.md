@@ -93,8 +93,16 @@ order:
 
 Tested: the hook on a folder made by the previous version (renamed, both READMEs replaced, output
 still `{}`, the `style-examples` notice relayed by `PreInvocation` once and then not again) and on
-a fresh machine (both folders created). Not yet tested: a live run in Antigravity, so it is not
-confirmed that the Gemini `writer` reads the samples it is passed.
+a fresh machine (both folders created).
+
+Tested live in Antigravity after release, by drafting a Results section from an invented study's
+notes and an approved spine. The main agent listed both folders (after the author approved the
+listing command), passed the two `Papers Examples/` samples by exact path, and said that
+`My Papers Style/` held only its README. The `writer`'s own log shows it read both samples in full
+before drafting, then revised once after the lint hook flagged the rhythm, ending at no flags. Every
+number in the draft came from the notes or was a difference between two of them, worked out
+correctly; nothing missing from the notes was made up: four `AUTHOR-INPUT` markers ask for it. No
+sentence opened with an abbreviation.
 
 ## 0.3.0 — a Discussion is built from your own Methods and Results
 
