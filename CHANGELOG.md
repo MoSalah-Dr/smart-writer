@@ -32,6 +32,18 @@ the absolute-claim check; the half about the author's own data is still open.
   Results and Discussion sentences and ask whether the numbers carry them. It can only point at a
   sentence; a human judges it.
 
+## 0.5.1 — no sentence opens with an abbreviation
+
+The abbreviation rule in the academic-writing skill gains one exception. An abbreviation is still
+defined at first use and then used on its own, but a sentence never opens with one: at the start of
+a sentence the term is written in full (*Alanine aminotransferase rose…*, not *ALT rose…*).
+Mid-sentence, the abbreviation alone is used, as before.
+
+Tested: a test agent followed the skill to draft a Results paragraph from invented notes in which
+three abbreviated terms each recurred, some at the start of a sentence. No sentence opened with an
+abbreviation; the two that began with a recurring term wrote it in full, and every mid-sentence
+use was the abbreviation alone.
+
 ## 0.5.0 — two style folders, read in order
 
 The writer's style samples now live in exactly two folders under `~/Documents/Smart Writer/`, and

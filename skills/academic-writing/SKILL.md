@@ -185,7 +185,9 @@ whole draft.
 - One idea per paragraph, signalled by its first sentence. Prefer short sentences to semicolons.
 - Active voice where it is clearer ("We measured"), passive where the actor is irrelevant
   ("Sections were stained"). Follow the journal if it has a rule.
-- Define each abbreviation at first use, then use it. Fewer than about ten in total; none in the
+- Define each abbreviation at first use, then use only the abbreviation, **except at the start of
+  a sentence**: a sentence never opens with an abbreviation, so there the term is written in full
+  (*Alanine aminotransferase rose…*, not *ALT rose…*). Fewer than about ten in total; none in the
   title; expand them again in the abstract.
 
 ## Voice and rhythm
