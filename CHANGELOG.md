@@ -32,6 +32,21 @@ the absolute-claim check; the half about the author's own data is still open.
   Results and Discussion sentences and ask whether the numbers carry them. It can only point at a
   sentence; a human judges it.
 
+## 0.3.0-gemini.5 — an abbreviation checker
+
+The Gemini edition gets the `abbreviation-checker` agent from Smart Writer 0.6.0 (Claude Code
+edition), and nothing else from main: its base stays 0.3.0.
+
+A read-only agent that checks a draft's abbreviations against the academic-writing skill's rules
+and lists every one used before it is defined, defined twice, defined and never used again,
+opening a sentence, in the title, or used in the abstract without being expanded there. It has
+`read_file` only, so the orchestrator passes the draft's exact path. It is not part of the
+`new-paper` pipeline: `rules/AGENTS.md` delegates to it when the author asks.
+
+Tested: the Claude Code version, which has the same rules, on an invented draft with five planted
+mistakes (all five found, nothing correct flagged) and on a draft the `writer` produced (no problem
+reported, which matched a check by hand). Not yet tested: a live run in Antigravity.
+
 ## 0.3.0-gemini.4 — two style folders, read in order, and no sentence opens with an abbreviation
 
 The Gemini edition gets two changes from the Claude Code edition, the style folders of Smart Writer

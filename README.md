@@ -16,6 +16,7 @@ Every BibTeX entry is fetched from PubMed and Crossref by script (`fetch_bib.py`
 | Source claims | `citation-finder` | `flash` (initial) / `pro` (fix rounds) | Shell + `fetch_bib.py` | `[@Key]` markers, `references.bib`, `citation-log.md`, `changes-for-approval.md` |
 | Audit references | `citation-verifier` | `pro` | **Read-only** (no `edit_file`/`write_file`) | `verify-report.md`, `citation-review.md` |
 | Q1 peer review | `reviewer` | `pro` / `inherit` | **Read-only** (no `edit_file`/`write_file`) | `review.md` (MAJOR / MINOR + DISPUTED nominations) |
+| Check abbreviations (on request) | `abbreviation-checker` | `flash` | **Read-only** (`read_file` only) | A table of every abbreviation that breaks a rule, and where |
 | Format `.docx` | `format_refs.py` + Pandoc | Local Python (sandboxed) | Offline | `.docx` in Vancouver, APA, AMA, or Elsevier Harvard |
 
 ## What changed for Gemini & Antigravity

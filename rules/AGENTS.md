@@ -8,6 +8,7 @@ These non-negotiable rules apply whenever working on a biomedical or pharmacolog
    - Finding & inserting citations -> delegate to `citation-finder` (`Model: "flash"` for initial pass; `"pro"` for fix passes).
    - Auditing citations -> delegate to read-only `citation-verifier` (`Model: "pro"`).
    - Q1 peer review -> delegate to read-only `reviewer` (`Model: "pro"` or `"inherit"`).
+   - Checking abbreviations, when the author asks -> delegate to read-only `abbreviation-checker` (`Model: "flash"`), passing the draft's exact absolute path. It is not a pipeline step.
 3. **Never clear author-owned markers.** Only the author clears `⚠️ AUTHOR-INPUT`, `⚠️ NO-SOURCE`, and `⚠️ DISPUTED`. Never remove a `⚠️ DISPUTED` marker or quietly reword the sentence beneath it to make it look stale.
 4. **Read reports from disk.** Always base orchestration decisions on the files written beside the draft (`story-spine.md`, `study-ledger.md`, `style-report.md`, `verify-report.md`, `citation-review.md`, `changes-for-approval.md`, `review.md`), never solely on a subagent's closing reply.
 5. **Stop at the story spine.** Never draft manuscript prose until the author explicitly approves `story-spine.md`.

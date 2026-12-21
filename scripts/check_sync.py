@@ -43,6 +43,7 @@ ADAPTED_FILES = {
     "agents/citation-finder.md",
     "agents/citation-verifier.md",
     "agents/reviewer.md",
+    "agents/abbreviation-checker.md",
     "hooks/pipeline_hook.py",
     "skills/citations/SKILL.md",
     "skills/academic-writing/references/Papers Examples/README.md",
