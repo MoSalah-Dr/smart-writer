@@ -1,0 +1,32 @@
+{
+  "name": "smart-writer",
+  "version": "0.7.1",
+  "description": "Draft, cite, verify and review biomedical and pharmacology manuscripts. No reference metadata is ever written from memory: a script fetches it from PubMed and Crossref, and a separate agent reads each source and judges whether it supports the sentence citing it.",
+  "author": {
+    "name": "Mohamed Salah",
+    "url": "https://github.com/MoSalah-Dr"
+  },
+  "license": "MIT",
+  "homepage": "https://github.com/MoSalah-Dr/smart-writer",
+  "repository": "https://github.com/MoSalah-Dr/smart-writer",
+  "keywords": [
+    "academic-writing",
+    "citations",
+    "pubmed",
+    "crossref",
+    "bibtex",
+    "manuscript",
+    "biomedical",
+    "pharmacology",
+    "arrive"
+  ],
+  "extensions": {
+    "com.openai": {
+      "interface": {
+        "displayName": "Smart Writer",
+        "shortDescription": "Draft, cite and review biomedical papers",
+        "logo": "./assets/icon.png"
+      }
+    }
+  }
+}

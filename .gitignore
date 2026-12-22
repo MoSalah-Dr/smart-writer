@@ -65,3 +65,13 @@ __pycache__/
 *.egg-info/
 .venv/
 venv/
+!plugins/smart-writer/skills/academic-writing/references/Papers Examples/README.md
+section-plan.md
+paragraph-reports/
+review-request.json
+citation-review.json
+verify-report.json
+verdicts.json
+
+*.json.*.bak
+ids.txt
