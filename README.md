@@ -1,6 +1,6 @@
 # Smart Writer for Codex
 
-[التثبيت والاستخدام بالعربي](README-AR.md) · [Claude Code edition](https://github.com/MoSalah-Dr/smart-writer/tree/main) · [Custom GPT edition](https://github.com/MoSalah-Dr/smart-writer/tree/chatgpt-port)
+[التثبيت والاستخدام بالعربي](README-AR.md) · [Claude Code edition](https://github.com/MoSalah-Dr/smart-writer/tree/main)
 
 This branch ports Smart Writer 0.7.1 (ce27ef8) to the local Codex CLI. It includes five custom agent roles, a marketplace plugin, three lifecycle hooks, five skills, the paragraph workflow, six original Python utilities and four journal styles. The parent Codex session coordinates each run. See the [file-by-file comparison and test results](docs/CODEX-PORT.md).
 
