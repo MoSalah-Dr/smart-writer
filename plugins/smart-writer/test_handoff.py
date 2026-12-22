@@ -1,4 +1,8 @@
 import io
+import json
+import subprocess
+import sys
+from workflow import REPORT_HEADINGS
 from pathlib import Path
 import tempfile
 import unittest
@@ -57,3 +61,36 @@ class HandoffTests(unittest.TestCase):
         plan = source_plan(self.paper)
         abstracts(plan,fail)
         self.assertTrue(all('lookup failed' in r['retrieval'] and 'abstract' not in r for r in plan.values()))
+
+    def test_results_revision_cli(self):
+        # Synthetic author decisions and verifier output exercise the complete file handoff.
+        root = Path(__file__).resolve().parent
+        draft = self.paper/'draft.md'
+        draft.write_text('# Results\n\nThe mean was 2.1 [@A].\n\nThe median was 1.5 [@B].\n')
+        def wf(*args, stdin=None, expected=0):
+            command = [sys.executable,root/'workflow.py',self.paper,*args]
+            result = subprocess.run(command, input=stdin, text=True, capture_output=True)
+            self.assertEqual(result.returncode, expected, result.stdout+result.stderr)
+            return result.stdout.strip()
+        self.assertEqual(wf('show','Results','1','3','3'), 'The mean was 2.1 [@A].')
+        wf('approve')
+        wf('show','Results','2','5','5')
+        wf('approve')
+        draft.write_text(draft.read_text().replace('1.5','1.6'))
+        wf('check',expected=2)
+        guard = wf('guard')
+        bundle = json.loads(subprocess.check_output(
+            [sys.executable,root/'handoff.py',self.paper,'sources','--ids','2']))
+        self.assertEqual(list(bundle), ['B'])
+        self.assertEqual(bundle['B']['occurrences'],[2])
+        report = ('\n'.join(REPORT_HEADINGS['verifier']) +
+                  '\nMetadata: not checked in this run (scoped)\n<!-- smart-writer:complete -->')
+        args = ('report','verifier','--guard',guard,'--scope')
+        wf(*args,'results-edit2',stdin=report,expected=2)
+        saved = Path(wf(*args,'results-edit2-p2-r1',stdin=report))
+        self.assertEqual(saved.read_text(),report)
+        self.assertFalse((self.paper/'citation-review.md').exists())
+        self.assertEqual(wf('show','Results','2','5','5'),'The median was 1.6 [@B].')
+        wf('approve')
+        self.assertEqual(wf('check'),'Checks passed')
+        self.assertEqual(wf('check','--guard',wf('guard')),'Checks passed')

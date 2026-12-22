@@ -2,11 +2,11 @@
 
 [التثبيت والاستخدام بالعربي](README-AR.md) · [Claude Code edition](https://github.com/MoSalah-Dr/smart-writer/tree/main)
 
-This branch ports Smart Writer 0.7.1 (ce27ef8) to the local Codex CLI. It includes five custom agent roles, a marketplace plugin, three lifecycle hooks, five skills, the paragraph workflow, six original Python utilities and four journal styles. The parent Codex session coordinates each run. See the [file-by-file comparison and test results](docs/CODEX-PORT.md).
+This branch ports Smart Writer 0.7.1 (ce27ef8) to the local Codex CLI. It includes five custom agent roles, a marketplace plugin, four lifecycle hooks, five skills, the paragraph workflow, six original Python utilities and four journal styles. The parent Codex session coordinates each run. See the [file-by-file comparison and test results](docs/CODEX-PORT.md).
 
 ## Install
 
-Use a current Codex CLI with `codex plugin` and standalone custom agents. Tested with 0.172.0-alpha.2. Install Python 3.11+ as `python` on PATH for the hooks and tests. Pandoc 3 is needed for Word. Sign in to Codex. Fetching and auditing publications requires network access to PubMed, Crossref, DOI and source providers.
+Use a current Codex CLI with `codex plugin` and standalone custom agents. Tested on Linux with Codex CLI 0.179.0. Install Python 3.11+ on PATH. On Linux and macOS the hooks try `python3` then `python`. Windows uses `python`. Where appropriate substitute `python3` in every command below. Pandoc 3 is needed for Word. Sign in to Codex. Fetching and auditing publications requires network access to PubMed, Crossref, DOI and source providers.
 
 ```sh
 git clone --branch codex-port --single-branch https://github.com/MoSalah-Dr/smart-writer.git smart-writer-codex
@@ -17,7 +17,7 @@ codex plugin list
 
 Restart Codex in your **paper directory**. Review the plugin commands under `/hooks` and trust them if appropriate. The installer registers this checkout as a local marketplace, so keep it in place. It also installs five `sw_*.toml` files under `$CODEX_HOME/agents` (default `~/.codex/agents`). Codex discovers standalone roles separately from marketplace skills. For per-project roles use `python install.py --project /path/to/trusted-project` instead. The plugin stays user-wide. Agent-only registration uses `--agents-only`. The installer stops if an installed role has local changes.
 
-To update an unmodified installation from fc1211d, 32bca3c, 0a3a5fa or efb9069, run `git pull --ff-only` and `python install.py` from this checkout, then restart Codex and review `/hooks` again. To uninstall, run `python install.py --remove` before deleting the checkout. Use the original project or agents-only options for either operation. Keep manuscripts and writing samples outside this repository.
+To update an unmodified installation from fc1211d, 32bca3c, 0a3a5fa, efb9069, 72f1937 or 5cc249a, run `git pull --ff-only` and `python install.py` from this checkout, then restart Codex and review `/hooks` again. To uninstall, run `python install.py --remove` before deleting the checkout. Use the original project or agents-only options for either operation. Keep manuscripts and writing samples outside this repository.
 
 ## Use
 
@@ -52,6 +52,8 @@ Only the finder retains the shell among child roles. The parent supplies texts, 
 
 Confirm that your Codex account lists gpt-6.3-astra before using any of the five roles. If a model is unavailable, select a supported model and effort in the corresponding installed TOML and restart Codex. Back up customizations outside the installation and reconcile them when upgrading.
 
+**After installing or upgrading**, restart Codex and review all four Smart Writer commands under `/hooks`. The PreToolUse hook denies `apply_patch` for sw_reviewer, sw_citation_verifier and sw_abbreviation_checker when trusted and given the role name. This does not cover other tools or grant OS isolation. Use a read-only environment for these roles when the hook is unavailable. The parent also checks the paper tree for persistent changes. Use a dedicated folder without symbolic links and keep scratch files outside it.
+
 SessionStart sets up `~/Documents/Smart Writer/Papers Examples` and `My Papers Style`. PostToolUse runs the linter after apply_patch within the working directory. Stop warns about unresolved markers in the most recently edited manuscript directly in that directory. Hooks require a compatible local client and trust. The workflow includes explicit checks for other edit paths.
 
 ## Author decisions
@@ -72,6 +74,6 @@ python -m unittest discover -s plugins/smart-writer -p "test_*.py" -v
 python tests/codex_smoke.py
 ```
 
-The second test uses an isolated Codex home and a loopback Responses fixture. It installs the plugin, checks the namespaced skills, exercises each role through the CLI, checks its instructions, requested model, reasoning effort and shell availability, then removes the installation. No live model quality is assessed. For a live check try the abbreviation skill on “ALT increased. Alanine aminotransferase (ALT) decreased.” Expect first-use and sentence-opening flags without edits.
+The second test uses an isolated Codex home and a loopback Responses fixture. It installs the plugin, checks the namespaced skills, exercises each role through the CLI, checks its instructions, requested model, reasoning effort and shell availability, attempts a real patch per role with a synthetic file in a temporary workspace, then removes the installation. No live model quality is assessed. For a live check try the abbreviation skill on “ALT increased. Alanine aminotransferase (ALT) decreased.” Expect first-use and sentence-opening flags without edits.
 
 Metadata checks compare the first author, including collective names, and fuzzy title variants. Search coverage and full text may be limited. Read the actual evidence. The export gate validates reports against exact draft and bibliography bytes. It cannot authenticate reviewers or judge their conclusions. Resolve all unresolved markers and review the manuscript before submission. See [third-party notices](plugins/smart-writer/THIRD_PARTY_NOTICES.md).
