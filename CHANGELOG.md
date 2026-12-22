@@ -32,6 +32,25 @@ the absolute-claim check; the half about the author's own data is still open.
   Results and Discussion sentences and ask whether the numbers carry them. It can only point at a
   sentence; a human judges it.
 
+## 0.7.1 — a title with a subtitle no longer fails the metadata check
+
+`verify_refs.py` compared an entry's title with Crossref's `title` field alone. Crossref sometimes
+keeps a subtitle in a separate `subtitle` field, so a correct entry whose title has one, and which
+matches PubMed letter for letter, scored about 0.5 against Crossref and was reported as a FAIL.
+Fetching it again writes the same entry, and shortening the title would make it wrong against
+PubMed, so a fix round could not clear it and could spend all three of its rounds trying. It showed
+up in the Discussion test of 0.7.0, where a correct reference failed the section-end check.
+
+- When Crossref has a subtitle, the check now compares the entry with both spellings of the title,
+  the main title alone and "title: subtitle", and uses the better score. PubMed is compared as before.
+- Tested on the paper that exposed it: the full-title entry now passes; the same entry with a wrong
+  title still fails against both sources; an entry carrying only the main title still fails against
+  PubMed, which spells out the full title, as it should. Both real bibliographies from the 0.7.0
+  tests then pass in full, 12 entries and 8, with no FAIL and no WARN.
+- Not changed: `fetch_bib.py` reads Crossref's title the same way when PubMed has no record of the
+  paper, so for a paper that exists only on Crossref the entry it writes can lack its subtitle. That
+  no longer causes a FAIL and it was not touched here.
+
 ## 0.7.0 — a section is drafted a paragraph at a time
 
 **This changes what `/new-paper` does by default.** Every section except the Abstract is now
@@ -174,6 +193,7 @@ not run. The Gemini edition is unchanged and does not have paragraph mode.
   cannot clear it. It is a long-standing defect, not new in this release, and it is not fixed here;
   until it is, read that one FAIL, "title mismatch vs Crossref", on a title with a subtitle as a
   false positive. `fetch_bib.py` reads Crossref's title the same way when PubMed has no record.
+  **Fixed for `verify_refs.py` in 0.7.1.**
 
 ## 0.6.0 — an abbreviation checker
 

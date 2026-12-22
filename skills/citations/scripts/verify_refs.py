@@ -36,7 +36,7 @@ import urllib.parse
 import urllib.request
 from pathlib import Path
 
-USER_AGENT = "smart-writer-plugin/0.7.0 (citation verification script; python-urllib)"
+USER_AGENT = "smart-writer-plugin/0.7.1 (citation verification script; python-urllib)"
 EUTILS = "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/"
 CROSSREF = "https://api.crossref.org/works/"
 DOI_HANDLE = "https://doi.org/api/handles/"
@@ -283,6 +283,14 @@ def check_entry(key, etype, f, net):
         if code == 200 and js:
             m = js.get("message", {})
             cr_title = (m.get("title") or [""])[0]
+            # Crossref may keep a subtitle in its own field, so a correct entry whose title has
+            # one scores about 0.5 against the main title alone. Offer both spellings and let
+            # the comparison take the better one. PubMed is still compared as before: it spells
+            # out the full title, so an entry that carries only the main title is still
+            # reported against PubMed.
+            cr_sub = (m.get("subtitle") or [""])[0]
+            if cr_title and cr_sub and cr_sub.lower() not in cr_title.lower():
+                cr_title = (cr_title, f"{cr_title}: {cr_sub}")
             cr_auth = ""
             for a in m.get("author", []):
                 if a.get("sequence") == "first" or not cr_auth:
@@ -375,8 +383,10 @@ def check_entry(key, etype, f, net):
             r.add("WARN", "no metadata could be retrieved")
         return r
     for src, s_title, s_auth, s_years, s_journals in found:
-        if title and s_title:
-            q = ratio(title, s_title)
+        spellings = [t for t in (s_title if isinstance(s_title, tuple) else (s_title,)) if t]
+        if title and spellings:
+            q = max(ratio(title, t) for t in spellings)
+            s_title = spellings[-1]                  # the fullest spelling, for the message
             if q < TITLE_WARN:
                 r.add("FAIL", f"title mismatch vs {src} ({q:.0%}): \"{delatex(s_title)[:90]}\"")
             elif q < TITLE_OK:
