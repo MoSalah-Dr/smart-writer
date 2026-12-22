@@ -36,7 +36,7 @@ import urllib.parse
 import urllib.request
 from pathlib import Path
 
-USER_AGENT = "smart-writer-plugin/0.7.1 (citation verification script; python-urllib)"
+USER_AGENT = "smart-writer-plugin/0.6.0 (citation verification script; python-urllib)"
 EUTILS = "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/"
 CROSSREF = "https://api.crossref.org/works/"
 DOI_HANDLE = "https://doi.org/api/handles/"
@@ -46,9 +46,6 @@ RETRACT_TYPES = {"retraction", "withdrawal", "removal", "partial_retraction"}
 CONCERN_TYPES = {"expression_of_concern"}
 CORRECTION_TYPES = {"correction", "erratum", "corrigendum", "addendum", "clarification"}
 SEVERITY = {"PASS": 0, "WARN": 1, "FAIL": 2}
-# An HTML entity left in a field: &amp; &lt; &#38; &#x26;. A clean '\&' (TeX's ampersand) never
-# matches, because an entity has no space between the '&' and its ';'.
-ENTITY = re.compile(r"&(?:#\d{1,7}|#[xX][0-9A-Fa-f]{1,6}|[A-Za-z][A-Za-z0-9]{1,31});")
 
 
 # --------------------------------------------------------------------------- bib
@@ -249,15 +246,6 @@ def year_of(parts):
 
 def check_entry(key, etype, f, net):
     r = Result(key)
-    # Metadata that is right but prints wrongly: an entity such as &amp; copied in unchanged. The
-    # url field is skipped, since a query string may legitimately hold '&name;'.
-    for fname, fvalue in f.items():
-        if fname == "url":
-            continue
-        for ent in sorted(set(ENTITY.findall(fvalue or ""))):
-            r.add("WARN", f"leftover HTML entity '{ent}' in the {fname} field; it will print as "
-                          "text. fetch_bib.py now decodes these: remove this entry and fetch its "
-                          "DOI again (the key comes out the same)")
     title = f.get("title", "")
     author = first_author_family(f.get("author", ""))
     year = re.sub(r"\D", "", f.get("year", ""))[:4]
@@ -283,14 +271,6 @@ def check_entry(key, etype, f, net):
         if code == 200 and js:
             m = js.get("message", {})
             cr_title = (m.get("title") or [""])[0]
-            # Crossref may keep a subtitle in its own field, so a correct entry whose title has
-            # one scores about 0.5 against the main title alone. Offer both spellings and let
-            # the comparison take the better one. PubMed is still compared as before: it spells
-            # out the full title, so an entry that carries only the main title is still
-            # reported against PubMed.
-            cr_sub = (m.get("subtitle") or [""])[0]
-            if cr_title and cr_sub and cr_sub.lower() not in cr_title.lower():
-                cr_title = (cr_title, f"{cr_title}: {cr_sub}")
             cr_auth = ""
             for a in m.get("author", []):
                 if a.get("sequence") == "first" or not cr_auth:
@@ -383,10 +363,8 @@ def check_entry(key, etype, f, net):
             r.add("WARN", "no metadata could be retrieved")
         return r
     for src, s_title, s_auth, s_years, s_journals in found:
-        spellings = [t for t in (s_title if isinstance(s_title, tuple) else (s_title,)) if t]
-        if title and spellings:
-            q = max(ratio(title, t) for t in spellings)
-            s_title = spellings[-1]                  # the fullest spelling, for the message
+        if title and s_title:
+            q = ratio(title, s_title)
             if q < TITLE_WARN:
                 r.add("FAIL", f"title mismatch vs {src} ({q:.0%}): \"{delatex(s_title)[:90]}\"")
             elif q < TITLE_OK:

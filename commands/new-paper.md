@@ -21,25 +21,6 @@ The files are `verify-report.md`, `citation-review.md`, `changes-for-approval.md
 (the paper's punchline, question, take-home messages in order, and the turn) and you write
 `story-skeleton.md`, both beside the draft.
 
-## How a section is drafted
-
-**Every section except the Abstract is drafted one paragraph at a time by default**, each paragraph
-cited and verified before the author sees it, and locked once they approve it.
-
-Read `${CLAUDE_PLUGIN_ROOT}/workflows/paragraph-mode.md` before you draft anything. It holds that
-loop in full: how the mode is chosen, how the author switches it, the plan, the per-paragraph
-sequence, what locking means, and what happens at the end of a section. It is one file so that a
-later command can use the same loop without a copy of it drifting out of step.
-
-**Whole-section drafting is unchanged and still available.** A `drafting: section — all` line in
-`notes.md`, a list of section names on that line, or a word from the author in the session puts a
-section back on the path in steps 1b to 6 below, exactly as it was. The Abstract is always drafted
-whole.
-
-Steps 1b to 6 describe the whole-section path. In paragraph mode they still happen — the same
-agents, the same reports, the same three-round cap — but per paragraph and in the order
-`paragraph-mode.md` sets out, with the author approving each paragraph on the way.
-
 ## Step 0 — the folder
 
 Look at `$1`. If it does not exist, create it. Then:
@@ -52,10 +33,6 @@ Look at `$1`. If it does not exist, create it. Then:
 
 Ask the author, once, for anything the run needs and nothing more: which section to draft, the
 target journal, and its word limit. Then stop asking and work.
-
-Read `notes.md` for a `drafting: section — …` line, every run: it may have changed since the last
-one. Say in your first message which mode each section you are about to draft is in, and that a
-word from the author switches it either way.
 
 ## Step 1 — the spine, then stop
 
@@ -76,17 +53,12 @@ reply that asks a question, changes the spine or approves something else is not 
 spine: apply the change (the writer edits `story-spine.md`, or the author does), show the new
 version and wait again. Rewriting five lines is cheap; rewriting an Introduction is not.
 
-Only when the author has said the spine is approved, go on — to `paragraph-mode.md` for a section
-in paragraph mode, or to step 1b for one being drafted whole — and tell the writer the spine is
-approved.
+Only when the author has said the spine is approved, go on to step 1b and tell the writer so.
 
 If a later round changes the spine (a result did not fit it, or the reviewer raised a MAJOR against
 it), stop the same way and get the new spine approved before the next prose round.
 
 ## Step 1b — writer
-
-In paragraph mode this is step B of `paragraph-mode.md`, with the paragraph's brief added; the
-rules below hold either way.
 
 Launch the `writer` agent with the folder, the section, the journal and the limit, and tell it the
 author has approved `story-spine.md`. It has no shell, so it cannot run anything: you run the
@@ -144,10 +116,6 @@ Leave `⚠️ NO-SOURCE` and `⚠️ AUTHOR-INPUT` markers alone — they are no
 Launch it on the folder. It runs `verify_refs.py`, reads each cited source, and writes
 `citation-review.md`. It has no Write or Edit tool, so it cannot alter what it audits.
 
-In paragraph mode this is its **scoped run**: the sentences of one paragraph, no `verify_refs.py`,
-and a report of its own under `paragraph-reports/`, so no paragraph's report overwrites another's.
-`verify_refs.py` runs once on the whole `references.bib` at the end of the section, as a full run.
-
 Then read `verify-report.md` and `citation-review.md` from disk. Any `FAIL`, `DOES NOT SUPPORT` or
 `MEANING CHANGED` goes back to the `citation-finder` as a fix run, and `changes-for-approval.md`
 holds any wording it changed — **nothing in that file is approved until the author says so.**
@@ -185,10 +153,6 @@ journal. Marking it puts it under the one mechanism that cannot be missed.
 **Only the author clears a `⚠️ DISPUTED`.** Never remove one, never ask the writer to, and never
 accept a fix round that made one look stale by rewording the sentence beneath it.
 
-**A locked paragraph is marked like any other.** An approved paragraph's wording is settled, but
-this step is not a wording change: insert the marker, split the paragraph if the sentence is not
-the last one, change nothing else, and tell the author you did it and why.
-
 ## Step 6 — the loop, three rounds at most
 
 Writer fixes, reviewer re-reviews. Two rounds is usually enough; stop at three.
@@ -218,7 +182,6 @@ Report to the author:
 3. Every row of `changes-for-approval.md`, awaiting their approval.
 4. What is still open after the last round, and why it could not be settled in the loop.
 5. The word count against the limit, and the style flags you judged worth acting on.
-6. In paragraph mode: which paragraphs are locked, and where the per-paragraph reports are.
 
 Then stop. Do not start another round, do not resolve an author decision, and do not format the
 references — `format_refs.py` does that, when the author asks for a `.docx`.

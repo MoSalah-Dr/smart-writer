@@ -12,46 +12,14 @@ Edit tool at all.
 Drafting, formatting and review sit on top of that. Prose stays in Markdown with `[@Key]` markers
 until Pandoc turns it into a Word file in the journal's style.
 
-## Sections are drafted a paragraph at a time
-
-Since 0.7.0 this is the default for every section except the Abstract, which is always drafted
-whole. You approve a plan for the section — one line per paragraph, saying what it covers and its
-point — and then each paragraph reaches you **already cited and already verified**: the writer
-drafts it, the `citation-finder` sources it, the `citation-verifier` reads those sources and checks
-they carry the sentences, and only then do you see it. A paragraph you approve is locked: nothing
-changes its wording afterwards without being put to you first. You can still rewrite the wording
-yourself, and the verifier quietly re-checks the sentences you changed, telling you only if a
-citation no longer supports what the sentence now says.
-
-**To get the old whole-section behaviour back**, put this line in `notes.md`:
-
-```
-drafting: section — all
-```
-
-Or name the sections you want drafted whole, leaving the rest paragraph by paragraph:
-
-```
-drafting: section — Methods, Results
-```
-
-Either way you can also just say so in the session — "draft the whole Discussion in one go", or
-"go paragraph by paragraph for the Methods after all" — and that holds for the run. Whole-section
-drafting is the pipeline exactly as it was before 0.7.0: nothing about it has changed.
-
-Paragraph mode costs more. Every paragraph is a fresh run of the writer, and usually of the
-citation layer too, so a ten-paragraph Discussion is over thirty agent runs. The loop is described
-in full in `workflows/paragraph-mode.md`.
-
 ## What it does
 
 | Step | Who | What you get |
 |---|---|---|
-| Plan a section | `writer` — no shell | `section-plan.md`: one line per paragraph, for you to approve |
 | Draft or revise a section | `writer` — no shell | the story spine, then prose, a marker at every gap, and `sources-seen.md` |
 | Count and lint | `word_count.py`, `style_lint.py` | the journal's word count; `style-report.md` |
 | Source the claims | `citation-finder` | `[@Key]` markers, `references.bib`, `citation-log.md` |
-| Audit the references | `citation-verifier` — cannot edit | `verify-report.md`, `citation-review.md`, and one report per paragraph |
+| Audit the references | `citation-verifier` — cannot edit | `verify-report.md`, `citation-review.md` |
 | Review the paper | `reviewer` — cannot edit | `review.md`, MAJOR and MINOR, each with an action |
 | Format | `format_refs.py` + Pandoc | a `.docx` in Vancouver, APA, AMA or Elsevier Harvard |
 | Check the abbreviations, when you ask | `abbreviation-checker` — cannot edit | a table of every abbreviation that breaks a rule, and where |

@@ -139,11 +139,6 @@ When you are given a `citation-review.md` from the verifier:
 3. For a metadata problem, re-run `fetch_bib.py` for the correct id and let it write the entry;
    delete the wrong entry from `references.bib` only after the new one is in. Keep the key stable
    where you can, and update the draft's markers if a key has to change.
-
-   **When the wrong entry is the same paper** — a metadata artefact such as a leftover `&amp;`, not
-   a wrong id — the script answers `ALREADY PRESENT` and writes nothing, so that order cannot work.
-   Save a copy of the entry first, remove it, fetch the same DOI again (the key comes out the
-   same), and restore the copy if the fetch fails.
 4. For a support problem, work down this ladder and stop at the first step that works. The sentence
    is the author's; a PARTIAL means **the evidence is missing, not that the claim is unwanted**.
 
