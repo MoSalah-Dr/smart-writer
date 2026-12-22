@@ -99,7 +99,7 @@ class Fixture(BaseHTTPRequestHandler):
 
 
 def main():
-    with tempfile.TemporaryDirectory() as tmp, ThreadingHTTPServer(('127.0.0.1',0),Fixture) as server:
+    with tempfile.TemporaryDirectory(dir=repo.parent) as tmp, ThreadingHTTPServer(('127.0.0.1',0),Fixture) as server:
         home=Path(tmp)/'cli'
         home.mkdir()
         work = Path(tmp)/'paper'

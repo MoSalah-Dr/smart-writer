@@ -36,6 +36,32 @@ class HookTests(unittest.TestCase):
             else:
                 self.assertFalse(output.strip())
 
+    def test_manifest_hook_contract(self):
+        root = Path(__file__).resolve().parent
+        manifest = json.loads((root/'plugin.json').read_text(encoding='utf-8'))
+        # Legacy discovery requires no schema. Portable packages need explicit hook paths.
+        self.assertNotIn('$schema', manifest)
+        events = json.loads((root/'hooks/hooks.json').read_text(encoding='utf-8'))['hooks']
+        self.assertEqual(set(events), {'SessionStart','PreToolUse','PostToolUse','Stop'})
+        for groups in events.values():
+            handler = groups[0]['hooks'][0]
+            self.assertIn('pipeline_hook.py',handler['commandWindows'])
+            self.assertEqual(handler['command'], events['SessionStart'][0]['hooks'][0]['command'])
+
+    @unittest.skipUnless(os.name == 'posix', 'POSIX command fallback')
+    def test_python_path_fallback(self):
+        root = Path(__file__).resolve().parent
+        events = json.loads((root/'hooks/hooks.json').read_text(encoding='utf-8'))['hooks']
+        command = events['PreToolUse'][0]['hooks'][0]['command']
+        for name in ['python3','python']:
+            folder = self.root/name
+            folder.mkdir()
+            (folder/name).symlink_to(sys.executable)
+            event = dict(hook_event_name='PreToolUse',agent_type='sw_reviewer',tool_name='apply_patch')
+            response = subprocess.check_output(['/bin/sh','-c',command],cwd=self.paper,text=True,
+                env=dict(os.environ,PATH=str(folder),PLUGIN_ROOT=str(root)),input=json.dumps(event))
+            self.assertEqual(json.loads(response)['hookSpecificOutput']['permissionDecision'],'deny')
+
     def test_setup(self):
         self.event('SessionStart')
         for folder in ('Papers Examples','My Papers Style'):

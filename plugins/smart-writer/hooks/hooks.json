@@ -5,8 +5,9 @@
         "hooks": [
           {
             "type": "command",
-            "command": "python \"${PLUGIN_ROOT}/hooks/pipeline_hook.py\"",
-            "timeout": 10
+            "command": "for py in python3 python; do if \"$py\" -I -c 'import sys; sys.exit(sys.version_info < (3, 11))' 2>/dev/null; then exec \"$py\" -I \"${PLUGIN_ROOT}/hooks/pipeline_hook.py\"; fi; done; echo 'Smart Writer needs Python 3.11+ on PATH' >&2; exit 1",
+            "timeout": 10,
+            "commandWindows": "python -I \"${PLUGIN_ROOT}/hooks/pipeline_hook.py\""
           }
         ]
       }
@@ -17,8 +18,9 @@
         "hooks": [
           {
             "type": "command",
-            "command": "python \"${PLUGIN_ROOT}/hooks/pipeline_hook.py\"",
-            "timeout": 20
+            "command": "for py in python3 python; do if \"$py\" -I -c 'import sys; sys.exit(sys.version_info < (3, 11))' 2>/dev/null; then exec \"$py\" -I \"${PLUGIN_ROOT}/hooks/pipeline_hook.py\"; fi; done; echo 'Smart Writer needs Python 3.11+ on PATH' >&2; exit 1",
+            "timeout": 20,
+            "commandWindows": "python -I \"${PLUGIN_ROOT}/hooks/pipeline_hook.py\""
           }
         ]
       }
@@ -28,8 +30,9 @@
         "hooks": [
           {
             "type": "command",
-            "command": "python \"${PLUGIN_ROOT}/hooks/pipeline_hook.py\"",
-            "timeout": 20
+            "command": "for py in python3 python; do if \"$py\" -I -c 'import sys; sys.exit(sys.version_info < (3, 11))' 2>/dev/null; then exec \"$py\" -I \"${PLUGIN_ROOT}/hooks/pipeline_hook.py\"; fi; done; echo 'Smart Writer needs Python 3.11+ on PATH' >&2; exit 1",
+            "timeout": 20,
+            "commandWindows": "python -I \"${PLUGIN_ROOT}/hooks/pipeline_hook.py\""
           }
         ]
       }
@@ -40,8 +43,9 @@
         "hooks": [
           {
             "type": "command",
-            "command": "python \"${PLUGIN_ROOT}/hooks/pipeline_hook.py\"",
-            "timeout": 20
+            "command": "for py in python3 python; do if \"$py\" -I -c 'import sys; sys.exit(sys.version_info < (3, 11))' 2>/dev/null; then exec \"$py\" -I \"${PLUGIN_ROOT}/hooks/pipeline_hook.py\"; fi; done; echo 'Smart Writer needs Python 3.11+ on PATH' >&2; exit 1",
+            "timeout": 20,
+            "commandWindows": "python -I \"${PLUGIN_ROOT}/hooks/pipeline_hook.py\""
           }
         ]
       }
