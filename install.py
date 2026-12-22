@@ -35,7 +35,14 @@ def main():
         # fc1211d installed precisely the same managed roles without model pins.
         old = b''.join(line for line in data.splitlines(keepends=True)
                        if not line.startswith((b'model = ', b'model_reasoning_effort = ')))
-        if existing == old:
+        # Match the exact two previously distributed Astra profiles from 32bca3c.
+        previous = data
+        if path.stem in ('sw_writer', 'sw_reviewer'):
+            previous = data.replace(b'model = "gpt-6.3-astra"', b'model = "gpt-6.2-astra"', 1)
+            if path.stem == 'sw_reviewer':
+                previous = previous.replace(b'model_reasoning_effort = "high"',
+                                            b'model_reasoning_effort = "xhigh"', 1)
+        if existing in (old, previous):
             upgrades.add(path)
         else:
             parser.error(f'Existing role differs. Back it up and move it first: {path}')

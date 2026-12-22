@@ -5,8 +5,8 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent
 EXPECTED = {
-    'sw_writer': ('gpt-6.2-astra', 'high'),
-    'sw_reviewer': ('gpt-6.2-astra', 'xhigh'),
+    'sw_writer': ('gpt-6.3-astra', 'high'),
+    'sw_reviewer': ('gpt-6.3-astra', 'high'),
     'sw_citation_finder': ('gpt-6.2-sol', 'medium'),
     'sw_citation_verifier': ('gpt-6.2-sol', 'high'),
     'sw_abbreviation_checker': ('gpt-6.2-sol', 'low'),

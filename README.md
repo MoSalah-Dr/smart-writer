@@ -44,13 +44,13 @@ Only the finder retains the shell among child roles. The parent supplies texts, 
 
 | Role | Original | Codex model | Reasoning |
 |---|---|---|---|
-| Writer | Opus | gpt-6.2-astra | high |
-| Reviewer | Opus | gpt-6.2-astra | xhigh |
+| Writer | Opus | gpt-6.3-astra | high |
+| Reviewer | Opus | gpt-6.3-astra | high |
 | Citation finder | Sonnet | gpt-6.2-sol | medium |
 | Citation verifier | Sonnet | gpt-6.2-sol | high |
 | Abbreviation checker | Sonnet | gpt-6.2-sol | low |
 
-Check model availability in your Codex account. If a model is unavailable, select a supported model and effort in the corresponding installed TOML and restart Codex. Preserve local customizations before upgrading. For an unmodified installation from fc1211d, run `git pull --ff-only` followed by `python install.py` with the original project options and restart. The installer recognizes the previous managed files and refuses to overwrite custom edits.
+Confirm that your Codex account lists gpt-6.3-astra before using the writer and reviewer. If a model is unavailable, select a supported model and effort in the corresponding installed TOML and restart Codex. Preserve local customizations before upgrading. For an unmodified installation from fc1211d or 32bca3c, run `git pull --ff-only` followed by `python install.py` with the original project options and restart. The installer recognizes the previous managed files and refuses to overwrite custom edits.
 
 SessionStart sets up `~/Documents/Smart Writer/Papers Examples` and `My Papers Style`. PostToolUse runs the linter after apply_patch within the working directory. Stop warns about unresolved markers in the most recently edited manuscript directly in that directory. Hooks require a compatible local client and trust. The workflow includes explicit checks for other edit paths.
 
