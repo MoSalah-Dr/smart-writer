@@ -32,6 +32,149 @@ the absolute-claim check; the half about the author's own data is still open.
   Results and Discussion sentences and ask whether the numbers carry them. It can only point at a
   sentence; a human judges it.
 
+## 0.7.0 — a section is drafted a paragraph at a time
+
+**This changes what `/new-paper` does by default.** Every section except the Abstract is now
+drafted paragraph by paragraph, each paragraph cited and verified before the author sees it, and
+locked once they approve it. Whole-section drafting is unchanged and still there: a
+`drafting: section — all` line in `notes.md`, a list of section names on that line, or a word in
+the session puts any section back on the old path. The README says this at the top.
+
+The loop is one file, `workflows/paragraph-mode.md`, read by the command rather than copied into
+it, so a later command that drafts prose uses the same description instead of a second one that
+drifts.
+
+How a section goes now:
+
+- The spine stop and `study-ledger.md` come first, exactly as before. Paragraph mode skips neither.
+- The `writer` writes `section-plan.md`: one numbered line per paragraph, what it covers and its
+  point, no prose. The author approves, reorders, cuts or adds. A plan that comes back with one
+  paragraph is drafted whole, like the Abstract.
+- Then, per paragraph and **before the author sees anything**: the `writer` drafts it, the
+  `citation-finder` sources it, the `citation-verifier` checks those sources against its sentences,
+  and a problem goes back to the finder, up to three rounds. The paragraph arrives with its
+  citations and a short summary of what the verifier found.
+- A paragraph skips the citation steps only when it has no `NEEDS-CITATION` marker and claims
+  nothing about other work — and the `citation-finder` is what establishes that, not the writer
+  and not the orchestrator.
+- The author may rewrite the wording. The verifier then re-checks the changed sentences only, and
+  the author hears about it only if a citation no longer supports what its sentence now says.
+- An approved paragraph is **locked**: its wording does not change again without being put to the
+  author as a listed change they approve. Markers are not wording: `DISPUTED` and `NEEDS-CITATION`
+  still go into a locked paragraph when a report calls for one, with the paragraph split if the
+  sentence is not its last, and the author is told.
+- When the section is done: `verify_refs.py` once over the whole `references.bib`, the scripts, and
+  the `reviewer` on the section as a whole, which is where flow, transitions and repeated openings
+  are judged for the first time.
+
+Two supporting changes, both agreed before they were made:
+
+- **The `citation-verifier` gains a scoped run.** Given particular sentences, it checks those and
+  skips `verify_refs.py`, writing to its own file under `paragraph-reports/` so no paragraph's
+  report overwrites another's or `citation-review.md`. Its full run is untouched, its tool list is
+  untouched, and it still edits nothing. The metadata script still runs once per section.
+- **The hook's not-a-draft list gains `section-plan.md` and the `paragraph-reports/` folder.** A
+  plan quotes the ledger's findings and a scoped report quotes the paragraph it audits, so without
+  this the linter would run over them and the Stop check would count their markers instead of the
+  draft's. Nothing else in the script changed.
+
+Nothing else moved in the paragraph-mode change itself: no hard rule, no marker, no agent's tool
+list. The `writer` still may not write `changes-for-approval.md`, so its proposals against a locked
+paragraph reach the author through the orchestrator; the `citation-finder`, which may write that
+file, keeps using it.
+
+**A separate fix, found while testing and made at the author's request: HTML entities in
+`references.bib`.** Crossref returns a journal name with an ampersand as `&amp;`, and `fetch_bib.py`
+copied it through unchanged, so the entry printed `Nutrition \&amp; Metabolism`. Nothing flagged it:
+`verify_refs.py` compares the metadata and the metadata was right.
+
+- `fetch_bib.py` now decodes HTML entities, and drops inline tags such as `<i>`, in every field it
+  fetches, before it escapes anything for TeX. A bare `<` in text such as `p < 0.05` is left alone.
+- `verify_refs.py` now gives a WARN to any entry that already carries an entity (`&amp;`, `&lt;`,
+  `&#38;`) in a field other than `url`, and says how to fix it: remove the entry and fetch its DOI
+  again, which gives the same key, so the draft's markers still resolve. A clean `\&` never matches.
+- Tested on the paper that exposed it: the fixed script writes `Nutrition \& Metabolism`; the
+  verifier flags the one old entry and passes the other seven; after the remove-and-refetch the key
+  is unchanged, the entity is gone and the whole file passes. The cleaner was also run on
+  edge cases (an escaped tag, a bare `<`, numeric and hexadecimal entities, empty input).
+
+What this costs: a fresh writer run per paragraph, and usually a finder and a verifier run too, so
+a ten-paragraph Discussion is over thirty agent runs. To keep the style samples from dominating,
+the full read happens once when the plan is written, and a paragraph run reads **the matching
+section** of each sample — `Papers Examples/` first, then `My Papers Style/`, the 0.5.0 order
+unchanged — reading a sample in full when it has no section matching the one being drafted.
+
+**Tested** on an invented animal study. The agents in the tests were general-purpose agents told to
+follow the new specification, not the released `writer`, `citation-finder`, `citation-verifier` and
+`reviewer`, because a session loads its agents at start and the installed plugin predates this
+change; the tool restrictions of the real agents are therefore not exercised here.
+
+- An Introduction taken all the way through in paragraph mode: the plan (the author cut a line from
+  it), three paragraphs, one of them cited by the finder and audited by a scoped verifier run, the
+  single metadata check over the whole `references.bib`, and the `reviewer` on the finished section.
+- A Methods in paragraph mode, two paragraphs; the finder looked at the first and confirmed that
+  nothing in it needed sourcing, and the second was written knowing the first.
+- A Discussion in paragraph mode **to the end**: the ledger first, then the plan, then all eight
+  paragraphs, six of them comparing with earlier studies and each cited and audited by a scoped
+  verifier run (every design detail of each cited study checked against its own paper, and a
+  finding stated "by its table" checked against that paper's tables, which in several cases
+  contradicted its own abstract). Then the section-end steps: one metadata check over the whole
+  bibliography, a fix run for what it found, and the `reviewer` on the whole section.
+- That section review found what no paragraph audit could: the opening paragraph answered "yes, it
+  protects" while a later one said the design cannot tell limiting an injury from speeding its
+  recovery. One sentence was marked and the paragraph split after it, no word changed.
+- Whole-section mode through the `notes.md` line, in both its forms (one section named, two named):
+  the sections around the one drafted came out byte-identical.
+- A paragraph rewritten by the author so that it overstated its source: the scoped verifier flagged
+  all three clauses and said the source was right and the sentence was not.
+- A sentence rewritten by the author so that it contradicted their own data, in a paragraph with no
+  citation, was approved and locked. The verifier never saw it, and the section review caught it
+  and named it the most serious problem. The marker went under it without one word changing, and
+  the paragraph was split after it.
+- A locked paragraph came through the review byte-identical, and the plan file took three sections'
+  plans in turn without the earlier approved plans changing by a byte.
+
+**What the tests changed, before release.**
+
+- Once the citation layer has cleared the markers, the blank lines the writer leaves between
+  marked sentences would show the author three paragraphs where the plan called for one. The
+  orchestrator now joins them, whitespace only.
+- Text added after a marked sentence takes that marker over, so the marked sentence reads as
+  settled and the new one as flagged. That is now a stated rule, with the linter's miscount of the
+  paragraph as the symptom to watch for.
+- One plan file holds every section's plan, each under its own heading, so a run that rewrote it
+  would destroy plans the author had approved weeks before. The writer adds its block with `Edit`,
+  never `Write`.
+- The verifier's instructions now warn that a PMID sent to the PMC full-text endpoint does not
+  fail: it returns a whole article, a different paper, with HTTP 200. A run was caught one step from
+  reading one as the source.
+- The writer's proposal form is spelled out in `writer.md` (it edits nothing and may not write
+  `changes-for-approval.md`); the verifier's scoped run creates its report folder; the reviewer is
+  pointed at the paragraph reports, since paragraph mode never writes `citation-review.md`; and a
+  rewritten sentence with no citation launches no verifier run.
+- The finder's fix-run instructions said to write the new entry first and delete the wrong one
+  afterwards. When the wrong entry is the same paper, which is what a leftover entity is, the script
+  answers `ALREADY PRESENT` and writes nothing, so that order cannot work. The instructions now say:
+  save a copy, remove it, fetch the same DOI again, restore the copy if the fetch fails. The fix run
+  that tested it kept the key, left the draft untouched and cleared the warning.
+
+**Not covered.** The Methods was run for two paragraphs and the Introduction for one section, so the
+section-end steps were exercised on the Introduction and the Discussion. A switch of mode part-way
+through a section, and a section whose plan comes back with one paragraph, are specified but were
+not run. The Gemini edition is unchanged and does not have paragraph mode.
+
+**Known.**
+
+- The Stop hook counts unresolved markers whenever the session pauses, so in paragraph mode its note
+  appears at every pause for the author's approval, not once at the end of the run.
+- `verify_refs.py` compares an entry's title with Crossref's `title` field alone. Crossref
+  sometimes keeps a subtitle in a separate `subtitle` field, so a correct entry whose title has a
+  subtitle scores about 0.5 against it and is reported as a FAIL, although it matches PubMed
+  exactly. Re-fetching writes the same entry and editing it would make it wrong, so a fix round
+  cannot clear it. It is a long-standing defect, not new in this release, and it is not fixed here;
+  until it is, read that one FAIL, "title mismatch vs Crossref", on a title with a subtitle as a
+  false positive. `fetch_bib.py` reads Crossref's title the same way when PubMed has no record.
+
 ## 0.6.0 — an abbreviation checker
 
 A new read-only agent, `abbreviation-checker`, checks a draft's abbreviations against the

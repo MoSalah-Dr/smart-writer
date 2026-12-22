@@ -53,6 +53,17 @@ NOT_DRAFTS = {
     # full of markers, headings and the author's own numbers, so the hook must not read it as a
     # second manuscript.
     "study-ledger.md",
+    # The paragraph-by-paragraph plan for one section, written by the writer and approved by the
+    # author before any prose. It carries the section's name as a heading and quotes the ledger's
+    # findings, so without this the hook would lint the plan over the draft's style-report.md.
+    "section-plan.md",
+}
+
+# Folders beside a draft whose .md files are reports, never the manuscript.
+NOT_DRAFT_DIRS = {
+    # One report per paragraph per round, written by the citation-verifier on a scoped run. Each
+    # quotes the paragraph it audits, so the hook would otherwise read every one as a manuscript.
+    "paragraph-reports",
 }
 
 MANUSCRIPT = re.compile(
@@ -126,6 +137,8 @@ def looks_like_a_draft(path):
         if not os.path.isfile(full):
             return None
         if os.path.basename(full).lower() in NOT_DRAFTS:
+            return None
+        if os.path.basename(os.path.dirname(full)).lower() in NOT_DRAFT_DIRS:
             return None
         if under(PLUGIN_ROOT, full):
             return None                                   # the plugin's own files
