@@ -80,12 +80,21 @@ class PaperTests(unittest.TestCase):
         text = '\n'.join(REPORT_HEADINGS['verifier']) + '\nMetadata: not checked in this run (scoped)\n<!-- smart-writer:complete -->'
         full = self.paper/'citation-review.md'
         full.write_text('previous full report')
-        for scope in (None, '../escape-p1-r1', 'results-p1-r4'):
+        for scope in (None, '../escape-p1-r1', 'results-p1-r4', 'results-edit2', 'results-edit2-p0-r1'):
             self.assertRaises(ValueError,save_report,self.paper,'verifier',audit_digest(self.paper),text,scope)
         path = save_report(self.paper, 'verifier', audit_digest(self.paper), text, 'results-p1-r1')
         self.assertEqual(path.parent.name,'paragraph-reports')
         self.assertRaises(ValueError,save_report,self.paper,'verifier',audit_digest(self.paper),text,'results-p1-r1')
+        edited = save_report(self.paper, 'verifier', audit_digest(self.paper), text, 'results-edit2-p2-r1')
+        self.assertEqual(edited.name, 'results-edit2-p2-r1.md')
+        self.assertEqual(path.read_text(), text)
         self.assertEqual(full.read_text(),'previous full report')
+
+    def test_inline_dispute_rejected(self):
+        stage(self.paper, 'Results', 1, 3, 3)
+        approve(self.paper)
+        inline = self.text.replace('First.', 'First. ⚠️ DISPUTED: check', 1)
+        self.assertRaises(ValueError, check_locks, self.paper, inline)
 
     def test_disputed_marker_survives(self):
         text = self.text.replace('First. Second', 'First.\n⚠️ DISPUTED: evidence\nSecond', 1)
