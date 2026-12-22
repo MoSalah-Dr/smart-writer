@@ -23,8 +23,21 @@ def main():
     files = {dest / p.name: STAMP + p.read_bytes() for p in sorted((PLUGIN/'agents').glob('sw_*.toml'))}
     if len(files) != 5:
         parser.error('Expected five Smart Writer agents')
+    upgrades = set()
     for path, data in files.items():
-        if path.is_symlink() or (path.exists() and path.read_bytes() != data):
+        if path.is_symlink():
+            parser.error(f'Refusing to replace a symbolic link: {path}')
+        if not path.exists():
+            continue
+        existing = path.read_bytes()
+        if existing == data:
+            continue
+        # fc1211d installed precisely the same managed roles without model pins.
+        old = b''.join(line for line in data.splitlines(keepends=True)
+                       if not line.startswith((b'model = ', b'model_reasoning_effort = ')))
+        if existing == old:
+            upgrades.add(path)
+        else:
             parser.error(f'Existing role differs. Back it up and move it first: {path}')
     if not args.agents_only:
         cli = shutil.which('codex')
@@ -43,6 +56,11 @@ def main():
     for path, data in files.items():
         if args.remove:
             path.unlink(missing_ok=True)
+        elif path in upgrades:
+            pending = path.with_suffix('.toml.upgrade')
+            with pending.open('xb') as file:
+                file.write(data)
+            pending.replace(path)
         elif not path.exists():
             with path.open('xb') as file:
                 file.write(data)

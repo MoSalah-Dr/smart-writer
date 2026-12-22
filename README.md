@@ -40,7 +40,17 @@ The [orchestrator](plugins/smart-writer/skills/new-paper/SKILL.md) waits for app
 | [sw_reviewer](plugins/smart-writer/agents/sw_reviewer.toml) | Data, logic, reporting and style review with MAJOR and MINOR actions. |
 | [sw_abbreviation_checker](plugins/smart-writer/agents/sw_abbreviation_checker.toml) | Six-rule abbreviation audit on request. |
 
-Only the finder retains the shell among child roles. The parent supplies texts, runs scripts and saves complete audit reports. Read-only duties are also specified in role instructions. Custom agents inherit the parent's sandbox and available integrations. These roles do not create separate OS security boundaries. The parent model is inherited. No Claude model names or keys are needed.
+Only the finder retains the shell among child roles. The parent supplies texts, runs scripts and saves complete audit reports. Read-only duties are also specified in role instructions. Custom agents inherit the parent's sandbox and available integrations. These roles do not create separate OS security boundaries. Only the orchestrator follows the session model. Each child has a model and reasoning effort in its TOML. These are Codex defaults chosen for the two original workload tiers. They have not been benchmarked against Claude.
+
+| Role | Original | Codex model | Reasoning |
+|---|---|---|---|
+| Writer | Opus | gpt-6.2-astra | high |
+| Reviewer | Opus | gpt-6.2-astra | xhigh |
+| Citation finder | Sonnet | gpt-6.2-sol | medium |
+| Citation verifier | Sonnet | gpt-6.2-sol | high |
+| Abbreviation checker | Sonnet | gpt-6.2-sol | low |
+
+Check model availability in your Codex account. If a model is unavailable, select a supported model and effort in the corresponding installed TOML and restart Codex. Preserve local customizations before upgrading. For an unmodified installation from fc1211d, run `git pull --ff-only` followed by `python install.py` with the original project options and restart. The installer recognizes the previous managed files and refuses to overwrite custom edits.
 
 SessionStart sets up `~/Documents/Smart Writer/Papers Examples` and `My Papers Style`. PostToolUse runs the linter after apply_patch within the working directory. Stop warns about unresolved markers in the most recently edited manuscript directly in that directory. Hooks require a compatible local client and trust. The workflow includes explicit checks for other edit paths.
 
@@ -51,6 +61,6 @@ python -m unittest discover -s plugins/smart-writer -p "test_*.py" -v
 python tests/codex_smoke.py
 ```
 
-The second test uses an isolated Codex home and a loopback Responses fixture. It installs the plugin, checks the namespaced skills, exercises each role through the CLI, checks its instructions and shell availability, then removes the installation. No live model quality is assessed. For a live check try the abbreviation skill on “ALT increased. Alanine aminotransferase (ALT) decreased.” Expect first-use and sentence-opening flags without edits.
+The second test uses an isolated Codex home and a loopback Responses fixture. It installs the plugin, checks the namespaced skills, exercises each role through the CLI, checks its instructions, requested model, reasoning effort and shell availability, then removes the installation. No live model quality is assessed. For a live check try the abbreviation skill on “ALT increased. Alanine aminotransferase (ALT) decreased.” Expect first-use and sentence-opening flags without edits.
 
 Metadata checks compare the first author, including collective names, and fuzzy title variants. Search coverage and full text may be limited. Read the actual evidence. The export gate validates reports against exact draft and bibliography bytes. It cannot authenticate reviewers or judge their conclusions. Resolve all unresolved markers and review the manuscript before submission. See [third-party notices](plugins/smart-writer/THIRD_PARTY_NOTICES.md).

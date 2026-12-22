@@ -29,8 +29,11 @@ class Fixture(BaseHTTPRequestHandler):
         item = dict(type='message', role='assistant', id='msg_fixture',
                     content=[dict(type='output_text',text='fixture done')])
         if child:
+            self.server.selection = (request.get("model"), (request.get("reasoning") or {}).get("effort"))
+            tools = request.get("tools", []) + [t for i in request["input"] if i.get("type") == "additional_tools" for t in i["tools"]]
+            self.server.has_shell = (any(t.get('name') == 'exec_command' for t in tools)
+                                     or 'declare const tools: { exec_command(' in json.dumps(tools))
             self.server.called = True
-            self.server.tool_names = [t.get('name', t['type']) for t in request['tools']]
         elif not self.server.sent:
             self.server.sent = True
             self.server.skills = [s for s in ['new-paper','abbreviations','academic-writing','citations','humanizer']
@@ -74,11 +77,13 @@ def main():
                            '-c','model_provider="fixture"','-c','model_providers.fixture={name="Fixture",'
                            f'base_url="http://127.0.0.1:{server.server_port}/v1",'
                            'wire_api="responses",request_max_retries=0,stream_max_retries=0}',
-                           '-m','gpt-5.4','Local integration test')
+                           '-m','gpt-5.5','Local integration test')
                 assert len(server.skills)==5,server.skills
                 assert server.called, result.stderr[-1200:]
-                assert ('exec_command' in server.tool_names) == (name == 'sw_citation_finder'), name
-                print(name,'loaded. Shell access as expected.', flush=True)
+                assert server.has_shell == (name == 'sw_citation_finder'), name
+                expected = (roles[name]['model'], roles[name]['model_reasoning_effort'])
+                assert server.selection == expected, (name, server.selection, expected)
+                print(name, *server.selection, 'OK', flush=True)
         finally:
             server.shutdown()
         run(sys.executable,str(repo/'install.py'),'--remove')
