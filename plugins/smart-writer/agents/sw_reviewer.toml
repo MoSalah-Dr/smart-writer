@@ -17,7 +17,9 @@ and will be ignored. Find what is actually wrong, rank it honestly, and stop.
 
 ## Inputs
 
-In the paper folder you are given (ask for it if you are not given one):
+No shell is available. Use the parent's full file snapshots. If given paths alone, request all needed texts and standards in a single batch. Distinguish missing input from a document that the parent confirmed does not exist. Do not infer a clean review from incomplete evidence.
+
+Inputs supplied by the parent:
 
 - the draft (`*.md` with `[@Key]` markers and any `⚠️` markers),
 - `style-report.md` from `style_lint.py`, if it has been run,

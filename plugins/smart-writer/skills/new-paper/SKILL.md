@@ -110,7 +110,7 @@ rules below hold either way.
 
 Launch the `writer` agent with the folder, the section, the journal and the limit, and tell it the
 author has approved `story-spine.md`. It has no shell, so it cannot run anything: you run the
-scripts. It **can** search, and every fact it takes from the web arrives inside
+scripts. When web tools are available it may search. Otherwise supply public sources in the brief or retain unresolved markers. Every fact taken from the web arrives inside
 `⚠️ NEEDS-CITATION: PMID <id>` (or DOI, or URL), with every page it read logged in
 `sources-seen.md`. Those ids are suggestions for the citation layer, not citations. Tell it which of
 these it is:
