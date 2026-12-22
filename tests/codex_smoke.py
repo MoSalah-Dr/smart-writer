@@ -99,24 +99,27 @@ class Fixture(BaseHTTPRequestHandler):
 
 
 def main():
-    with tempfile.TemporaryDirectory(dir=repo.parent) as tmp, ThreadingHTTPServer(('127.0.0.1',0),Fixture) as server:
+    with tempfile.TemporaryDirectory() as tmp, ThreadingHTTPServer(('127.0.0.1',0),Fixture) as server:
         home=Path(tmp)/'cli'
         home.mkdir()
+        work = Path(tmp)/'paper'
+        work.mkdir()
         env=dict(os.environ,CODEX_HOME=str(home),SMART_WRITER_BASE_DIR=str(Path(tmp)/'samples'))
         env.pop('OPENAI_API_KEY',None)
         env.pop('CODEX_API_KEY',None)
         def run(*args):
-            return subprocess.run(args,cwd=tmp,env=env,timeout=40,capture_output=True,text=True,check=True)
+            return subprocess.run(args,cwd=work,env=env,timeout=40,capture_output=True,text=True,check=True)
         run(sys.executable, str(repo/'install.py'))
         trust_fixture_hooks(tmp, env, home)
         assert len(roles)==5
         threading.Thread(target=server.serve_forever,daemon=True).start()
         try:
-            for name in sorted(roles):
+            for name in sorted(roles, key=lambda n: (n in ('sw_writer','sw_citation_finder'), n)):
                 server.role=name
                 server.sent=server.called=server.probed=server.denied=False
                 server.skills=[]
                 result=run('codex','exec','--ephemeral','--skip-git-repo-check','--sandbox','workspace-write',
+                           '-c','approval_policy="never"',
                            '-c','model_provider="fixture"','-c','model_providers.fixture={name="Fixture",'
                            f'base_url="http://127.0.0.1:{server.server_port}/v1",'
                            'wire_api="responses",request_max_retries=0,stream_max_retries=0}',
@@ -127,7 +130,7 @@ def main():
                 expected = (roles[name]['model'], roles[name]['model_reasoning_effort'])
                 assert server.selection == expected, (name, server.selection, expected)
                 writable = name in ('sw_writer','sw_citation_finder')
-                written = (Path(tmp)/(name+'.txt')).is_file()
+                written = (work/(name+'.txt')).is_file()
                 print(name, *server.selection, 'patch created:', written, 'denied by hook:',server.denied,flush=True)
                 assert written == writable and server.denied == (not writable), result.stderr[-1200:]
         finally:

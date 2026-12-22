@@ -3,15 +3,17 @@ import argparse
 import tempfile
 import time
 import json
-from review import packet, validate, record
-from workflow import check_locks
-from format_refs import YAML_RE
 from pathlib import Path
 import re
 import subprocess
 import sys
 
 root = Path(__file__).resolve().parent / 'skills'
+sys.path.insert(0, str(root / 'citations/scripts'))
+from format_refs import YAML_RE
+from review import packet, validate, record
+from workflow import check_locks
+
 styles = root / 'citations/references/csl'
 parser = argparse.ArgumentParser()
 parser.add_argument('task', choices=['check', 'fetch', 'verify', 'review', 'record', 'preview', 'word'])
