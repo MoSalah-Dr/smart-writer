@@ -150,13 +150,13 @@ For paragraph *n*, in order. **Everything in this step happens before the author
    - anything the three rounds could not settle.
 
    **Save a copy of exactly what you showed**, so you can tell later whether the author changed it.
-   Keep it out of the paper folder: your own scratch space, or `paragraph-reports/`.
+   Run the show command in workflows/codex.md. Keep the pending copy in the private .smart-writer directory.
 
 ## Step C — the author's reply
 
 Three things can come back, and they are not exclusive.
 
-**They approve it.** Go to step D.
+**They approve it.** Run the approve command in workflows/codex.md before step D.
 
 **They rewrite the wording.** Compare what they wrote with the copy you saved and work out which
 sentences changed. Then launch the `citation-verifier` as a scoped run on **those sentences only**,
@@ -224,7 +224,7 @@ When the last paragraph of the section is approved:
 
 1. **`verify_refs.py` once, on the whole `references.bib`.** This is the run the scoped checks
    skipped: duplicate entries, entries nothing cites any more, metadata that does not match, a
-   retraction published since. Launch the `citation-verifier` as a full run for this, or run the
+   retraction published since. Use the full-run metadata path in skills/new-paper/SKILL.md. If no bibliography exists and the finder confirmed no citations, record the skip. Launch the `citation-verifier` as a full run for this, or run the
    script yourself and read `verify-report.md` from disk.
 2. **The scripts**, on the whole draft: `word_count.py`, `style_lint.py`, `story_skeleton.py`.
 3. **The `reviewer`, on the whole section.** Paragraph by paragraph nobody has read it as a

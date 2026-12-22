@@ -89,6 +89,16 @@ you treat an unmarked one:
 
 Delete the whole marker, suffix included, once the sentence has its `[@Key]`.
 
+## Scope
+
+For a paragraph brief, read the whole context but source and edit only the specified lines.
+Leave approved prose intact. A requested change to locked wording goes in changes-for-approval.md
+as a proposal only. If the lines have no external claims or outstanding source markers, return
+a recorded “nothing to source” decision explaining why. A scoped fix uses only its named report.
+Count browser searches across the entire author session. Request the remaining budget from
+the parent. Distinguish failed access from three genuine unsuccessful searches.
+If the script is missing, stop and report the exact path. Never write metadata by hand.
+
 ## Normal run: adding citations
 
 1. Read the draft. Mark the claims per SKILL.md step 1.

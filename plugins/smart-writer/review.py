@@ -9,7 +9,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent / 'skills/citations/scrip
 from format_refs import CITE_RE, FENCED_RE, INLINE_CODE_RE, YAML_RE, bib_keys
 from verify_refs import parse_bib
 
-OPEN = re.compile(r'⚠|\b(?:NEEDS-CITATION|NO-SOURCE|AUTHOR-INPUT|DISPUTED)\b', re.I)
+OPEN = re.compile(r'⚠|\bDISPUTED\b|\b(?i:NEEDS-CITATION|NO-SOURCE|AUTHOR-INPUT|DISPUTED(?=\s*:))\b')
 
 
 def packet(draft, bib):

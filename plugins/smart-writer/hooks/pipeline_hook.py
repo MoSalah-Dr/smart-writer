@@ -65,7 +65,7 @@ NOT_DRAFTS = {
 NOT_DRAFT_DIRS = {
     # One report per paragraph per round, written by the citation-verifier on a scoped run. Each
     # quotes the paragraph it audits, so the hook would otherwise read every one as a manuscript.
-    "paragraph-reports",
+    "paragraph-reports", ".smart-writer", "papers examples", "my papers style", "style-examples",
 }
 
 MANUSCRIPT = re.compile(
@@ -87,7 +87,7 @@ def grumble(what, exc):
 
 def read_event():
     try:
-        raw = sys.stdin.read() or ""
+        raw = sys.stdin.buffer.read().decode("utf-8-sig")
         # Strip a BOM and any leading whitespace: some Windows producers prepend one, and
         # json.loads rejects it.
         return json.loads(raw.lstrip("﻿\r\n \t") or "{}")
@@ -137,7 +137,7 @@ def looks_like_a_draft(path):
         if not path or not path.lower().endswith(".md"):
             return None
         full = os.path.abspath(path)
-        if not os.path.isfile(full):
+        if not os.path.isfile(full) or os.path.islink(full):
             return None
         if os.path.basename(full).lower() in NOT_DRAFTS:
             return None
@@ -148,7 +148,7 @@ def looks_like_a_draft(path):
         if inside_a_plugin(full):
             return None                                   # any other plugin's source tree
         with open(full, "r", encoding="utf-8", errors="replace") as handle:
-            text = handle.read(200000)
+            text = handle.read()
         if MANUSCRIPT.search(text) or "[@" in text or MARKER.search(text):
             return text
         return None
@@ -260,6 +260,8 @@ def on_session_start(event):
         try:
             os.makedirs(target, exist_ok=True)
             readme_path = os.path.join(target, "README.md")
+            if os.path.islink(readme_path):
+                continue
             if not os.path.exists(readme_path) or \
                     read_text(readme_path) in OLD_READMES[folder_name]:
                 with open(readme_path, "w", encoding="utf-8") as handle:
@@ -355,16 +357,25 @@ def on_stop(event):
 
 
 def main():
+    event = read_event()
     buf = io.StringIO()
     with contextlib.redirect_stdout(buf):
-        dispatch(read_event())
+        dispatch(event)
     message = buf.getvalue().strip()
     if message:
-        print(json.dumps({"systemMessage": message}))
+        response = {"systemMessage": message}
+        if event.get("hook_event_name") == "PostToolUse":
+            response["hookSpecificOutput"] = {
+                "hookEventName": "PostToolUse",
+                "additionalContext": "Smart Writer checked the edited manuscript. Read style-report.md beside each affected draft before reviewing."
+            }
+        print(json.dumps(response))
     return 0
 
 
 def dispatch(event):
+    if not isinstance(event, dict):
+        return
     name = event.get("hook_event_name") or event.get("hook_event") or ""
     try:
         if name == "SessionStart":

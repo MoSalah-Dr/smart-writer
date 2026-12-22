@@ -156,6 +156,6 @@ used and any claim supported only by an abstract; and browser searches used (out
 
 ## Codex entry point
 
-When invoked directly, read workflows/codex.md at the plugin root. Use sw_citation_finder
+When invoked directly, read workflows/codex.md at the plugin root and follow its Word export procedure. For a full audit the parent runs sw.py verify first. A scoped audit checks only the specified sentences and skips the metadata command. Use sw_citation_finder
 for sourcing and sw_citation_verifier for independent auditing. Follow the scope requested.
 When acting as a child, perform only your assigned stage and do not delegate.

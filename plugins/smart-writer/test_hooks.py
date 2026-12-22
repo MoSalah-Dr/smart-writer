@@ -22,7 +22,8 @@ class HookTests(unittest.TestCase):
         result = subprocess.run([sys.executable, hook], cwd=self.paper, input=json.dumps(event),
                                 env=dict(os.environ, SMART_WRITER_BASE_DIR=str(self.root)),
                                 capture_output=True, text=True, check=True)
-        return json.loads(result.stdout or '{}').get('systemMessage', '')
+        self.payload = json.loads(result.stdout or '{}')
+        return self.payload.get('systemMessage', '')
 
     def test_setup(self):
         self.event('SessionStart')
@@ -36,6 +37,7 @@ class HookTests(unittest.TestCase):
     def test_edit(self):
         self.event('PostToolUse','*** Begin Patch\n*** Update File: draft.md\n*** End Patch')
         self.assertTrue((self.paper/'style-report.md').exists())
+        self.assertEqual(self.payload['hookSpecificOutput']['hookEventName'], 'PostToolUse')
 
     def test_ignore(self):
         (self.paper/'notes.md').write_text('# Results\n')
@@ -45,6 +47,27 @@ class HookTests(unittest.TestCase):
 
     def test_stop(self):
         self.assertIn('DISPUTED',self.event('Stop'))
+
+
+    def test_samples_and_reports_excluded(self):
+        for name in ('Papers Examples','My Papers Style','paragraph-reports'):
+            folder = self.paper/name
+            folder.mkdir()
+            (folder/'sample.md').write_text('# Results\nText.')
+            self.event('PostToolUse',f'*** Update File: {name}/sample.md')
+            self.assertFalse((folder/'style-report.md').exists())
+
+    def test_long_manuscript(self):
+        (self.paper/'draft.md').write_text('# Results\n'+'word '*42000+'\n⚠️ DISPUTED: late',encoding='utf8')
+        self.assertIn('DISPUTED',self.event('Stop'))
+
+    def test_legacy(self):
+        (self.root/'papers examples').mkdir()
+        (self.root/'papers examples'/'original.txt').write_text('old')
+        (self.root/'style-examples').mkdir()
+        (self.root/'style-examples'/'sample.txt').write_text('older')
+        self.assertIn('style-examples',self.event('SessionStart'))
+        self.assertEqual((self.root/'Papers Examples'/'original.txt').read_text(),'old')
 
 
 if __name__ == '__main__':

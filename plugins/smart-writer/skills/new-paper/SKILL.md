@@ -14,7 +14,7 @@ Use the paper folder, optional section, journal and word limit from the user req
 Resolve <ROOT> as the absolute directory two levels above the directory containing this SKILL.md.
 Replace it in command examples and task briefs. Use the author’s paper as the working directory.
 Read `<ROOT>/workflows/codex.md` before dispatch. Use Codex custom agents through spawn_agent
-by exact agent_type. Close each after collecting the complete result. The following short names
+by exact agent_type. Wait for report validation before closing each child. The following short names
 throughout this plugin refer to these roles.
 
 | Task | agent_type |
@@ -62,7 +62,7 @@ agents, the same reports, the same three-round cap — but per paragraph and in 
 
 ## Step 0 — the folder
 
-Look at the paper folder. If it does not exist, create it. Then:
+Follow the init and mode commands in workflows/codex.md. Check these postconditions:
 
 - If there is no draft, create `draft.md` with a `title` front-matter line and empty `# Introduction`,
   `# Methods`, `# Results`, `# Discussion` and `# References` headings.
@@ -118,7 +118,7 @@ these it is:
 - a first draft of a section, from `notes.md`; or
 - a fix round, acting on `review.md`.
 
-A **Discussion needs the Methods and the Results already written**: the writer reads them and
+A **Discussion requires written Results**. If Methods are missing, use only author data or notes for design details and flag remaining gaps under writer rule 11. When both sections are present, the writer reads them and
 `notes.md`, writes `study-ledger.md` beside the draft before any prose, and **stops and asks if the
 Results are missing**. Pass its question to the author and wait; never ask it to draft a Discussion
 from the spine and the notes alone. If the Methods and Results sit in a different file from the
@@ -131,7 +131,7 @@ versions. Do not edit that snapshot afterwards.
 
 ## Step 2 — the scripts
 
-You run these; the writer cannot. Both live in the plugin:
+You run these; the writer cannot. All three live in the plugin. Omit --limit when no limit was supplied. Exit code 1 for a word limit or style flag is a finding. Continue to the next script and review all findings.
 
 ```
 python "<ROOT>/skills/academic-writing/scripts/word_count.py" "<folder>/draft.md" --limit <n>
@@ -162,14 +162,14 @@ Leave `⚠️ NO-SOURCE` and `⚠️ AUTHOR-INPUT` markers alone — they are no
 ## Step 4 — citation-verifier
 
 For a full run, execute `python "<ROOT>/sw.py" verify "<folder>"` before dispatch.
-Launch the independent verifier to read each cited source. Save its complete
+If there are no citations and no bibliography, record that fact and skip metadata verification. If citations exist without the file, return the missing keys to the finder. A metadata exit code 1 requires reading the failures. If the command failed to generate a report, do not use a previous one. Launch the independent verifier to read each cited source. Save its complete
 `citation-review.md` according to the Codex handoff rules.
 
 In paragraph mode this is its **scoped run**: the sentences of one paragraph, no `verify_refs.py`,
 and a report of its own under `paragraph-reports/`, so no paragraph's report overwrites another's.
 `verify_refs.py` runs once on the whole `references.bib` at the end of the section, as a full run.
 
-Then read `verify-report.md` and `citation-review.md` from disk. Any `FAIL`, `DOES NOT SUPPORT` or
+On a full run read the newly produced `verify-report.md` and `citation-review.md` from disk. For a scoped run read only the new paragraph report. Keep UNCHECKED evidence open and tell the author what is missing. Any `FAIL`, `DOES NOT SUPPORT` or
 `MEANING CHANGED` goes back to the `citation-finder` as a fix run, and `changes-for-approval.md`
 holds any wording it changed — **nothing in that file is approved until the author says so.**
 

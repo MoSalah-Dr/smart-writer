@@ -286,7 +286,18 @@ def check_entry(key, etype, f, net):
     journals = [x for x in (f.get("journal"), f.get("shortjournal"),
                             f.get("journaltitle"), f.get("booktitle")) if x]
     doi = norm_doi(f.get("doi", ""))
-    pmid = re.sub(r"\D", "", f.get("pmid", ""))
+    pmid = f.get("pmid", "").strip()
+    if pmid and not re.fullmatch(r"[0-9]{1,9}", pmid):
+        r.add("FAIL", "invalid PMID field")
+        return r
+    if doi and not re.fullmatch(r"10\.[0-9]{4,9}/\S+", doi):
+        r.add("FAIL", "invalid DOI field")
+        return r
+    for field, value in [("title", title), ("first author", author), ("year", year)]:
+        if not value:
+            r.add("WARN", f"missing {field} in .bib")
+    if etype == "article" and not journals:
+        r.add("WARN", "missing journal in .bib")
 
     if not doi and not pmid:
         r.add("FAIL", "no DOI and no PMID; cannot verify")
@@ -304,6 +315,8 @@ def check_entry(key, etype, f, net):
         code, js = net.get_json(CROSSREF + urllib.parse.quote(doi, safe=""))
         if code == 200 and js:
             m = js.get("message", {})
+            if m.get("DOI") and norm_doi(m["DOI"]) != doi:
+                r.add("FAIL", "Crossref returned a different DOI")
             cr_title = (m.get("title") or [""])[0]
             # Crossref may keep a subtitle in its own field, so a correct entry whose title has
             # one scores about 0.5 against the main title alone. Offer both spellings and let
@@ -362,6 +375,10 @@ def check_entry(key, etype, f, net):
         code, js = net.get_json(EUTILS + "esearch.fcgi?db=pubmed&retmode=json&tool=smart-writer-plugin&term="
                                 + urllib.parse.quote(f'"{doi}"[DOI]'))
         ids = (js or {}).get("esearchresult", {}).get("idlist", []) if code == 200 else []
+        if code != 200 or not (js or {}).get("esearchresult"):
+            r.add("WARN", "PubMed DOI query failed; indexing status unknown")
+        elif len(ids) > 1:
+            r.add("WARN", "multiple PubMed records for this DOI; resolve the PMID")
         if len(ids) == 1:
             pmid = ids[0]
             r.add("WARN", f"no PMID in .bib; PubMed has PMID {pmid} for this DOI (add it)")
@@ -393,13 +410,18 @@ def check_entry(key, etype, f, net):
             elif doi and not pm_doi:
                 r.add("WARN", f"PubMed record {pmid} has no DOI to cross-check")
     elif doi:
-        r.add("WARN", "not found in PubMed; retraction checked on Crossref only")
+        r.add("WARN", "no confirmed PMID; PubMed retraction check unavailable")
 
     # ---- compare metadata
     if not found:
         if r.status == "PASS":
             r.add("WARN", "no metadata could be retrieved")
         return r
+    for index, field in [(1, "title"), (2, "author"), (3, "year"), (4, "journal")]:
+        if index == 4 and etype != "article":
+            continue
+        if not any(any(row[index]) if isinstance(row[index], (list, tuple)) else row[index] for row in found):
+            r.add("WARN", f"no indexed {field} available for comparison")
     for src, s_title, s_auth, s_years, s_journals in found:
         spellings = [t for t in (s_title if isinstance(s_title, tuple) else (s_title,)) if t]
         if title and spellings:
@@ -428,7 +450,7 @@ def check_entry(key, etype, f, net):
                 r.add("WARN", f"journal '{delatex(journals[0])}' vs {src} '{s_journals[0]}'")
     if r.status == "PASS":
         srcs = " + ".join(s for s, *_ in found)
-        r.reasons.append(f"DOI, PMID, title, first author, year, journal match ({srcs}); no retraction found")
+        r.reasons.append(f"Available identifiers and metadata match ({srcs}); no retraction found in checked records")
     return r
 
 
@@ -467,12 +489,19 @@ def main():
         print(f"ERROR: no BibTeX entries found in {bib}", file=sys.stderr)
         return 2
     out = Path(args.out) if args.out else bib.with_name("verify-report.md")
+    if out.resolve() == bib.resolve() or out.with_suffix(".json").resolve() in (out.resolve(), bib.resolve()):
+        print("ERROR: .bib, Markdown and JSON report paths must differ", file=sys.stderr)
+        return 2
 
     print(f"contact address sent to NCBI/Crossref: {contact or 'none'}")
     net, results = Net(args.delay, contact), []
+    seen_keys = set()
     for key, etype, fields in entries:
         print(f"checking {key} ...", end=" ")
         res = check_entry(key, etype, fields, net)
+        if key in seen_keys:
+            res.add("FAIL", "duplicate BibTeX key")
+        seen_keys.add(key)
         print(res.status)
         results.append(res)
 

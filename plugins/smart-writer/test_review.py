@@ -76,6 +76,12 @@ class ReviewTests(unittest.TestCase):
         self.draft += b' DISPUTED'
         self.assertRaisesRegex(ValueError,'Unresolved', self.check)
 
+    def test_disputed_in_prose(self):
+        from review import OPEN
+        self.assertIsNone(OPEN.search("The effect remains disputed in the literature."))
+        for marker in ("DISPUTED", "⚠️ disputed", "Disputed: check source", "NO-SOURCE"):
+            self.assertIsNotNone(OPEN.search(marker))
+
     def test_missing(self):
         self.assertRaises(ValueError,validate,self.draft,self.bib,self.paper)
         self.assertRaises(ValueError,packet,b'[@Missing]',self.bib)

@@ -175,6 +175,19 @@ def normalize_pages(p):
     return f"{m.group(1)}--{m.group(2)}" if m else p
 
 
+def next_key(base, taken):
+    """Continue a .. z, aa .. az, ba .. without reusing an existing key."""
+    index = 0
+    while True:
+        index += 1
+        n, suffix = index, ""
+        while n:
+            n, digit = divmod(n - 1, 26)
+            suffix = chr(97 + digit) + suffix
+        if base + suffix not in taken:
+            return base + suffix
+
+
 def bib_key(family, year):
     base = re.sub(r"[^A-Za-z0-9]", "", fold_ascii(family))
     return (base or "Anon") + (year or "0000")
@@ -199,7 +212,9 @@ def fetch_pubmed(pmid, net):
     if art is None:
         return None, f"PMID {pmid} does not exist in PubMed"
     cit, d = art.find("MedlineCitation"), {}
-    d["pmid"] = _text(cit.find("PMID")) or str(pmid)
+    if cit is None or _text(cit.find("PMID")) != str(pmid):
+        return None, f"PubMed returned a missing or different PMID for {pmid}"
+    d["pmid"] = str(pmid)
     a = cit.find("Article")
     if a is None:
         return None, f"PubMed record {pmid} has no Article element"
@@ -276,6 +291,9 @@ def fetch_crossref(doi, net):
     m, d = js.get("message", {}), {}
     d["doi"] = norm_doi(m.get("DOI", ""))
     d["title"] = strip_tags((m.get("title") or [""])[0])
+    subtitle = strip_tags((m.get("subtitle") or [""])[0])
+    if subtitle and d["title"] and subtitle.casefold() not in d["title"].casefold():
+        d["title"] = d["title"].rstrip(": ") + ": " + subtitle
     d["journal"] = (m.get("container-title") or [""])[0]
     d["shortjournal"] = (m.get("short-container-title") or [""])[0]
     d["volume"], d["number"] = m.get("volume", ""), m.get("issue", "")
@@ -473,6 +491,8 @@ def handle(ident, net, bib_path, print_only, allow_retracted):
             if err:
                 notes.append(err)
                 pm = None
+        elif code != 200 or not (js or {}).get("esearchresult"):
+            notes.append("PubMed query failed; indexing unknown, using Crossref only")
         elif len(ids) > 1:
             notes.append(f"{len(ids)} PubMed records match this DOI; no PMID added")
         else:
@@ -489,6 +509,10 @@ def handle(ident, net, bib_path, print_only, allow_retracted):
             if not pm:
                 print(f"  FAILED: {err}")
                 return "failed"
+    if doi and any(rec and rec.get("doi") and rec["doi"].casefold() != doi.casefold()
+                   for rec in (pm, cr)):
+        print("  FAILED: returned DOI differs from the requested record; check identifiers")
+        return "failed"
     if not pm and not cr:
         print(f"  FAILED: no metadata retrieved for {ident}")
         return "failed"
@@ -510,6 +534,9 @@ def handle(ident, net, bib_path, print_only, allow_retracted):
 
     fields, family, warnings = merge(pm, cr)
     notes += warnings
+    if not fields.get("title"):
+        print(f"  FAILED: no title found for {ident}")
+        return "failed"
     if not fields.get("author"):
         print(f"  FAILED: no authors found for {ident}")
         return "failed"
@@ -523,6 +550,10 @@ def handle(ident, net, bib_path, print_only, allow_retracted):
     entries = existing_entries(text)
     this_doi, this_pmid = fields.get("doi", "").lower(), fields.get("pmid", "")
     for key, e_doi, e_pmid in entries:
+        if ((this_doi and e_doi.lower() == this_doi and this_pmid and e_pmid and this_pmid != e_pmid)
+                or (this_pmid and e_pmid == this_pmid and this_doi and e_doi and e_doi.lower() != this_doi)):
+            print(f"  FAILED: conflicting DOI/PMID for existing key {key}; review before reuse")
+            return "failed"
         if (this_doi and e_doi.lower() == this_doi) or (this_pmid and e_pmid == this_pmid):
             print(f"  ALREADY PRESENT as [@{key}] -- reuse that key; nothing appended.")
             for n in notes:
@@ -532,10 +563,7 @@ def handle(ident, net, bib_path, print_only, allow_retracted):
     taken = {k for k, _, _ in entries}
     key = base = bib_key(family, fields.get("year", ""))
     if key in taken:
-        for suffix in "abcdefghijklmnopqrstuvwxyz":
-            if base + suffix not in taken:
-                key = base + suffix
-                break
+        key = next_key(base, taken)
         notes.append(f"key '{base}' was taken by another paper, so this entry is '{key}'; "
                      f"the older entry keeps its key so existing [@{base}] markers still resolve")
     etype = entry_type(pm, cr)

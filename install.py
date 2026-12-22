@@ -1,5 +1,8 @@
 """Install the local marketplace, plugin, and five standalone Codex roles."""
 import argparse
+import hashlib
+import json
+import tomllib
 import os
 from pathlib import Path
 import shutil
@@ -23,7 +26,15 @@ def main():
     files = {dest / p.name: STAMP + p.read_bytes() for p in sorted((PLUGIN/'agents').glob('sw_*.toml'))}
     if len(files) != 5:
         parser.error('Expected five Smart Writer agents')
+    versions = json.loads((ROOT/'agent_versions.json').read_text(encoding='utf-8'))
     upgrades = set()
+    if set(versions) != {path.name for path in files}:
+        parser.error('Unexpected agent file names')
+    for source in (PLUGIN/'agents').glob('sw_*.toml'):
+        role = tomllib.loads(source.read_text(encoding='utf-8'))
+        if role.get('name') != source.stem or not all(role.get(k) for k in
+                ('description','developer_instructions','model','model_reasoning_effort')):
+            parser.error(f'Invalid or incomplete role: {source}')
     for path, data in files.items():
         if path.is_symlink():
             parser.error(f'Refusing to replace a symbolic link: {path}')
@@ -32,17 +43,9 @@ def main():
         existing = path.read_bytes()
         if existing == data:
             continue
-        # fc1211d installed precisely the same managed roles without model pins.
-        old = b''.join(line for line in data.splitlines(keepends=True)
-                       if not line.startswith((b'model = ', b'model_reasoning_effort = ')))
-        # Match the exact two previously distributed Astra profiles from 32bca3c.
-        previous = data
-        if path.stem in ('sw_writer', 'sw_reviewer'):
-            previous = data.replace(b'model = "gpt-6.3-astra"', b'model = "gpt-6.2-astra"', 1)
-            if path.stem == 'sw_reviewer':
-                previous = previous.replace(b'model_reasoning_effort = "high"',
-                                            b'model_reasoning_effort = "xhigh"', 1)
-        if existing in (old, previous):
+        # Only replace exact managed releases. Keep local model or prompt edits.
+        digest = hashlib.sha256(existing[len(STAMP):].replace(b'\r\n', b'\n')).hexdigest()
+        if existing.startswith(STAMP) and digest in versions[path.name]:
             upgrades.add(path)
         else:
             parser.error(f'Existing role differs. Back it up and move it first: {path}')

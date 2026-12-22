@@ -75,3 +75,5 @@ verdicts.json
 
 *.json.*.bak
 ids.txt
+.smart-writer/
+*.md.*.bak

@@ -2,7 +2,7 @@
 
 [التثبيت والاستخدام بالعربي](README-AR.md) · [Claude Code edition](https://github.com/MoSalah-Dr/smart-writer/tree/main) · [Custom GPT edition](https://github.com/MoSalah-Dr/smart-writer/tree/chatgpt-port)
 
-This branch ports Smart Writer 0.7.1 (ce27ef8) to the local Codex CLI. It includes five custom agent roles, a marketplace plugin, three lifecycle hooks, five skills, the paragraph workflow, six original Python utilities and four journal styles. The parent Codex session coordinates each run.
+This branch ports Smart Writer 0.7.1 (ce27ef8) to the local Codex CLI. It includes five custom agent roles, a marketplace plugin, three lifecycle hooks, five skills, the paragraph workflow, six original Python utilities and four journal styles. The parent Codex session coordinates each run. See the [file-by-file comparison and test results](docs/CODEX-PORT.md).
 
 ## Install
 
@@ -15,9 +15,9 @@ python install.py
 codex plugin list
 ```
 
-Restart Codex in your **paper directory**. Review the plugin commands under `/hooks` and trust them if appropriate. The installer registers this checkout as a local marketplace, so keep it in place. It also installs five `sw_*.toml` files under `$CODEX_HOME/agents` (default `~/.codex/agents`). Codex discovers standalone roles separately from marketplace skills. For per-project roles use `python install.py --project /path/to/trusted-project` instead. The plugin stays user-wide. Agent-only registration uses `--agents-only`. An existing role with different content stops installation before it can be overwritten.
+Restart Codex in your **paper directory**. Review the plugin commands under `/hooks` and trust them if appropriate. The installer registers this checkout as a local marketplace, so keep it in place. It also installs five `sw_*.toml` files under `$CODEX_HOME/agents` (default `~/.codex/agents`). Codex discovers standalone roles separately from marketplace skills. For per-project roles use `python install.py --project /path/to/trusted-project` instead. The plugin stays user-wide. Agent-only registration uses `--agents-only`. The installer stops if an installed role has local changes.
 
-For updates, remove the old installation with `python install.py --remove` **before** updating the checkout, then rerun the installer. Use the same project or agents-only options as at install. Keep manuscripts and writing samples outside this repository.
+To update an unmodified installation from fc1211d, 32bca3c or 0a3a5fa, run `git pull --ff-only` and `python install.py` from this checkout, then restart Codex and review `/hooks` again. To uninstall, run `python install.py --remove` before deleting the checkout. Use the original project or agents-only options for either operation. Keep manuscripts and writing samples outside this repository.
 
 ## Use
 
@@ -50,9 +50,20 @@ Only the finder retains the shell among child roles. The parent supplies texts, 
 | Citation verifier | Sonnet | gpt-6.2-sol | high |
 | Abbreviation checker | Sonnet | gpt-6.2-sol | low |
 
-Confirm that your Codex account lists gpt-6.3-astra before using the writer and reviewer. If a model is unavailable, select a supported model and effort in the corresponding installed TOML and restart Codex. Preserve local customizations before upgrading. For an unmodified installation from fc1211d or 32bca3c, run `git pull --ff-only` followed by `python install.py` with the original project options and restart. The installer recognizes the previous managed files and refuses to overwrite custom edits.
+Confirm that your Codex account lists gpt-6.3-astra before using the writer and reviewer. If a model is unavailable, select a supported model and effort in the corresponding installed TOML and restart Codex. Back up customizations outside the installation and reconcile them when upgrading.
 
 SessionStart sets up `~/Documents/Smart Writer/Papers Examples` and `My Papers Style`. PostToolUse runs the linter after apply_patch within the working directory. Stop warns about unresolved markers in the most recently edited manuscript directly in that directory. Hooks require a compatible local client and trust. The workflow includes explicit checks for other edit paths.
+
+## Author decisions
+
+| Marker | Action |
+|---|---|
+| `NEEDS-CITATION` | The finder checks the claim and any suggested PMID before citing it. |
+| `NO-SOURCE` | The author supplies evidence, narrows the claim or removes it. |
+| `AUTHOR-INPUT` | The author supplies missing study facts. |
+| `DISPUTED` | Only the author can resolve a conflict with the evidence. |
+
+Keep the paper's hidden `.smart-writer` folder with the manuscript. It stores the text shown for approval and approved paragraphs. The orchestrator compares wording, order and citation keys after edits. Read the source evidence and approve any replacement explicitly. A preview marked UNVERIFIED DRAFT is available before review, even without a bibliography if there are no citation keys.
 
 ## Checks and limits
 

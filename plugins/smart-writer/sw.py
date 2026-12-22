@@ -1,9 +1,11 @@
-"""Run from any directory. Python 3.9+."""
+"""Run from any directory. Python 3.11+."""
 import argparse
 import tempfile
 import time
 import json
 from review import packet, validate, record
+from workflow import check_locks
+from format_refs import YAML_RE
 from pathlib import Path
 import re
 import subprocess
@@ -15,6 +17,10 @@ parser = argparse.ArgumentParser()
 parser.add_argument('task', choices=['check', 'fetch', 'verify', 'review', 'record', 'preview', 'word'])
 parser.add_argument('paper', type=Path)
 parser.add_argument('--style', choices=sorted(p.stem for p in styles.glob('*.csl')), default='vancouver')
+parser.add_argument('--limit', type=int)
+parser.add_argument('--abstract-limit', type=int)
+parser.add_argument('--section')
+parser.add_argument('--pandoc', help='Explicit executable for Word export')
 args = parser.parse_args()
 paper = args.paper.resolve()
 if not paper.is_dir():
@@ -38,9 +44,15 @@ def archive_report(name):
 
 
 if args.task == 'check':
-    run('word_count', draft)
-    run('story_skeleton', draft, '--out', paper / 'story-skeleton.md')
-    sys.exit(run('style_lint', draft, '--out', paper / 'style-report.md', allowed=(0, 1)))
+    section = ['--section', args.section] if args.section else []
+    limits = []
+    for flag, n in [('--limit',args.limit), ('--abstract-limit',args.abstract_limit)]:
+        if n is not None:
+            limits.extend([flag,str(n)])
+    over = run('word_count', draft, *section, *limits, allowed=(0, 1))
+    run('story_skeleton', draft, *section, '--out', paper / 'story-skeleton.md')
+    flags = run('style_lint', draft, *section, '--out', paper / 'style-report.md', allowed=(0, 1))
+    sys.exit(over or flags)
 elif args.task == 'fetch':
     ids = paper / 'ids.txt'
     if not ids.is_file():
@@ -51,23 +63,31 @@ elif args.task == 'fetch':
     run('fetch_bib', '--bib', bib, *lines)
 elif args.task == 'verify':
     archive_report('verify-report.json')
+    archive_report('verify-report.md')
     run('verify_refs', bib, '--out', paper / 'verify-report.md')
 else:
     try:
-        raw, refs = draft.read_bytes(), bib.read_bytes()
+        preview = args.task == 'preview'
+        raw = draft.read_bytes()
+        refs = b'' if preview and not bib.exists() else bib.read_bytes()
+        if not preview:
+            check_locks(paper, raw.decode('utf-8-sig'))
         if args.task == 'record':
             archive_report('citation-review.json')
             print(record(raw, refs, paper, json.loads((paper/'verdicts.json').read_text(encoding='utf-8-sig'))))
             sys.exit(0)
         if args.task == 'review':
             archive_report('citation-review.json')
+            archive_report('verdicts.json')
             template = paper / 'review-request.json'
             template.write_text(json.dumps(packet(raw, refs), ensure_ascii=False, indent=2), encoding='utf-8')
             print('Send', template, 'to a separate reviewer. Save response as verdicts.json and run record.')
             sys.exit(0)
-        preview = args.task == 'preview'
         if preview:
-            raw = b'# UNVERIFIED DRAFT\n\n' + raw.decode('utf-8-sig').encode('utf-8')
+            text = raw.decode('utf-8-sig')
+            header = YAML_RE.match(text)
+            pos = header.end() if header else 0
+            raw = (text[:pos] + '\n# UNVERIFIED DRAFT\n\n' + text[pos:]).encode('utf-8')
         else:
             validate(raw, refs, paper)
         output = paper / (('preview-' if preview else 'final-') + args.style + '.docx')
@@ -77,6 +97,15 @@ else:
             source, bibliography = Path(tmp)/'draft.md', Path(tmp)/'references.bib'
             source.write_bytes(raw)
             bibliography.write_bytes(refs)
-            run('format_refs', source, bibliography, styles / (args.style + '.csl'), output)
+            result = Path(tmp)/'result.docx'
+            options = ['--pandoc', args.pandoc] if args.pandoc else []
+            run('format_refs', source, bibliography, styles / (args.style + '.csl'), result, *options)
+            if not preview:
+                if draft.read_bytes() != raw or bib.read_bytes() != refs:
+                    raise ValueError('Inputs changed during export')
+                check_locks(paper)
+                validate(raw, refs, paper)
+            result.replace(output)
+            print('Saved', output)
     except (OSError, ValueError) as error:
         parser.error(str(error))
