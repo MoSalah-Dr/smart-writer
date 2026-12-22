@@ -25,6 +25,17 @@ class HookTests(unittest.TestCase):
         self.payload = json.loads(result.stdout or '{}')
         return self.payload.get('systemMessage', '')
 
+    def test_read_only_policy(self):
+        hook = Path(__file__).parent / 'hooks/pipeline_hook.py'
+        for role in ['sw_reviewer','sw_citation_verifier','sw_abbreviation_checker','sw_writer',
+                     'sw_citation_finder','other',None]:
+            event = dict(hook_event_name='PreToolUse', agent_type=role, tool_name='apply_patch')
+            output = subprocess.check_output([sys.executable,hook],input=json.dumps(event),text=True)
+            if role in ('sw_reviewer','sw_citation_verifier','sw_abbreviation_checker'):
+                self.assertEqual(json.loads(output)['hookSpecificOutput']['permissionDecision'],'deny')
+            else:
+                self.assertFalse(output.strip())
+
     def test_setup(self):
         self.event('SessionStart')
         for folder in ('Papers Examples','My Papers Style'):

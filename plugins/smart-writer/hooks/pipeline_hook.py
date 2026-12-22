@@ -1,7 +1,10 @@
 #!/usr/bin/env python3
 """Hook script for the smart-writer plugin. Reads a hook event on stdin, prints at most one note.
 
-Three events, all wired in hooks.json:
+Four events in hooks.json:
+
+  PreToolUse (apply_patch)
+      Deny patches from the three read-only Smart Writer roles.
 
   SessionStart
       Ensures the author's two personal style folders exist outside the plugin:
@@ -21,9 +24,8 @@ Three events, all wired in hooks.json:
       When a turn ends, if the manuscript still carries unresolved markers, say so. Markers pass
       into the formatted output as literal text, so leaving one in at submission is a real mistake.
 
-**This hook never blocks anything and never fails loudly.** Every path exits 0, and anything
-unexpected exits silently: a hook that interrupts the work it is meant to help is worse than no
-hook. It writes nothing except style-report.md, by way of the linter.
+The other events are advisory. The parent must also check the paper before and after
+read-only work because hook availability and other tools vary by client.
 
 Python must be on PATH for the hook to run at all, which the plugin already requires.
 """
@@ -358,6 +360,15 @@ def on_stop(event):
 
 def main():
     event = read_event()
+    if isinstance(event, dict) and event.get('hook_event_name') == 'PreToolUse':
+        if (event.get('tool_name') == 'apply_patch' and
+                event.get('agent_type') in ('sw_reviewer', 'sw_citation_verifier', 'sw_abbreviation_checker')):
+            print(json.dumps({'hookSpecificOutput': {
+                'hookEventName': 'PreToolUse',
+                'permissionDecision': 'deny',
+                'permissionDecisionReason': 'Smart Writer read-only role. Return the report to the parent.'
+            }}))
+        return 0
     buf = io.StringIO()
     with contextlib.redirect_stdout(buf):
         dispatch(event)

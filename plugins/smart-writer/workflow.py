@@ -5,6 +5,7 @@ import json
 import os
 from pathlib import Path
 import re
+import stat
 import tempfile
 import sys
 import time
@@ -55,7 +56,7 @@ def write_state(path, data):
     os.replace(f.name, path)
 
 
-def audit_digest(paper):
+def approval_digest(paper):
     manifest = {}
     for name in (*AUDIT_INPUTS, 'review.md', 'citation-review.md', 'verify-report.json',
                  'review-request.json', 'citation-review.json', 'verdicts.json', '.smart-writer/approved.json'):
@@ -66,6 +67,28 @@ def audit_digest(paper):
         for report in sorted(reports.glob('*.md')):
             if report.is_file() and not report.is_symlink():
                 manifest[str(report.relative_to(paper))] = hashlib.sha256(report.read_bytes()).hexdigest()
+    return hashlib.sha256(json.dumps(manifest, sort_keys=True).encode()).hexdigest()
+
+
+def audit_digest(paper):
+    """Detect lasting changes anywhere under the paper, including new and hidden paths."""
+    manifest = {}
+    def visit(folder):
+        for path in folder.iterdir():
+            relative = path.relative_to(paper).as_posix()
+            info = path.lstat()
+            if stat.S_ISLNK(info.st_mode):
+                raise ValueError(f'Cannot audit linked inputs. Use a self-contained copy: {relative}')
+            if stat.S_ISDIR(info.st_mode):
+                manifest[relative] = ('dir', info.st_mode)
+                visit(path)
+            elif stat.S_ISREG(info.st_mode):
+                with path.open('rb') as handle:
+                    digest = hashlib.file_digest(handle, 'sha256').hexdigest()
+                manifest[relative] = ('file', info.st_mode, digest)
+            else:
+                raise ValueError(f'Unsupported audit input: {relative}')
+    visit(paper)
     return hashlib.sha256(json.dumps(manifest, sort_keys=True).encode()).hexdigest()
 
 
@@ -143,7 +166,7 @@ def stage(paper, title, number, first, last):
     text = '\n'.join(lines[first-start-1:last-start])
     if not wording(text) or any(HEADING.match(line) for line in text.splitlines()):
         raise ValueError('Expected paragraph text')
-    proposal = dict(section=title.strip().casefold(), number=number, text=text, digest=audit_digest(paper))
+    proposal = dict(section=title.strip().casefold(), number=number, text=text, digest=approval_digest(paper))
     write_state(state_path(paper, 'shown.json'), proposal)
     return text
 
@@ -151,7 +174,7 @@ def stage(paper, title, number, first, last):
 def approve(paper):
     shown = state_path(paper, 'shown.json')
     entry = json.loads(shown.read_text(encoding='utf-8'))
-    if entry['digest'] != audit_digest(paper):
+    if entry['digest'] != approval_digest(paper):
         raise ValueError('Inputs changed after display. Recheck and show the paragraph again.')
     path = state_path(paper, 'approved.json')
     locks = json.loads(path.read_text(encoding='utf-8')) if path.exists() else {}

@@ -15,6 +15,42 @@ plugin = repo/'plugins/smart-writer'
 roles = {f.stem: tomllib.loads(f.read_text(encoding='utf-8')) for f in (plugin/'agents').glob('*.toml')}
 
 
+def installed_hooks(cwd, env):
+    with subprocess.Popen(['codex','app-server'], cwd=cwd, env=env, stdin=subprocess.PIPE,
+                          stdout=subprocess.PIPE, text=True) as proc:
+        def call(n, method, params):
+            print(json.dumps(dict(id=n,method=method,params=params)), file=proc.stdin, flush=True)
+            for line in proc.stdout:
+                message = json.loads(line)
+                if message.get('id') == n:
+                    return message['result']
+            raise RuntimeError('app-server closed')
+        try:
+            call(1,'initialize',{'clientInfo':{'name':'swtest','version':'1.0'},
+                                 'capabilities':{'experimentalApi':True}})
+            entries = call(2,'hooks/list',{'cwds':[str(cwd)]})['data']
+            result = [h for entry in entries for h in entry['hooks']
+                      if h['pluginId']=='smart-writer@smart-writer']
+            assert {h['eventName'] for h in result} == {'sessionStart','preToolUse','postToolUse','stop'},result
+            return result
+        finally:
+            proc.terminate()
+
+
+def trust_fixture_hooks(cwd, env, home):
+    # Only the throwaway home just populated by this test. Never trust a user installation.
+    assert home == Path(cwd)/'cli' and str(home)==env['CODEX_HOME']
+    hooks = installed_hooks(cwd,env)
+    with (home/'config.toml').open('a',encoding='utf-8') as file:
+        for hook in hooks:
+            first, _, second = hook['currentHash'].partition('/')
+            print('\n[hooks.state.'+json.dumps(hook['key'])+']',file=file)
+            print('trusted_hash = '+json.dumps(first),file=file)
+            if second:
+                print('trusted_content_hash = '+json.dumps(second),file=file)
+    assert all(h['enabled'] and h['trustStatus']=='trusted' for h in installed_hooks(cwd,env))
+
+
 class Fixture(BaseHTTPRequestHandler):
     def log_message(self, *args):
         pass
@@ -33,7 +69,13 @@ class Fixture(BaseHTTPRequestHandler):
             tools = request.get("tools", []) + [t for i in request["input"] if i.get("type") == "additional_tools" for t in i["tools"]]
             self.server.has_shell = (any(t.get('name') == 'exec_command' for t in tools)
                                      or 'declare const tools: { exec_command(' in json.dumps(tools))
-            self.server.called = True
+            if not self.server.probed:
+                self.server.probed = True
+                item = dict(type='custom_tool_call', name='apply_patch', id='ctc_1', call_id='patch_probe',
+                            input='*** Begin Patch\n*** Add File: '+role+'.txt\n+probe\n*** End Patch')
+            else:
+                self.server.denied = 'Smart Writer read-only role' in body
+                self.server.called = True
         elif not self.server.sent:
             self.server.sent = True
             self.server.skills = [s for s in ['new-paper','abbreviations','academic-writing','citations','humanizer']
@@ -42,7 +84,7 @@ class Fixture(BaseHTTPRequestHandler):
                         call_id='call_fixture', id='fc_1',
                         arguments=json.dumps(dict(agent_type=role,message='Role loading test only.')))
         else:
-            for _ in range(50):
+            for _ in range(160):
                 if self.server.called:
                     break
                 time.sleep(.05)
@@ -66,14 +108,15 @@ def main():
         def run(*args):
             return subprocess.run(args,cwd=tmp,env=env,timeout=40,capture_output=True,text=True,check=True)
         run(sys.executable, str(repo/'install.py'))
+        trust_fixture_hooks(tmp, env, home)
         assert len(roles)==5
         threading.Thread(target=server.serve_forever,daemon=True).start()
         try:
             for name in sorted(roles):
                 server.role=name
-                server.sent=server.called=False
+                server.sent=server.called=server.probed=server.denied=False
                 server.skills=[]
-                result=run('codex','exec','--ephemeral','--skip-git-repo-check','--sandbox','read-only',
+                result=run('codex','exec','--ephemeral','--skip-git-repo-check','--sandbox','workspace-write',
                            '-c','model_provider="fixture"','-c','model_providers.fixture={name="Fixture",'
                            f'base_url="http://127.0.0.1:{server.server_port}/v1",'
                            'wire_api="responses",request_max_retries=0,stream_max_retries=0}',
@@ -83,7 +126,10 @@ def main():
                 assert server.has_shell == (name == 'sw_citation_finder'), name
                 expected = (roles[name]['model'], roles[name]['model_reasoning_effort'])
                 assert server.selection == expected, (name, server.selection, expected)
-                print(name, *server.selection, 'OK', flush=True)
+                writable = name in ('sw_writer','sw_citation_finder')
+                written = (Path(tmp)/(name+'.txt')).is_file()
+                print(name, *server.selection, 'patch created:', written, 'denied by hook:',server.denied,flush=True)
+                assert written == writable and server.denied == (not writable), result.stderr[-1200:]
         finally:
             server.shutdown()
         run(sys.executable,str(repo/'install.py'),'--remove')

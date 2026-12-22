@@ -109,3 +109,29 @@ class PaperTests(unittest.TestCase):
         stage(self.paper,'Results',2,5,5)
         approve(self.paper)
         self.assertRaises(ValueError,check_locks,self.paper,'# Results\n\nThird.\n\nFirst. Second [@A].')
+
+    def test_unexpected_files(self):
+        from workflow import save_report, REPORT_HEADINGS
+        text = '\n'.join(REPORT_HEADINGS['reviewer']) + '\n<!-- smart-writer:complete -->'
+        initial = audit_digest(self.paper)
+        path = self.paper / 'unexpected.md'
+        path.write_text('a')
+        self.assertRaisesRegex(ValueError, 'inputs changed', save_report, self.paper, 'reviewer', initial, text)
+        self.assertFalse((self.paper / 'review.md').exists())
+        before = audit_digest(self.paper)
+        path.write_text('b')
+        self.assertNotEqual(before, audit_digest(self.paper))
+        path.unlink()
+        self.assertEqual(initial, audit_digest(self.paper))
+        nested = self.paper/'.hidden'
+        nested.mkdir()
+        before = audit_digest(self.paper)
+        (nested/'new.bin').write_bytes(b'test')
+        self.assertNotEqual(before, audit_digest(self.paper))
+
+    def test_guard_does_not_follow_links(self):
+        try:
+            (self.paper/'alias').symlink_to(self.draft)
+        except OSError:
+            self.skipTest('Symlinks unavailable')
+        self.assertRaisesRegex(ValueError, 'linked inputs', audit_digest, self.paper)

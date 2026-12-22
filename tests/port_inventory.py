@@ -49,7 +49,7 @@ def compare(ref):
             flags = set(re.findall(rb'["\x27](--[a-z][a-z-]+)["\x27]',source))
             assert all(flag in new for flag in flags),path
         if path == 'hooks/hooks.json':
-            assert set(json.loads(new)['hooks']) == set(json.loads(source)['hooks'])
+            assert set(json.loads(new)['hooks']) == set(json.loads(source)['hooks']) | {'PreToolUse'}
         if path.endswith(('.csl','.png')) or path in ('LICENSE','THIRD_PARTY_NOTICES.md'):
             assert new == source,path
         if path.startswith('skills/academic-writing/references/'):
