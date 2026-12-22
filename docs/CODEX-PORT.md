@@ -25,7 +25,7 @@ python tests/codex_smoke.py
 |---|---|
 | Local suite | 44 tests passed, including approvals, report integrity, metadata, hooks and Word conversion. |
 | Codex CLI 0.172.0-alpha.2 | Installed and removed in an isolated home. All five role dispatches used the configured model, reasoning effort and shell settings with simulated model responses. |
-| Upgrade | Managed agent files from fc1211d, 32bca3c and 0a3a5fa upgraded. Custom edits stopped replacement. A full installation over 0a3a5fa refreshed the cached workflow script. |
+| Upgrade | Managed agent files from fc1211d, 32bca3c, 0a3a5fa and efb9069 upgraded. Custom edits stopped replacement. A full installation over 0a3a5fa refreshed the cached workflow script. |
 | Public [RECOVERY paper](https://pubmed.ncbi.nlm.nih.gov/32678530/) | Retrieved PMID 32678530 and DOI 10.1056/NEJMoa2021436. The fetcher used PubMed's 26 authors when Crossref supplied none. The metadata verification report returned PASS with zero warnings and failures. |
 | Word round trip | Pandoc read back the sample effect estimate and confidence interval in all four styles. The export test reused existing manual verdicts for the same draft. It did not repeat the scientific review. |
 | Live generation | The CLI could not refresh its sign-in token. Access to GPT-6.3 Astra and the quality of a live five-role run remain unverified. |

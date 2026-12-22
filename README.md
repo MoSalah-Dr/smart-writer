@@ -17,7 +17,7 @@ codex plugin list
 
 Restart Codex in your **paper directory**. Review the plugin commands under `/hooks` and trust them if appropriate. The installer registers this checkout as a local marketplace, so keep it in place. It also installs five `sw_*.toml` files under `$CODEX_HOME/agents` (default `~/.codex/agents`). Codex discovers standalone roles separately from marketplace skills. For per-project roles use `python install.py --project /path/to/trusted-project` instead. The plugin stays user-wide. Agent-only registration uses `--agents-only`. The installer stops if an installed role has local changes.
 
-To update an unmodified installation from fc1211d, 32bca3c or 0a3a5fa, run `git pull --ff-only` and `python install.py` from this checkout, then restart Codex and review `/hooks` again. To uninstall, run `python install.py --remove` before deleting the checkout. Use the original project or agents-only options for either operation. Keep manuscripts and writing samples outside this repository.
+To update an unmodified installation from fc1211d, 32bca3c, 0a3a5fa or efb9069, run `git pull --ff-only` and `python install.py` from this checkout, then restart Codex and review `/hooks` again. To uninstall, run `python install.py --remove` before deleting the checkout. Use the original project or agents-only options for either operation. Keep manuscripts and writing samples outside this repository.
 
 ## Use
 
@@ -40,17 +40,17 @@ The [orchestrator](plugins/smart-writer/skills/new-paper/SKILL.md) waits for app
 | [sw_reviewer](plugins/smart-writer/agents/sw_reviewer.toml) | Data, logic, reporting and style review with MAJOR and MINOR actions. |
 | [sw_abbreviation_checker](plugins/smart-writer/agents/sw_abbreviation_checker.toml) | Six-rule abbreviation audit on request. |
 
-Only the finder retains the shell among child roles. The parent supplies texts, runs scripts and saves complete audit reports. Read-only duties are also specified in role instructions. Custom agents inherit the parent's sandbox and available integrations. These roles do not create separate OS security boundaries. Only the orchestrator follows the session model. Each child has a model and reasoning effort in its TOML. These are Codex defaults chosen for the two original workload tiers. They have not been benchmarked against Claude.
+Only the finder retains the shell among child roles. The parent supplies texts, runs scripts and saves complete audit reports. Read-only duties are also specified in role instructions. Custom agents inherit the parent's sandbox and available integrations. These roles do not create separate OS security boundaries. Only the orchestrator follows the session model. Each child has a model and reasoning effort in its TOML. All five roles request Astra. The writer and reviewer use high effort and the other three use medium. They have not been benchmarked against Claude.
 
 | Role | Original | Codex model | Reasoning |
 |---|---|---|---|
 | Writer | Opus | gpt-6.3-astra | high |
 | Reviewer | Opus | gpt-6.3-astra | high |
-| Citation finder | Sonnet | gpt-6.2-sol | medium |
-| Citation verifier | Sonnet | gpt-6.2-sol | high |
-| Abbreviation checker | Sonnet | gpt-6.2-sol | low |
+| Citation finder | Sonnet | gpt-6.3-astra | medium |
+| Citation verifier | Sonnet | gpt-6.3-astra | medium |
+| Abbreviation checker | Sonnet | gpt-6.3-astra | medium |
 
-Confirm that your Codex account lists gpt-6.3-astra before using the writer and reviewer. If a model is unavailable, select a supported model and effort in the corresponding installed TOML and restart Codex. Back up customizations outside the installation and reconcile them when upgrading.
+Confirm that your Codex account lists gpt-6.3-astra before using any of the five roles. If a model is unavailable, select a supported model and effort in the corresponding installed TOML and restart Codex. Back up customizations outside the installation and reconcile them when upgrading.
 
 SessionStart sets up `~/Documents/Smart Writer/Papers Examples` and `My Papers Style`. PostToolUse runs the linter after apply_patch within the working directory. Stop warns about unresolved markers in the most recently edited manuscript directly in that directory. Hooks require a compatible local client and trust. The workflow includes explicit checks for other edit paths.
 
