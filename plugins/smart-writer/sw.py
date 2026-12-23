@@ -16,13 +16,16 @@ from workflow import check_locks
 
 styles = root / 'citations/references/csl'
 parser = argparse.ArgumentParser()
-parser.add_argument('task', choices=['check', 'fetch', 'verify', 'review', 'record', 'preview', 'word'])
+parser.add_argument('task', choices=['auto', 'check', 'fetch', 'verify', 'review', 'record', 'preview', 'word'])
 parser.add_argument('paper', type=Path)
 parser.add_argument('--style', choices=sorted(p.stem for p in styles.glob('*.csl')), default='vancouver')
 parser.add_argument('--limit', type=int)
 parser.add_argument('--abstract-limit', type=int)
 parser.add_argument('--section')
 parser.add_argument('--pandoc', help='Explicit executable for Word export')
+parser.add_argument('--minimum',type=int,default=0,help='Minimum body length in auto mode')
+parser.add_argument('--all-styles',action='store_true',help='Export all four citation styles in auto mode')
+parser.add_argument('--papers',type=int,default=30,help='PubMed search result cap for auto with query.txt')
 args = parser.parse_args()
 paper = args.paper.resolve()
 if not paper.is_dir():
@@ -45,7 +48,14 @@ def archive_report(name):
         path.rename(paper / f'{name}.{time.time_ns()}.bak')
 
 
-if args.task == 'check':
+if args.task == 'auto':
+    from automatic import main
+    try:
+        selected=sorted(p.stem for p in styles.glob('*.csl')) if args.all_styles else [args.style]
+        main(paper,args.minimum,selected,args.limit,args.papers)
+    except (ValueError, RuntimeError, OSError, subprocess.SubprocessError) as error:
+        parser.error(str(error))
+elif args.task == 'check':
     section = ['--section', args.section] if args.section else []
     limits = []
     for flag, n in [('--limit',args.limit), ('--abstract-limit',args.abstract_limit)]:

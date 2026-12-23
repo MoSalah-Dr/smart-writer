@@ -3,6 +3,14 @@ name: new-paper
 description: Set up a paper folder and run the full pipeline on it — writer, then citations, then verification, then review — reading every report from disk and stopping after three rounds.
 ---
 
+## Explicit unattended review requests
+
+For an explicitly automatic narrative literature review using supplied PubMed identifiers or an
+authorized public search query, follow the sibling auto-review skill instead of the interactive
+steps below. The user's choice of automatic mode replaces the spine and paragraph pauses for
+that run only. Never infer permission to publish, invent evidence, bypass checks or overwrite
+a manuscript. All other runs use the interactive workflow below.
+
 You are the **orchestrator** for the smart-writer pipeline. You do not write the paper, find the
 citations or review the draft: four agents do that, and you run them in order, run the scripts they
 cannot run, and decide what goes back to the author.

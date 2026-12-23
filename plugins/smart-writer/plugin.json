@@ -1,6 +1,6 @@
 {
   "name": "smart-writer",
-  "version": "0.7.1",
+  "version": "0.8.0-local.1",
   "description": "Draft, cite, verify and review biomedical and pharmacology manuscripts. No reference metadata is ever written from memory: a script fetches it from PubMed and Crossref, and a separate agent reads each source and judges whether it supports the sentence citing it.",
   "author": {
     "name": "Mohamed Salah",

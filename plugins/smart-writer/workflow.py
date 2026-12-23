@@ -223,8 +223,19 @@ def save_report(paper, role, guard, text, scope=None):
         raise ValueError('Scoped report exists. Preserve it and use a new run identifier.')
     with tempfile.NamedTemporaryFile(dir=out.parent, delete=False) as handle:
         handle.write(text.encode('utf-8'))
-    # A new audit supersedes any earlier evidence approval, even if prose is unchanged.
-    for name in ('citation-review.json', 'verdicts.json'):
+    # Peer review is independent of the citation audit. Keep valid decisions
+    # only if the report explicitly accepts the current paper without disputes.
+    preserve = False
+    if role == "reviewer" and re.search(r"(?im)^- Verdict: accept(?:$|[ .—])", text):
+        section = text.split("## To be marked DISPUTED",1)[-1].split("##",1)[0].strip()
+        if section.rstrip(".").lower() == "none" and re.search(r"(?m)^- MAJOR: 0\b", text):
+            from review import validate
+            try:
+                validate((paper/"draft.md").read_bytes(), (paper/"references.bib").read_bytes(), paper)
+                preserve = True
+            except (ValueError, OSError, KeyError, TypeError):
+                pass
+    for name in (() if preserve else ('citation-review.json', 'verdicts.json')):
         previous = paper / name
         if previous.is_file():
             previous.rename(paper / f'{name}.{time.time_ns()}.bak')

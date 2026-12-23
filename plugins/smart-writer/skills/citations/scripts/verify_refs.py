@@ -23,6 +23,8 @@ address goes to NCBI and Crossref in the request, so supply it only if you want 
 """
 
 import argparse
+import threading
+from concurrent.futures import ThreadPoolExecutor
 import datetime as _dt
 import difflib
 import json
@@ -204,6 +206,7 @@ class Net:
     def __init__(self, delay, contact=""):
         self.delay, self._last, self.contact = delay, 0.0, contact
         self.ua = USER_AGENT
+        self.rate_lock = threading.Lock()
         if contact:
             self.ua = USER_AGENT[:-1] + f"; mailto:{contact})"
 
@@ -224,10 +227,11 @@ class Net:
         """Return (status, json_or_None). status: int HTTP code, or 0 on network error."""
         url = self._add_contact(url)
         for attempt in range(3):
-            wait = self.delay - (time.monotonic() - self._last)
-            if wait > 0:
-                time.sleep(wait)
-            self._last = time.monotonic()
+            with self.rate_lock:
+                wait = self.delay - (time.monotonic() - self._last)
+                if wait > 0:
+                    time.sleep(wait)
+                self._last = time.monotonic()
             req = urllib.request.Request(url, headers={"User-Agent": self.ua,
                                                        "Accept": "application/json"})
             try:
@@ -235,7 +239,17 @@ class Net:
                     return r.status, json.loads(r.read().decode("utf-8"))
             except urllib.error.HTTPError as e:
                 if e.code in (429, 500, 502, 503, 504) and attempt < 2:
-                    time.sleep(2 * (attempt + 1))
+                    wait = 2 * (attempt + 1)
+                    if e.code == 429:
+                        retry = e.headers.get("Retry-After", "")
+                        wait = max(wait, int(retry) if retry.isdigit() else 6)
+                        if wait > 120:
+                            return e.code, None
+                        with self.rate_lock:
+                            self.delay = max(self.delay, 1.1)
+                            self._last = time.monotonic() + wait
+                    else:
+                        time.sleep(wait)
                     continue
                 try:
                     body = json.loads(e.read().decode("utf-8"))
@@ -455,6 +469,13 @@ def check_entry(key, etype, f, net):
 
 
 # -------------------------------------------------------------------------- main
+def transient(result):
+    markers = ("HTTP 429", "HTTP 50", "network error", "doi.org unreachable",
+               "Crossref notice search failed", "PubMed DOI query failed")
+    return (result.status == "WARN" and bool(result.reasons)
+            and all(any(x in reason for x in markers) for reason in result.reasons))
+
+
 def md_cell(s):
     return s.replace("|", "\\|").replace("\n", " ")
 
@@ -465,6 +486,8 @@ def main():
         sys.stderr.reconfigure(errors="replace")
     ap = argparse.ArgumentParser(description="Verify references.bib against Crossref and PubMed.")
     ap.add_argument("bib", help="BibTeX file to verify")
+    ap.add_argument("--workers", type=int, choices=(1, 2, 3), default=1,
+                    help="Bounded parallel lookups with a shared request rate limit")
     ap.add_argument("--out", help="report path (default: verify-report.md next to the .bib)")
     ap.add_argument("--delay", type=float, default=0.5,
                     help="seconds between requests (default 0.5; NCBI allows 3/s without a key)")
@@ -496,15 +519,29 @@ def main():
     print(f"contact address sent to NCBI/Crossref: {contact or 'none'}")
     net, results = Net(args.delay, contact), []
     seen_keys = set()
-    for key, etype, fields in entries:
-        print(f"checking {key} ...", end=" ")
-        res = check_entry(key, etype, fields, net)
-        if key in seen_keys:
-            res.add("FAIL", "duplicate BibTeX key")
-        seen_keys.add(key)
-        print(res.status)
-        results.append(res)
+    def check_one(entry):
+        return check_entry(*entry, net)
 
+    with ThreadPoolExecutor(max_workers=args.workers) as pool:
+        for (key, _, _), res in zip(entries, pool.map(check_one, entries)):
+            if key in seen_keys:
+                res.add("FAIL", "duplicate BibTeX key")
+            seen_keys.add(key)
+            print(f"checking {key} ... {res.status}", flush=True)
+            results.append(res)
+
+    # Crossref's notice endpoint can be slow and rate-limited. Retry only
+    # transient failures, serially. Never replace a correction with a retry.
+    for backoff in (12, 30):
+        pending = [i for i, r in enumerate(results) if transient(r)]
+        if not pending:
+            break
+        print("Retrying", len(pending), "temporary registry failures", flush=True)
+        time.sleep(backoff)
+        net.delay = max(net.delay, 1.1)
+        for i in pending:
+            results[i] = check_one(entries[i])
+            print("rechecked", results[i].key, results[i].status, flush=True)
     counts = {s: sum(r.status == s for r in results) for s in SEVERITY}
     lines = [
         "# Reference verification report",
