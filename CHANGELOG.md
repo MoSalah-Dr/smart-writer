@@ -32,6 +32,39 @@ the absolute-claim check; the half about the author's own data is still open.
   Results and Discussion sentences and ask whether the numbers carry them. It can only point at a
   sentence; a human judges it.
 
+## 0.6.1 — three fixes to the citation layer, and nothing else
+
+A maintenance release on the `0.6.x` branch, for anyone who wants 0.6.0's way of working. It is
+0.6.0 with three fixes and no other change: no new behaviour, no new stop, nothing to learn.
+
+0.7.0 and 0.7.1 are on `main` and stay available by their tags. They draft a section one paragraph
+at a time, which is a different way of working; the three fixes below were found while testing it
+and belong to the citation layer, not to that change, so they are released here on their own.
+
+1. **A PMID sent to the PMC full-text endpoint does not fail — it returns a different paper.**
+   `citation-verifier.md` now says so where it gives that URL. The endpoint takes a PMC id; given a
+   PMID it answers HTTP 200 with the whole article whose *PMC id* happens to be that number. A test
+   run was caught one step from reading an unrelated paper as the source and rating a sentence
+   against it. Nothing in the error handling would have shown it, because there is no error.
+2. **HTML entities are decoded in what the scripts fetch.** Crossref returns a journal name with an
+   ampersand as `&amp;`, and `fetch_bib.py` copied it through, so the entry printed
+   `Nutrition \&amp; Metabolism` and carried that into the formatted output. It now decodes
+   entities, and drops inline tags such as `<i>`, in every field it fetches, before escaping
+   anything for TeX; a bare `<` in text such as `p < 0.05` is left alone. `verify_refs.py` warns on
+   any entity already sitting in a `.bib` and says how to clear it: remove the entry and fetch its
+   DOI again, which gives the same key, so the draft's markers still resolve.
+3. **A correct title with a subtitle no longer fails the metadata check.** `verify_refs.py`
+   compared the entry with Crossref's `title` field alone, and Crossref sometimes keeps the
+   subtitle in a separate field, so a correct entry that matches PubMed letter for letter scored
+   about 0.5 and was reported as a FAIL. Re-fetching writes the same entry and shortening the title
+   would make it wrong against PubMed, so a fix round could not clear it and could spend all three
+   of its rounds trying. The check now compares both spellings of Crossref's title and takes the
+   better score; PubMed is compared as before, and a wrong title still fails against both.
+
+Not changed: `fetch_bib.py` reads Crossref's title the same way when PubMed has no record of a
+paper, so for a paper that exists only on Crossref the entry it writes can lack its subtitle. That
+no longer causes a FAIL.
+
 ## 0.6.0 — an abbreviation checker
 
 A new read-only agent, `abbreviation-checker`, checks a draft's abbreviations against the
