@@ -3,6 +3,18 @@ name: auto-review
 description: Run Smart Writer automatically from a brief and an authorized PubMed query or PMID list through independent Astra review and checked Word export. Use for explicitly unattended narrative reviews.
 ---
 
+## In-text citation format
+
+For manuscript prose in chat, Markdown, previews and Word, place each complete in-text
+citation in bold immediately before the sentence's final punctuation. Keep the final
+punctuation outside bold, with no intervening space. Use `Claim **[@Key]**.` or
+`Claim **[@A; @B]**.` in Pandoc Markdown. In readable author–year text show the
+verified citation as **(Author et al., Year)**. Include all parentheses, numbers and
+separators in bold. Avoid narrative citations. Split claims with different sources into
+separate sentences so each citation supports its own claim. Preserve existing keys and
+approval locks. Do not apply this formatting to bibliography entries or audit logs.
+
+
 Use for explicit automatic runs only. This is a narrative synthesis of selected PubMed abstracts.
 Never describe it as a systematic review or a clinical recommendation.
 

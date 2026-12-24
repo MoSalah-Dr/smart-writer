@@ -223,7 +223,7 @@ def compose(article,refs,matches):
             key=by_id[m["pmid"]]
             text=plain(para["text"])
             require(text.endswith("."),"Each evidence paragraph must end in a period")
-            lines.append(text[:-1]+f" [@{key}].")
+            lines.append(text[:-1]+f" **[@{key}]**.")
             reason=" ".join(m["reason"].split()).replace("|","/")
             log.append(f'| {index} | {text[:65]}… | {key} | {m["pmid"]} | {reason} | PubMed abstract |')
     require(article["discussion"],"Missing discussion")

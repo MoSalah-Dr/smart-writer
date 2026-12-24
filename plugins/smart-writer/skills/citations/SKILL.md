@@ -5,12 +5,24 @@ description: Use when a manuscript draft needs citations found, inserted, or for
 
 # Citations
 
+## In-text citation format
+
+For manuscript prose in chat, Markdown, previews and Word, place each complete in-text
+citation in bold immediately before the sentence's final punctuation. Keep the final
+punctuation outside bold, with no intervening space. Use `Claim **[@Key]**.` or
+`Claim **[@A; @B]**.` in Pandoc Markdown. In readable author–year text show the
+verified citation as **(Author et al., Year)**. Include all parentheses, numbers and
+separators in bold. Avoid narrative citations. Split claims with different sources into
+separate sentences so each citation supports its own claim. Preserve existing keys and
+approval locks. Do not apply this formatting to bibliography entries or audit logs.
+
+
 Find, verify, insert and log citations for a biomedical or pharmacology manuscript.
 Every reference must be real, checked against a database, and traceable in the log.
 
 ## Outputs
 
-- The draft, with in-text markers `[@Key]` inserted.
+- The draft, with bold in-text markers `**[@Key]**` inserted before sentence stops.
 - `references.bib`: one BibTeX entry per cited work.
 - `citation-log.md`: one row per citation (see step 6).
 - `verify-report.md` and `citation-review.md`: written by the verification layer.

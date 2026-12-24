@@ -5,6 +5,18 @@ description: "Rewrite stiff or AI-sounding text so it reads like a careful human
 
 # Humanizer
 
+## In-text citation format
+
+For manuscript prose in chat, Markdown, previews and Word, place each complete in-text
+citation in bold immediately before the sentence's final punctuation. Keep the final
+punctuation outside bold, with no intervening space. Use `Claim **[@Key]**.` or
+`Claim **[@A; @B]**.` in Pandoc Markdown. In readable author–year text show the
+verified citation as **(Author et al., Year)**. Include all parentheses, numbers and
+separators in bold. Avoid narrative citations. Split claims with different sources into
+separate sentences so each citation supports its own claim. Preserve existing keys and
+approval locks. Do not apply this formatting to bibliography entries or audit logs.
+
+
 Rewrite a text so it sounds like a thoughtful person wrote it for a real reader, not a template. The goal is clearer, more natural writing. Never change what the text claims.
 
 Pattern list and examples adapted from blader/humanizer v5.0.2 (MIT license), extended for scientific and thesis writing.

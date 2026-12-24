@@ -147,7 +147,9 @@ def main():
 
     cmd = [find_pandoc(args.pandoc), args.draft,
            "--from", "markdown", "--to", "docx",
+           "--lua-filter", str(Path(__file__).with_name("sentence_citations.lua")),
            "--citeproc", "--bibliography", args.bib, "--csl", args.csl,
+           "--lua-filter", str(Path(__file__).with_name("bold_citations.lua")),
            "--output", str(out)]
     print("Running: " + subprocess.list2cmdline(cmd))
     result = subprocess.run(cmd, capture_output=True, text=True,
