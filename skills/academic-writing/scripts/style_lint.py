@@ -72,6 +72,7 @@ Exit codes: 0 nothing flagged, 1 something flagged, 2 bad usage or unreadable fi
 
 import argparse
 import datetime
+import hashlib
 import json
 import os
 import re
@@ -762,6 +763,22 @@ def range_text(low, high):
     return "%g\u2013%g" % (low, high) if high < 99 else "%g or more" % low
 
 
+def draft_fingerprint(path):
+    """The SHA-256 of the draft's bytes, so a reader can tell whether this report still describes it.
+
+    A report is written after an edit, but nothing guarantees it is rewritten after the NEXT one:
+    the hook that reruns this script fires on the Edit, Write and MultiEdit tools, so a draft
+    changed by a shell command moves on without it. Comparing modification times is not enough —
+    copying a draft, or restoring it, moves its mtime without changing a word, and a stale report
+    can carry a time later than the draft it does not describe. The content hash cannot drift.
+    """
+    try:
+        with open(path, "rb") as handle:
+            return hashlib.sha256(handle.read()).hexdigest()
+    except OSError:
+        return ""
+
+
 def write_report(path, draft, sections, found, phrase_count, profile_note):
     flags = flag_count(found)
     out = []
@@ -771,6 +788,7 @@ def write_report(path, draft, sections, found, phrase_count, profile_note):
     add("")
     add("- Draft: %s  \u00b7  Checked: %s" % (os.path.basename(draft),
                                               datetime.date.today().isoformat()))
+    add("- Draft SHA-256 when this ran: `%s`" % (draft_fingerprint(draft) or "unreadable"))
     add("- Sections read: %d  \u00b7  Phrases in the list: %d  \u00b7  Spoken words: %d  "
         "\u00b7  Claim warnings: %d"
         % (len(sections), phrase_count, len(SPOKEN), len(CLAIM)))
@@ -787,6 +805,12 @@ def write_report(path, draft, sections, found, phrase_count, profile_note):
             "profile (%d of %d measures outside their ranges)"
             % (len(found["advisory"]), sum(1 for row in found["profile"] if not row[4]),
                len(found["profile"])))
+    add("")
+    add("**Check the hash above before you act on anything here.** Hash the draft as it is now; if "
+        "it does not match, the draft changed after this report was written and every line below "
+        "describes prose that may no longer be there. Line numbers, counts and the file-level "
+        "profile are all computed from the text as it then stood. Rerun this script, or judge the "
+        "style by reading the draft, but do not act on a report whose hash has moved.")
     add("")
     add("Everything below the first section is a place to look, not an error, and the thresholds "
         "are at the end so you can disagree with them. **The first section is different:** "

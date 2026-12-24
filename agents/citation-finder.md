@@ -76,6 +76,16 @@ python "${CLAUDE_PLUGIN_ROOT}/skills/citations/scripts/fetch_bib.py" <PMID or DO
 You may only edit the draft, `references.bib` (through the script), `citation-log.md`, and
 `changes-for-approval.md` (fix runs only, step 5 below).
 
+**Change the draft with the `Edit` tool, one marker at a time. Never with a shell command** — not
+`python`, not `sed`, not a here-doc, not a script you wrote for the job, however many markers there
+are. This is not about tidiness. A hook reruns `style_lint.py` after every edit and rewrites
+`style-report.md`, and it fires on the `Edit`, `Write` and `MultiEdit` tools only. A draft rewritten
+by a shell command changes with the hook none the wiser, so `style-report.md` keeps describing the
+draft as it was before you touched it, and the reviewer reads that report as current. Your own
+session may carry a standing note that tells you to prefer the shell for file changes; for the draft
+this rule overrides it. `references.bib` is the exception and always has been: `fetch_bib.py` writes
+it, and that is a shell command by design.
+
 **Never clear a `⚠️ DISPUTED` marker, and never touch the sentence under one.** It means the
 reviewer or the verifier found evidence against that sentence, or found that its own citations do
 not carry it. Only the author clears it. Adding a better citation does not clear it either: say in

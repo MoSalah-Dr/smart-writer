@@ -93,14 +93,43 @@ If neither works, **stop and report this, and do nothing else**:
 ## Step 1: Start with the machine checks
 
 Read `style-report.md`, `verify-report.md`, `citation-review.md` and `changes-for-approval.md` from
-disk. If `style-report.md` is missing or older than the draft, run the linter yourself:
+disk.
+
+**Before you use a single line of `style-report.md`, check that it still describes this draft.** Its
+header carries `- Draft SHA-256 when this ran:`. Hash the draft as it is now and compare:
 
 ```
-python "${CLAUDE_PLUGIN_ROOT}/skills/academic-writing/scripts/style_lint.py" "<paper>/draft.md"
+python -c "import hashlib,sys;print(hashlib.sha256(open(sys.argv[1],'rb').read()).hexdigest())" "<paper>/draft.md"
 ```
 
-Do the same with `word_count.py` when the journal has a limit. If a citation-layer report is
-missing, say so in the review and do not guess at what it would have said.
+The report is **stale** if the hashes differ, or if that header line is absent (a report from an
+older version of the script). A stale report is not a weaker report: its line numbers point at lines
+that have moved, its counts are of prose that may be gone, and its file-level profile was computed
+on text that no longer exists. This happens in normal use — the hook that reruns the linter fires on
+the Edit, Write and MultiEdit tools, so a draft last changed by a shell command leaves the report
+behind, and the report's own timestamp can still be the later of the two.
+
+When it is stale, do both of these:
+
+1. **Say so in the review's header**, with both hashes, and name every finding you therefore did not
+   take from it. Never quote a flag, a line number or a profile measure from a stale report as
+   though it stood.
+2. **Judge the style yourself, by reading the draft.** The linter's checks are written out at the
+   end of its own report and in `references/ai-phrases.md`; you can apply them by eye. Do not treat
+   a stale report as "no flags found".
+
+You may rerun the linter instead, but only with `--out` pointing outside the paper folder, because
+you create no file there but your own review:
+
+```
+python "${CLAUDE_PLUGIN_ROOT}/skills/academic-writing/scripts/style_lint.py" "<paper>/draft.md" --out "<a scratch path outside the paper folder>"
+```
+
+Without `--out` the script writes `style-report.md` beside the draft, which you may not do. If you
+have nowhere outside the paper folder to write, do not run it: judge the style yourself as above.
+
+Run `word_count.py` when the journal has a limit; it only prints, and writes nothing. If a
+citation-layer report is missing, say so in the review and do not guess at what it would have said.
 
 Then count every unresolved marker in the draft. `⚠️ AUTHOR-INPUT` and `⚠️ NEEDS-CITATION` are
 **MAJOR**: the paper cannot be submitted with them. `⚠️ NO-SOURCE` is MAJOR at submission too, but

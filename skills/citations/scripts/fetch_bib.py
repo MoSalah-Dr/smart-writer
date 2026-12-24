@@ -42,7 +42,7 @@ import urllib.request
 import xml.etree.ElementTree as ET
 from pathlib import Path
 
-USER_AGENT = "smart-writer-plugin/0.6.1 (citation metadata fetcher; python-urllib)"
+USER_AGENT = "smart-writer-plugin/0.6.2 (citation metadata fetcher; python-urllib)"
 EUTILS = "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/"
 CROSSREF = "https://api.crossref.org/works/"
 RETRACT_TYPES = {"retraction", "withdrawal", "removal", "partial_retraction"}

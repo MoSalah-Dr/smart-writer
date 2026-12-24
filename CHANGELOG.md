@@ -32,6 +32,39 @@ the absolute-claim check; the half about the author's own data is still open.
   Results and Discussion sentences and ask whether the numbers carry them. It can only point at a
   sentence; a human judges it.
 
+## 0.6.2 — the style report says which draft it describes
+
+A stale `style-report.md` was being read as current. Three changes close that off; nothing else
+changes, and there is no new behaviour to learn.
+
+**What went wrong.** A hook reruns `style_lint.py` after an edit and rewrites `style-report.md`, and
+it fires on the `Edit`, `Write` and `MultiEdit` tools. The citation-finder is the only agent that can
+both change the draft and run a shell, and it rewrote the draft with a short script of its own, so
+the hook never saw the change. `style-report.md` went on describing the draft as it was before the
+citations went in, and the reviewer read it as current: its line numbers pointed at lines that had
+moved, and one of its sentence counts was of a paragraph that no longer existed. Nothing in the
+plugin said which tool to use for the draft, and a session that prefers shell commands for file
+changes will reach for one.
+
+1. **`style_lint.py` stamps the draft's SHA-256 into the report's header**, and the report now says,
+   above its findings, to hash the draft and compare before acting on any of them. Modification times
+   were not enough: copying or restoring a draft moves its mtime without changing a word, and a stale
+   report can carry a time later than the draft it fails to describe.
+2. **The reviewer compares that hash before it uses the report.** If the hashes differ, or the header
+   line is missing because the report came from an older script, the report is stale: the reviewer
+   says so in its header with both hashes, names every finding it did not take from the report, and
+   judges the style by reading the draft instead. It no longer treats a stale report as "no flags
+   found". Its own no-edit rule also stood in the way of the fix the old text offered: rerunning the
+   linter writes `style-report.md` into the paper folder, which the reviewer may not do, so the
+   rerun now carries `--out` to a path outside that folder, and is skipped when there is none.
+3. **The citation-finder changes the draft with the `Edit` tool, one marker at a time, never with a
+   shell command.** The rule says why, and says that it overrides a standing note in the agent's own
+   session that prefers the shell for file changes. `references.bib` is unaffected: `fetch_bib.py`
+   writes it, which is a shell command by design.
+
+The writer also edits the draft, and needed no rule: it has no shell tool, so it cannot bypass the
+hook. The finder was the whole of the exposure.
+
 ## 0.6.1 — three fixes to the citation layer, and nothing else
 
 A maintenance release on the `0.6.x` branch, for anyone who wants 0.6.0's way of working. It is
