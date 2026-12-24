@@ -99,6 +99,10 @@ For every row of `citation-log.md` (and every `[@Key]` in the draft not in the l
         `https://eutils.ncbi.nlm.nih.gov/entrez/eutils/efetch.fcgi?db=pmc&id=<PMCID>&retmode=xml&tool=smart-writer-plugin`
         Author manuscripts are often served here even though Europe PMC marks them as not open access.
         A reply containing `<body>` is full text; one with only `<front>` is metadata, so treat it as no full text.
+        **`<PMCID>` there means a PMC id, never a PMID.** Send a PMID to `db=pmc` and it does not fail:
+        it returns HTTP 200 and a whole article — a different paper, whose PMC id happens to be that
+        number. A run has been caught one step from reading an unrelated paper as the source. If the
+        PMID has no PMC id, there is no full text to fetch: say so and work from the abstract.
    - Use full text whenever the sentence depends on a number, subgroup, dose, time point or secondary outcome.
    - Do not report "no full text available" on Europe PMC's word alone. Say it only after the NCBI attempt
      has also failed, and name both attempts in the review.

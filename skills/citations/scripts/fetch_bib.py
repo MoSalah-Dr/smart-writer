@@ -29,6 +29,7 @@ when neither is given, and no address is stored in this file.
 
 import argparse
 import difflib
+import html
 import json
 import os
 import re
@@ -41,7 +42,7 @@ import urllib.request
 import xml.etree.ElementTree as ET
 from pathlib import Path
 
-USER_AGENT = "smart-writer-plugin/0.6.0 (citation metadata fetcher; python-urllib)"
+USER_AGENT = "smart-writer-plugin/0.6.1 (citation metadata fetcher; python-urllib)"
 EUTILS = "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/"
 CROSSREF = "https://api.crossref.org/works/"
 RETRACT_TYPES = {"retraction", "withdrawal", "removal", "partial_retraction"}
@@ -116,6 +117,18 @@ def norm_doi(d):
 
 def strip_tags(s):
     return re.sub(r"<[^>]+>", "", s or "")
+
+
+def clean_field(s):
+    """Decode HTML entities, then drop inline tags, in a value fetched from PubMed or Crossref.
+
+    Crossref returns '&amp;' in a journal name ('Nutrition &amp; Metabolism') and sometimes
+    '&lt;i&gt;' in a title. Left alone, tex_escape() turns the '&' of '&amp;' into '\\&' and the
+    entry prints 'Nutrition \\&amp; Metabolism'. A tag is only '<' followed by a letter, so
+    'p < 0.05' is not touched.
+    """
+    s = html.unescape(s or "")
+    return re.sub(r"</?[A-Za-z][^>]*>", "", s)
 
 
 def tex_escape(s):
@@ -397,8 +410,8 @@ def merge(pm, cr):
         f["doi"] = cr_doi or pm_doi
     f["pmid"] = base.get("pmid", "")
     authors = base.get("authors") or other.get("authors") or []
-    f["author"] = " and ".join(a for a, _ in authors)
-    family = authors[0][1] if authors else ""
+    f["author"] = " and ".join(clean_field(a) for a, _ in authors)
+    family = clean_field(authors[0][1]) if authors else ""
 
     if pm and cr:
         if pm.get("year") and cr.get("year") and pm["year"] != cr["year"]:
@@ -413,9 +426,9 @@ def merge(pm, cr):
             warnings.append(f"author count differs: PubMed {n_pm}, Crossref {n_cr} "
                             "(PubMed's list used)")
     f["pages"] = normalize_pages(f["pages"])
-    f["title"] = protect_caps(tex_escape(f["title"]))
+    f["title"] = protect_caps(tex_escape(clean_field(f["title"])))
     for k in ("journal", "shortjournal"):
-        f[k] = tex_escape(f[k])
+        f[k] = tex_escape(clean_field(f[k]))
     return {k: v for k, v in f.items() if v}, family, warnings
 
 
