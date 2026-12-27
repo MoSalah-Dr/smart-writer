@@ -71,6 +71,98 @@ class HookTests(unittest.TestCase):
         self.event('SessionStart')
         self.assertEqual(path.read_text(),'private')
 
+    def test_utf8_linter_output_on_windows_path(self):
+        # An Arabic path contains UTF-8 byte 0x81, which cannot be decoded as cp1252.
+        parent = self.paper / '\u0627\u0644\u0641\u0635\u0644'
+        parent.mkdir()
+        draft = parent / 'draft.md'
+        draft.write_text('# Results\n\nIt is important to note that this is a test.\n', encoding='utf8')
+        message = self.event('PostToolUse', '*** Update File: ' + draft.relative_to(self.paper).as_posix())
+        self.assertTrue((parent / 'style-report.md').is_file())
+        self.assertIn('style_lint found 1 flags in ', message)
+        self.assertIn(str(draft.relative_to(self.paper)), message)
+        self.assertIn('additionalContext', self.payload['hookSpecificOutput'])
+
+    def test_stop_nested_and_older_drafts(self):
+        folder = self.paper / 'الفصل الأول'
+        folder.mkdir()
+        (folder/'draft.md').write_text('# Results\n[NEEDS-CITATION] [NEEDS-CITATION]', encoding='utf8')
+        (self.paper/'newest.md').write_text('# Results\nComplete.')
+        os.utime(self.paper/'draft.md', (100, 100))
+        msg = self.event('Stop').replace('\\', '/')
+        self.assertIn('الفصل الأول/draft.md', msg)
+        self.assertIn('NEEDS-CITATION x2', msg)
+        self.assertIn('DISPUTED x1', msg)
+        self.assertNotIn('newest.md', msg)
+        self.assertEqual(msg.count('still carries'), 2)
+
+    def test_excluded_subtrees_and_clean_stop(self):
+        (self.paper/'draft.md').write_text('# Results\nComplete.')
+        for name in ('Papers Examples', 'My Papers Style', '.smart-writer',
+                     'paragraph-reports', 'node_modules', '.git'):
+            folder = self.paper/name/'nested'
+            folder.mkdir(parents=True)
+            (folder/'sample.md').write_text('# Results\n[NO-SOURCE]')
+            self.event('PostToolUse', f'*** Update File: {name}/nested/sample.md')
+            self.assertFalse((folder/'style-report.md').exists())
+        self.assertFalse(self.event('Stop'))
+
+    def test_multiple_reports_and_later_edits(self):
+        other = self.paper/'second draft.md'
+        other.write_text('# Introduction\nA second manuscript.')
+        msg = self.event('PostToolUse', '*** Update File: draft.md\n*** Update File: second draft.md')
+        first = self.paper/'style-report.md'
+        second = self.paper/'.smart-writer/style-reports/second draft.md'
+        self.assertIn('Draft: draft.md', first.read_text(encoding='utf8'))
+        self.assertIn('Draft: second draft.md', second.read_text(encoding='utf8'))
+        self.assertIn('second draft.md', msg)
+        keep = first.read_bytes()
+        other.write_text('# Introduction\nIt is important to note that this finding matters.')
+        self.event('PostToolUse', '*** Update File: second draft.md')
+        self.assertIn('Flags: 1 ', second.read_text(encoding='utf8'))
+        self.assertEqual(first.read_bytes(), keep)
+
+    def test_named_reports_survive_a_second_draft(self):
+        (self.paper/'one.md').write_bytes((self.paper/'draft.md').read_bytes())
+        (self.paper/'draft.md').unlink()
+        self.event('PostToolUse', '*** Update File: one.md')
+        reports = self.paper/'.smart-writer/style-reports'
+        self.assertEqual((self.paper/'style-report.md').read_bytes(), (reports/'one.md').read_bytes())
+        (self.paper/'two.md').write_text('# Discussion\n[AUTHOR-INPUT]')
+        self.event('PostToolUse', '*** Update File: two.md')
+        for name in ['one.md', 'two.md']:
+            self.assertIn('Draft: '+name, (reports/name).read_text(encoding='utf8'))
+        msg = self.event('Stop')
+        self.assertEqual(msg.count('still carries'), 2)
+        self.assertNotIn('style-reports', msg)
+
+    def test_linked_directory_is_not_followed(self):
+        outside = self.root/'outside'
+        outside.mkdir()
+        (outside/'external.md').write_text('# Discussion\n[NO-SOURCE]')
+        try:
+            (self.paper/'linked').symlink_to(outside, target_is_directory=True)
+        except OSError:
+            if os.name != 'nt':
+                self.skipTest('Directory symlinks not available')
+            import _winapi
+            try:
+                _winapi.CreateJunction(str(outside), str(self.paper/'linked'))
+            except OSError:
+                self.skipTest('Directory symlinks and junctions not available')
+        self.assertNotIn('external.md', self.event('Stop'))
+        self.event('PostToolUse','*** Update File: linked/external.md')
+        self.assertFalse((outside/'style-report.md').exists())
+
+    def test_named_draft_cannot_replace_custom_legacy_report(self):
+        (self.paper/'draft.md').unlink()
+        (self.paper/'chapter.md').write_text('# Methods\nTest.')
+        legacy = self.paper/'style-report.md'
+        legacy.write_text('Author notes')
+        self.event('PostToolUse', '*** Update File: chapter.md')
+        self.assertEqual(legacy.read_text(), 'Author notes')
+        self.assertTrue((self.paper/'.smart-writer/style-reports/chapter.md').exists())
+
     def test_edit(self):
         self.event('PostToolUse','*** Begin Patch\n*** Update File: draft.md\n*** End Patch')
         self.assertTrue((self.paper/'style-report.md').exists())

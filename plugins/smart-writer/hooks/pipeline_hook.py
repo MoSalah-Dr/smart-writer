@@ -21,7 +21,7 @@ Four events in hooks.json:
       pipeline, done automatically instead of being remembered.
 
   Stop
-      When a turn ends, if the manuscript still carries unresolved markers, say so. Markers pass
+      When a turn ends, if any project draft still carries unresolved markers, say so. Markers pass
       into the formatted output as literal text, so leaving one in at submission is a real mistake.
 
 The other events are advisory. The parent must also check the paper before and after
@@ -35,6 +35,8 @@ import io
 import json
 import os
 import re
+import shutil
+import time
 import subprocess
 import sys
 
@@ -284,6 +286,22 @@ def on_session_start(event):
         grumble("could not check the style-examples folder", exc)
 
 
+def linked(path):
+    # Python 3.11 has no isjunction. Skip all Windows reparse points.
+    try:
+        return os.path.islink(path) or bool(getattr(os.lstat(path), "st_file_attributes", 0) & 0x400)
+    except OSError:
+        return True
+
+
+def skip_directory(path):
+    name = os.path.basename(path).lower()
+    return (name.startswith(".") or name in NOT_DRAFT_DIRS or
+            name in {"node_modules", "__pycache__", "venv", "site-packages"} or
+            linked(path) or os.path.isfile(os.path.join(path, "plugin.json")) or
+            os.path.isdir(os.path.join(path, ".codex-plugin")))
+
+
 def on_edit(event):
     data = event.get("tool_input") or {}
     cwd = os.path.realpath(event.get("cwd") or os.getcwd())
@@ -292,54 +310,112 @@ def on_edit(event):
     if data.get("file_path"):
         names.append(data["file_path"])
     for name in dict.fromkeys(names):
-        path = os.path.realpath(os.path.join(cwd, name.rstrip("\r")))
-        if under(cwd, path) and not os.path.islink(os.path.join(os.path.dirname(path), "style-report.md")):
-            lint_draft(path)
+        path = os.path.abspath(os.path.join(cwd, name.rstrip("\r")))
+        if not under(cwd, path) or not under(cwd, os.path.realpath(path)) or linked(path):
+            continue
+        parent = os.path.dirname(path)
+        while os.path.normcase(parent) != os.path.normcase(cwd):
+            if skip_directory(parent) or parent == os.path.dirname(parent):
+                break
+            parent = os.path.dirname(parent)
+        else:
+            try:
+                lint_draft(path, cwd)
+            except OSError as exc:
+                grumble("could not prepare style report", exc)
+                print("smart-writer: could not save a style report for %s." % os.path.relpath(path, cwd))
 
 
-def lint_draft(path):
-    if looks_like_a_draft(path) is None or not os.path.isfile(LINTER):
+def report_path(path):
+    """Preserve the standard draft report. Keep other reports out of the draft scan."""
+    folder, name = os.path.split(path)
+    if name == "draft.md":
+        return os.path.join(folder, "style-report.md")
+    for child in (".smart-writer", "style-reports"):
+        folder = os.path.join(folder, child)
+        os.makedirs(folder, exist_ok=True)
+        if linked(folder):
+            raise OSError("linked report directory")
+    return os.path.join(folder, name)
+
+
+def safe_output(path):
+    if not os.path.lexists(path):
+        return True
+    if linked(path) or not os.path.isfile(path) or os.stat(path).st_nlink != 1:
+        return False
+    with open(path, "rb") as handle:
+        return handle.readline(64).rstrip() == b"# Style report" or os.stat(path).st_size == 0
+
+
+def lint_draft(path, cwd):
+    if looks_like_a_draft(path) is None:
         return
+    label = os.path.relpath(path, cwd)
+    report = report_path(path)
+    if not safe_output(report):
+        raise OSError("unsafe report path")
+    relative = os.path.relpath(report, cwd)
     try:
-        done = subprocess.run([sys.executable, LINTER, path, "--quiet"],
-                              capture_output=True, text=True, timeout=15)
-    except Exception as exc:
+        done = subprocess.run([sys.executable, LINTER, path, "--quiet", "--out", report],
+                              capture_output=True, text=True, encoding="utf-8",
+                              errors="replace", timeout=15)
+    except (OSError, subprocess.TimeoutExpired) as exc:
         grumble("could not run the linter", exc)
+        print("smart-writer: style check did not finish for %s." % label)
         return
     out = done.stdout or ""
     notes = re.search(r"NOTE-TO-SELF TEXT\s+(\d+)", out)
     total = re.search(r"(\d+) flags in total", out)
+    # style_lint exits with 1 when it successfully finds flags.
+    if done.returncode not in (0, 1) or not (total or "nothing flagged" in out) or not os.path.isfile(report):
+        grumble("style check failed", done.stderr)
+        print("smart-writer: no verified style report for %s." % label)
+        return
     if notes:
-        print("smart-writer: %s contains %s unmarked note-to-self sentence(s) — workflow text "
-              "that no marker count catches and that would reach a journal as written. The first "
-              "section of style-report.md names them. Delete each or put it behind a marker."
-              % (os.path.basename(path), notes.group(1)))
+        print("smart-writer: %s contains %s unmarked note-to-self sentence(s). "
+              "Review the first section of %s." % (label, notes.group(1), relative))
     if total:
-        print("smart-writer: style_lint found %s flags in %s. See style-report.md beside it; "
-              "apart from the note-to-self section, treat each as a place to look, not an order."
-              % (total.group(1), os.path.basename(path)))
-    elif "nothing flagged" in (done.stdout or ""):
-        print("smart-writer: style_lint found nothing to flag in %s." % os.path.basename(path))
+        print("smart-writer: style_lint found %s flags in %s. See %s."
+              % (total.group(1), label, relative))
+    else:
+        print("smart-writer: style_lint found nothing to flag in %s. See %s." % (label, relative))
+    # Older single-manuscript workflows read style-report.md even for a named draft.
+    folder = os.path.dirname(path)
+    legacy = os.path.join(folder, "style-report.md")
+    if report != legacy and safe_output(legacy) and not any(
+            name != os.path.basename(path) and name.lower().endswith(".md")
+            and looks_like_a_draft(os.path.join(folder, name)) is not None
+            for name in os.listdir(folder)):
+        shutil.copyfile(report, legacy)
 
 
 def on_stop(event):
-    folder = event.get("cwd") or os.getcwd()
-    best, newest = None, -1.0
-    try:
-        for name in os.listdir(folder):
-            full = os.path.join(folder, name)
-            text = looks_like_a_draft(full)
-            if text is None:
+    folder = os.path.realpath(event.get("cwd") or os.getcwd())
+    if inside_a_plugin(os.path.join(folder, "draft.md")):
+        return
+    # Leave time to emit a partial-scan warning before the 20-second hook timeout.
+    deadline = time.monotonic() + 15
+    errors = []
+    for root, dirs, files in os.walk(folder, onerror=errors.append, followlinks=False):
+        dirs[:] = sorted(d for d in dirs if not skip_directory(os.path.join(root, d)))
+        for name in sorted(files):
+            if time.monotonic() >= deadline:
+                print("smart-writer: marker scan incomplete. Check the remaining drafts manually.")
+                return
+            if not name.lower().endswith(".md"):
                 continue
-            stamp = os.path.getmtime(full)
-            if stamp > newest:
-                best, newest = (full, text), stamp
-    except Exception:
-        return
-    if not best:
-        return
+            path = os.path.join(root, name)
+            if linked(path) or not under(folder, os.path.realpath(path)):
+                continue
+            text = looks_like_a_draft(path)
+            if text is not None:
+                report_markers(os.path.relpath(path, folder), text)
+    if errors:
+        print("smart-writer: marker scan incomplete. Some folders could not be read.")
 
-    path, text = best
+
+def report_markers(path, text):
     counts = {}
     for name in ("AUTHOR-INPUT", "NEEDS-CITATION", "NO-SOURCE", "DISPUTED"):
         found = len(re.findall(r"\b%s\b" % name, text))
@@ -350,7 +426,7 @@ def on_stop(event):
     listed = ", ".join("%s x%d" % (k, v) for k, v in sorted(counts.items()))
     print("smart-writer: %s still carries unresolved markers (%s). They pass into the formatted "
           "output as literal text. NEEDS-CITATION is the citation layer's; AUTHOR-INPUT and "
-          "NO-SOURCE are the author's." % (os.path.basename(path), listed))
+          "NO-SOURCE are the author's." % (path, listed))
     if counts.get("DISPUTED"):
         print("smart-writer: %d of those are DISPUTED — a sentence that evidence contradicts, or "
               "that claims more than its own citations carry. Only the author clears one: no agent "
@@ -378,7 +454,7 @@ def main():
         if event.get("hook_event_name") == "PostToolUse":
             response["hookSpecificOutput"] = {
                 "hookEventName": "PostToolUse",
-                "additionalContext": "Smart Writer checked the edited manuscript. Read style-report.md beside each affected draft before reviewing."
+                "additionalContext": "Read the style check messages for each edited draft. Use its reported file path and check any failures before reviewing."
             }
         print(json.dumps(response))
     return 0
