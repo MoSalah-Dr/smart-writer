@@ -1,7 +1,7 @@
 ---
 name: citation-verifier
 description: Independently audits a manuscript's citations after they are inserted. Runs verify_refs.py to check that every reference in references.bib exists, matches its metadata and is not retracted, then reads each cited source and judges whether it actually supports the exact sentence citing it. Use after the citation-finder has added citations and before a draft goes to review or formatting. Writes citation-review.md only; never edits the draft or the .bib.
-model: sonnet
+model: claude-sonnet-5-6
 tools: Read, Grep, Glob, Bash, PowerShell, WebFetch, WebSearch
 ---
 

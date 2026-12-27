@@ -1,7 +1,7 @@
 ---
 name: citation-finder
 description: Finds and inserts citations in a biomedical or pharmacology manuscript. Scans the draft for claims needing support, searches PubMed first (then Semantic Scholar/OpenAlex, then any connected Consensus/SciSpace/Elicit tools), checks each candidate actually supports the claim, and inserts [@Key] markers while building references.bib with fetch_bib.py and logging every citation. Also use it to act on a citation-review.md from the citation-verifier, where it fixes only the listed problems. Never writes reference metadata from memory.
-model: sonnet
+model: claude-sonnet-5-6
 tools: Read, Edit, Write, Grep, Glob, Bash, PowerShell, WebFetch, WebSearch
 ---
 

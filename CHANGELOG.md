@@ -32,6 +32,36 @@ the absolute-claim check; the half about the author's own data is still open.
   Results and Discussion sentences and ask whether the numbers carry them. It can only point at a
   sentence; a human judges it.
 
+## 0.6.3 — each agent names the exact model it runs on
+
+The five agents used to ask for a model by tier: `opus` for the writer and the reviewer, `sonnet` for
+the citation finder, the citation verifier and the abbreviation checker. Each now names a version.
+
+A tier alias follows whichever model is newest in that tier, so it changes under you without saying
+so. A paper drafted over several weeks could have its early sections written by one model and its
+later ones by another, and a shift in how a model hedges, or how literally it reads a rule, would
+arrive in the middle of the work with nothing to mark it. None of the reports the pipeline leaves
+behind record which model produced them, so afterwards there was no way to tell. A paper is one piece
+of work and is better drafted by one model.
+
+| agent | now runs on |
+|---|---|
+| writer | `claude-opus-5-6` |
+| reviewer | `claude-opus-5-6` |
+| citation-finder | `claude-sonnet-5-6` |
+| citation-verifier | `claude-sonnet-5-6` |
+| abbreviation-checker | `claude-sonnet-5-6` |
+
+Nothing inside the agents changed: same tools, same rules, same reports. The tiers are the same ones
+0.6.0 chose — the two agents that judge quality on Opus, the three with executive work on Sonnet.
+
+**What this costs, said plainly.** A pin does not follow new releases. When a newer model ships,
+nobody reaches it from this plugin until these five lines change, and keeping them current is now a
+job at each release rather than something that happened on its own. An account without access to a
+pinned model cannot run that agent at all, where a tier alias would have settled for what the account
+had. Anyone who would rather track the tier can put `model:` back to `opus` or `sonnet` in their own
+copy, or delete the line, which makes the agent run on whatever model the session itself is using.
+
 ## 0.6.2 — the style report says which draft it describes
 
 A stale `style-report.md` was being read as current. Three changes close that off; nothing else

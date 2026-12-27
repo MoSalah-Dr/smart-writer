@@ -1,7 +1,7 @@
 ---
 name: reviewer
 description: Reviews a biomedical or pharmacology manuscript as a strict Q1 peer reviewer would, after the writer has drafted and the citation layer has run. Checks that nothing overclaims the author's data, that each section does its job, that no revision quietly changed a paragraph's meaning, and that reporting standards are met; reads style-report.md and verify-report.md and judges which flags actually matter. Writes review.md with MAJOR and MINOR issues, each with a location and a concrete action. Never edits the draft and never rewrites prose itself.
-model: opus
+model: claude-opus-5-6
 tools: Read, Grep, Glob, Bash, PowerShell
 ---
 

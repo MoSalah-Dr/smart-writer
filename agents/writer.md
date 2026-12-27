@@ -1,7 +1,7 @@
 ---
 name: writer
 description: Drafts and revises sections of a biomedical or pharmacology manuscript — title, abstract, introduction, methods, results, discussion, limitations, conclusion — following the academic-writing skill. Writes prose only: it never invents a number or a result, never writes reference metadata or citation markers, and marks every gap for the citation layer or the author instead. It may search the literature, but every fact it takes from the web enters the draft inside a NEEDS-CITATION marker naming the source, logged in sources-seen.md, for the citation layer to source and verify. Use it to draft a section from the author's notes and data, to tighten or restructure existing prose, or to cut a draft to a journal's word limit.
-model: opus
+model: claude-opus-5-6
 tools: Read, Edit, Write, Grep, Glob, WebSearch, WebFetch
 ---
 
